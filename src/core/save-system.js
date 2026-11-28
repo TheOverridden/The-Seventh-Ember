@@ -199,9 +199,8 @@ function saveHash(text) {
   }
   return ('00000000' + (h >>> 0).toString(16)).slice(-8);
 }
-function saveEnvelope(payload, seq, reason = 'auto') {
-  const savedAt = Date.now(),
-    body = JSON.stringify(payload);
+function saveEnvelope(payload, seq, reason = 'auto', savedAt = Date.now()) {
+  const body = JSON.stringify(payload);
   return {
     schema: SAVE_SCHEMA,
     seq,
@@ -277,6 +276,10 @@ function parseSaveEnvelope(text, source, priority = 0) {
     stripped,
     hasRun: !!clean.resume,
     hasGuardian: !!clean.guardianSession,
+    recoverRun:
+      source === 'emergency' && verified && typeof payload.recoverRun === 'string'
+        ? payload.recoverRun
+        : null,
   };
 }
 function readSaveCandidates() {
@@ -349,16 +352,28 @@ function loadSave() {
   }
   const chosen = candidates[0];
   save = chosen.payload;
+  const checkpoint =
+    chosen.recoverRun !== null
+      ? candidates.find(
+          (candidate) =>
+            candidate.hasRun &&
+            candidate.payload.totalRuns === save.totalRuns &&
+            (candidate.payload.resume.run.runner?.seed ?? '') === chosen.recoverRun
+        )
+      : null;
+  if (checkpoint) save.resume = deepCopy(checkpoint.payload.resume);
   saveRevision = chosen.seq;
   saveLastTime = chosen.savedAt;
   saveLastHash = saveHash(JSON.stringify(save));
   saveRecovered = chosen.source !== 'primary' || chosen.stripped;
   saveRemoteRevision = Math.max(saveRevision, manifest?.seq || 0);
-  storageMessage = chosen.stripped
-    ? 'Recovered all permanent progress. A damaged run checkpoint was removed.'
-    : saveRecovered
-      ? 'Recovered your latest verified save automatically.'
-      : '';
+  storageMessage = checkpoint
+    ? 'Recovered your permanent progress and restored the last valid run checkpoint.'
+    : chosen.stripped
+      ? 'Recovered all permanent progress. A damaged run checkpoint was removed.'
+      : saveRecovered
+        ? 'Recovered your latest verified save automatically.'
+        : '';
   if (saveRevision === 0 || saveRecovered) setTimeout(() => saveNow('recovery'), 0);
   try {
     navigator.storage?.persist?.().catch(() => {});
@@ -422,7 +437,7 @@ function saveNow(reason = 'auto') {
   const body = JSON.stringify(payload),
     hash = saveHash(body);
   const newest = Math.max(saveRevision, saveRemoteRevision, Number(manifest?.seq) || 0);
-  if (hash === saveLastHash && saveRevision > 0 && !saveRecovered) {
+  if (hash === saveLastHash && saveRevision > 0 && saveRevision === newest && !saveRecovered) {
     storageMessage = checkpointWarning;
     syncSaveStatus();
     return true;
@@ -430,8 +445,11 @@ function saveNow(reason = 'auto') {
   const seq = newest + 1,
     envelope = saveEnvelope(payload, seq, reason),
     packed = JSON.stringify(envelope),
-    emergency = saveEnvelope(permanentSaveCopy(payload), seq, 'emergency'),
-    emergencyPacked = JSON.stringify(emergency);
+    emergency = { ...payload, resume: null };
+  if (payload.resume) emergency.recoverRun = payload.resume.run.runner?.seed ?? '';
+  const emergencyPacked = JSON.stringify(
+    saveEnvelope(emergency, seq, 'emergency', envelope.savedAt)
+  );
   let fullGood = false,
     primaryGood = false,
     emergencyGood = false,
@@ -471,13 +489,13 @@ function saveNow(reason = 'auto') {
             !!parseSaveEnvelope(readSaveValue(SAVE_KEY), 'primary', 60);
       }
     } catch (_) {}
-  if (fullGood || primaryGood) {
-    if (transferCommit)
-      try {
-        emergencyGood =
-          verifiedSet(SAVE_EMERGENCY_KEY, emergencyPacked) &&
-          !!parseSaveEnvelope(readSaveValue(SAVE_EMERGENCY_KEY), 'emergency', 10);
-      } catch (_) {}
+  if (transferCommit && (fullGood || primaryGood))
+    try {
+      emergencyGood =
+        verifiedSet(SAVE_EMERGENCY_KEY, emergencyPacked) &&
+        !!parseSaveEnvelope(readSaveValue(SAVE_EMERGENCY_KEY), 'emergency', 10);
+    } catch (_) {}
+  if (fullGood || primaryGood || emergencyGood) {
     try {
       const nextManifest = {
         schema: SAVE_SCHEMA,
@@ -489,9 +507,11 @@ function saveNow(reason = 'auto') {
       if (verifiedSet(SAVE_MANIFEST_KEY, JSON.stringify(nextManifest)))
         saveObservedManifest = manifestIdentity(nextManifest);
     } catch (_) {}
+    saveRemoteRevision = seq;
+  }
+  if (fullGood || primaryGood) {
     save = payload;
     saveRevision = seq;
-    saveRemoteRevision = seq;
     saveLastHash = hash;
     saveLastTime = envelope.savedAt;
     storageMessage = checkpointWarning;
@@ -500,7 +520,7 @@ function saveNow(reason = 'auto') {
     return true;
   }
   storageMessage = emergencyGood
-    ? 'The full run checkpoint could not be saved, but permanent progress is protected.'
+    ? 'The full checkpoint could not be written. Permanent progress is protected.'
     : 'Automatic saving is unavailable. Export a save to keep your progress.';
   syncSaveStatus();
   return false;

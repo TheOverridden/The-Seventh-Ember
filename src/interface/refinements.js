@@ -324,7 +324,7 @@ function resumeRun() {
   updateHUD(0);
   if (x.state === 'levelup' && G.pendingLevels > 0) {
     G.restoreCardIds = x.cardIds;
-    triggerLevelup();
+    triggerLevelup(x.freeChoice === true);
   } else pauseGame(true);
 }
 function validateCheckpoint(r) {

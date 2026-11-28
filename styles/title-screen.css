@@ -48,7 +48,7 @@ body.ui-reborn .menu-box {
   margin-left: max(24px, calc((100vw - 1500px) / 2 + 55px));
   padding: clamp(48px, 7vh, 76px) clamp(38px, 4.5vw, 66px) 38px;
   align-items: stretch;
-  justify-content: center;
+  justify-content: safe center;
   background: linear-gradient(90deg, #090706fc 0, #0d0a09ee 77%, #0d0a0978 93%, transparent);
   border: 0;
   box-shadow: 38px 0 90px #03020185;
@@ -155,7 +155,7 @@ body.ui-reborn .menu-btns .btn {
     0 8px 22px #0004;
   color: #e6ddcc;
   font:
-    700 10px/1.2 Georgia,
+    700 12px/1.2 Georgia,
     serif;
   letter-spacing: 0.15em;
   overflow: hidden;
@@ -248,7 +248,7 @@ body.ui-reborn #resumeHint {
   padding: 3px 11px 5px;
   border-left: 1px solid #d6a76a73;
   color: #bba588;
-  font: 8px/1.45 system-ui;
+  font: 10px/1.45 system-ui;
   letter-spacing: 0.06em;
 }
 body.ui-reborn .audiorow {
@@ -268,7 +268,7 @@ body.ui-reborn .audiorow .btn {
   background: #100d0ae0;
   box-shadow: inset 2px 0 #bd85548c;
   color: #bfb4a4;
-  font: 700 7px/1 system-ui;
+  font: 700 9px/1.2 system-ui;
   letter-spacing: 0.11em;
   transition:
     transform 0.16s,
@@ -287,7 +287,7 @@ body.ui-reborn .audiorow .btn:focus-visible {
   outline: none;
 }
 body.ui-reborn .audiorow .btn.off {
-  opacity: 0.55;
+  opacity: 0.75;
   filter: saturate(0.4);
 }
 body.ui-reborn .guardian-mode-row {
@@ -316,12 +316,12 @@ body.ui-reborn .guardian-menu-btn > span {
 }
 body.ui-reborn .guardian-menu-btn b {
   color: #d9d1bb !important;
-  font-size: 7px !important;
+  font-size: 10px !important;
   letter-spacing: 0.09em !important;
 }
 body.ui-reborn .guardian-menu-btn small {
-  color: #88786b !important;
-  font-size: 5px !important;
+  color: #ad9d8c !important;
+  font-size: 8px !important;
   line-height: 1.35 !important;
   letter-spacing: 0.07em !important;
 }
@@ -345,7 +345,7 @@ body.ui-reborn .menu-record {
   border-radius: 2px;
   background: #c9a75d08;
   color: #d8bd82;
-  font: 6px/1.4 system-ui;
+  font: 9px/1.4 system-ui;
   letter-spacing: 0.14em;
 }
 body.ui-reborn #menuStats {
@@ -377,9 +377,9 @@ body.ui-reborn #menuStats span {
   display: flex;
   align-items: center;
   gap: 5px;
-  color: #958477;
-  font-size: 5px;
-  letter-spacing: 0.11em;
+  color: #b6a697;
+  font-size: 9px;
+  letter-spacing: 0.06em;
 }
 body.ui-reborn #menuStats b {
   color: #ecd6aa;
@@ -439,7 +439,7 @@ body.ui-reborn #menuStats b {
     min-height: 38px;
     padding-top: 8px;
     padding-bottom: 8px;
-    font-size: 8px;
+    font-size: 10px;
   }
   body.ui-reborn .menu-btns .btn.primary {
     min-height: 45px;
@@ -567,7 +567,7 @@ body.ui-reborn #menuStats b {
   }
   body.ui-reborn .audiorow .btn {
     min-height: 29px;
-    font-size: 6px;
+    font-size: 8px;
   }
   body.ui-reborn .guardian-mode-row {
     margin-top: 7px;
@@ -586,7 +586,7 @@ body.ui-reborn #menuStats b {
     padding-top: 9px;
   }
   body.ui-reborn #menuStats span {
-    font-size: 4px;
+    font-size: 8px;
   }
   body.ui-reborn #menuStats b {
     font-size: 11px;
@@ -609,7 +609,7 @@ body.ui-reborn #menuStats b {
     min-height: 36px;
     padding-top: 7px;
     padding-bottom: 7px;
-    font-size: 8px;
+    font-size: 10px;
   }
   body.ui-reborn .menu-btns .btn.primary {
     min-height: 42px;
@@ -621,7 +621,7 @@ body.ui-reborn #menuStats b {
   body.ui-reborn .audiorow .btn {
     min-height: 25px;
     padding: 3px;
-    font-size: 5px;
+    font-size: 8px;
   }
   body.ui-reborn .guardian-mode-row {
     margin-top: 5px;
@@ -639,7 +639,7 @@ body.ui-reborn #menuStats b {
   body.ui-reborn .menu-record {
     margin-top: 3px;
     padding: 2px 6px;
-    font-size: 5px;
+    font-size: 8px;
   }
   body.ui-reborn #menuStats {
     margin-top: 4px;
@@ -670,7 +670,7 @@ body.ui-reborn #menuStats b {
     min-height: 100dvh;
     margin: 0;
     padding: 9px 20px 9px 29px;
-    justify-content: center;
+    justify-content: safe center;
     align-items: stretch;
     overflow: auto;
     background: linear-gradient(90deg, #090706fd, #0d0a09ea 91%, transparent);
@@ -714,7 +714,7 @@ body.ui-reborn #menuStats b {
   body.ui-reborn .menu-btns .btn.primary {
     min-height: 32px;
     padding: 6px 34px 6px 12px;
-    font-size: 7px;
+    font-size: 9px;
     letter-spacing: 0.1em;
   }
   body.ui-reborn .menu-btns .btn::before {
@@ -736,7 +736,7 @@ body.ui-reborn #menuStats b {
   body.ui-reborn .audiorow .btn {
     min-height: 23px;
     padding: 3px;
-    font-size: 5px;
+    font-size: 8px;
   }
   body.ui-reborn .guardian-mode-row {
     width: 100%;
@@ -753,7 +753,7 @@ body.ui-reborn #menuStats b {
     font-size: 13px !important;
   }
   body.ui-reborn .guardian-menu-btn b {
-    font-size: 5px !important;
+    font-size: 9px !important;
   }
   body.ui-reborn .guardian-menu-btn small {
     display: none;
@@ -763,7 +763,7 @@ body.ui-reborn #menuStats b {
     width: 100%;
     margin-top: 3px;
     padding: 2px 7px;
-    font-size: 5px;
+    font-size: 8px;
   }
   body.ui-reborn #menuStats {
     width: 100%;
@@ -775,7 +775,7 @@ body.ui-reborn #menuStats b {
   }
   body.ui-reborn #menuStats span {
     gap: 1px;
-    font-size: 4px;
+    font-size: 8px;
   }
   body.ui-reborn #menuStats b {
     font-size: 9px;

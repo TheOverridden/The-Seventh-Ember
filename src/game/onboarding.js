@@ -270,8 +270,8 @@ function firstBlessingPrompt() {
     T('luSub').textContent = 'BLESSINGS LAST FOR THIS DESCENT · CHOOSE HOW YOUR EMBER CHANGES';
 }
 const onboardingTriggerLevel = triggerLevelup;
-triggerLevelup = function () {
-  const out = onboardingTriggerLevel();
+triggerLevelup = function (treasure) {
+  const out = onboardingTriggerLevel(treasure);
   firstBlessingPrompt();
   return out;
 };

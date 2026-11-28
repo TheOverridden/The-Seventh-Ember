@@ -134,7 +134,7 @@ function configureSpecialEncounter(sc) {
       { x: left, y: bottom },
     ];
   }
-  markSpecialRoomEnemies(sc);
+  if (!sc.entered) markSpecialRoomEnemies(sc);
   if (sc.type === 'ambush') sc.wavesRemaining = sc.wavesRemaining ?? (G.floor <= 10 ? 1 : 2);
   if (sc.type === 'holdout') {
     sc.timer = sc.timer ?? (G.floor <= 10 ? 8 : 11);
@@ -150,7 +150,7 @@ function configureSpecialEncounter(sc) {
     sc.wavesRemaining = sc.wavesRemaining ?? (G.floor <= 10 ? 1 : 2);
     G.chests = G.chests.filter((c) => !roomHasPoint(r, c.x, c.y));
   }
-  if (sc.type === 'hunt') {
+  if (sc.type === 'hunt' && !sc.entered) {
     let q = specialEncounterEnemies(sc).sort((a, b) => b.max - a.max)[0];
     if (!q) {
       spawnSpecialWave(sc, 1, false);
@@ -167,7 +167,7 @@ function configureSpecialEncounter(sc) {
     sc.huntShiftT = sc.huntShiftT ?? 2.4;
     sc.huntNode = sc.huntNode ?? 0;
   }
-  if (sc.type === 'summoner') {
+  if (sc.type === 'summoner' && !sc.entered) {
     let q = specialEncounterEnemies(sc).sort((a, b) => b.max - a.max)[0];
     if (!q) {
       spawnSpecialWave(sc, 1, false);
@@ -290,7 +290,8 @@ function installSpecialEncounters() {
     used = new Set(kept.map((sc) => sc.type));
   w.specialEncounterVersion = ROOM_ENCOUNTER_VERSION;
   for (const sc of kept) {
-    if (!sc.complete) configureSpecialEncounter(sc);
+    if (!sc.complete && sc.encounterVersion !== ROOM_ENCOUNTER_VERSION)
+      configureSpecialEncounter(sc);
     if (sc.active && !sc.complete) sealSpecialEncounter(sc, true);
   }
   for (let i = 0; i < count; i++) {

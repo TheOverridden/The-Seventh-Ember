@@ -1555,15 +1555,22 @@ function drawHollowFloor(ctx) {
   }
   drawWardenEnvironment(ctx);
   for (const o of w.fixtures) {
-    const near = d2(o.x, o.y, G.player.x, G.player.y) < 85 ** 2;
+    const distance = d2(o.x, o.y, G.player.x, G.player.y),
+      near = distance < 85 ** 2;
     if (o.kind === 'echo') {
       drawEchoArtifact(ctx, o, !!storyData().seen[o.id], near, time);
     } else drawHealingLantern(ctx, o, time);
-    if (near && o.kind !== 'echo') {
+    if (
+      o.kind !== 'echo' &&
+      !o.lit &&
+      near &&
+      distance >= RESTING_FLAME_REACH ** 2 &&
+      G.state === 'playing'
+    ) {
       ctx.font = '10px system-ui';
       ctx.textAlign = 'center';
       ctx.fillStyle = '#dfd6bd';
-      ctx.fillText(o.lit ? 'BRAZIER LIT' : 'E · RESTORE HEALTH', o.x, o.y + 40);
+      ctx.fillText('HEALING BRAZIER', o.x, o.y + 40);
     }
   }
   ctx.fillStyle = '#9c865145';
@@ -2330,7 +2337,7 @@ resumeRun = function () {
     if (pending.state === 'levelup' && G.pendingLevels > 0) {
       hide('pause');
       G.restoreCardIds = pending.cardIds;
-      triggerLevelup();
+      triggerLevelup(pending.freeChoice === true);
     } else {
       setState('playing');
       pauseGame(true);

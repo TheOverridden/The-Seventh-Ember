@@ -34,10 +34,11 @@ resumeRun = function () {
   longResumeCards();
   if (G.run) ensureRestingFlame();
 };
+const RESTING_FLAME_REACH = 74;
 function nearestRestingFlame() {
   const list = floorFixtures() || [];
   let best = null,
-    dist = 74 ** 2;
+    dist = RESTING_FLAME_REACH ** 2;
   for (const o of list)
     if (o.kind === 'brazier') {
       const dd = d2(o.x, o.y, G.player.x, G.player.y);

@@ -713,25 +713,26 @@ hurtPlayer = function (dmg, sx, sy) {
     G.run.cardFields.push({ x: p.x, y: p.y, t: 3, tick: 0, kind: 'phoenix', rank: u.phoenixWake });
   }
 };
+function tryDawnwardRevival() {
+  const p = G.player;
+  if (!(p?.hp <= 0) || !G.run?.up?.dawnward || G.run.dawnwardFloor === G.floor) return false;
+  G.run.dawnwardFloor = G.floor;
+  p.hp = Math.max(1, Math.round(p.maxHp * 0.55));
+  p.hitCd = 4;
+  p.dashCdT = 0;
+  p.meleeCdT = 0;
+  p.reloadT = 0;
+  p.ammo = p.magSize;
+  nova(p.x, p.y, 260, p.dmg * 8);
+  burst(p.x, p.y, 48, '#fff1b0', 340, 1, 4, true);
+  toast('DAWNWARD', 'death refused · flame restored');
+  sfx('mythic');
+  saveNow();
+  return true;
+}
 const longDie = die;
 die = function () {
-  const p = G.player;
-  if (p?.hp <= 0 && G.run?.up?.dawnward && G.run.dawnwardFloor !== G.floor) {
-    G.run.dawnwardFloor = G.floor;
-    p.hp = Math.max(1, Math.round(p.maxHp * 0.55));
-    p.hitCd = 4;
-    p.dashCdT = 0;
-    p.meleeCdT = 0;
-    p.reloadT = 0;
-    p.ammo = p.magSize;
-    nova(p.x, p.y, 260, p.dmg * 8);
-    burst(p.x, p.y, 48, '#fff1b0', 340, 1, 4, true);
-    toast('DAWNWARD', 'death refused · flame restored');
-    sfx('mythic');
-    saveNow();
-    return;
-  }
-  return longDie();
+  if (!tryDawnwardRevival()) return longDie();
 };
 const longKill = killEnemy;
 killEnemy = function (e) {

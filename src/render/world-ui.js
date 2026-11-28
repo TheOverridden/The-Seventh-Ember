@@ -1,16 +1,25 @@
 let lightCv = null,
   lctx = null,
+  lightMask = null,
   treeCtx = null;
 function resize() {
-  G.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-  G.w = innerWidth;
-  G.h = innerHeight;
-  G.cv.width = G.w * G.dpr;
-  G.cv.height = G.h * G.dpr;
-  G.cv.style.width = G.w + 'px';
-  G.cv.style.height = G.h + 'px';
-  lightCv.width = Math.ceil(G.w / 4);
-  lightCv.height = Math.ceil(G.h / 4);
+  const width = Math.max(1, innerWidth),
+    height = Math.max(1, innerHeight),
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  if (G.w === width && G.h === height && G.dpr === dpr) return;
+  if (G.world) {
+    G.cam.x += (G.w - width) / 2;
+    G.cam.y += (G.h - height) / 2;
+  }
+  G.w = width;
+  G.h = height;
+  G.dpr = dpr;
+  G.cv.width = Math.round(width * dpr);
+  G.cv.height = Math.round(height * dpr);
+  G.cv.style.width = width + 'px';
+  G.cv.style.height = height + 'px';
+  lightCv.width = Math.ceil(width / 4);
+  lightCv.height = Math.ceil(height / 4);
 }
 
 function render() {
@@ -25,13 +34,15 @@ function render() {
   const material = G.world.bossRushArena ? null : dungeonSurfaces(G.world);
   const cam = G.cam;
   const amp = save.motion ? 0 : cam.shake * cam.shake * 10;
-  const sx = rand(-1, 1) * amp,
-    sy = rand(-1, 1) * amp;
+  const tx = Math.round((-cam.x + rand(-1, 1) * amp) * G.dpr) / G.dpr,
+    ty = Math.round((-cam.y + rand(-1, 1) * amp) * G.dpr) / G.dpr,
+    sx = tx + cam.x,
+    sy = ty + cam.y;
   COMBAT_CLARITY.offsetX = sx;
   COMBAT_CLARITY.offsetY = sy;
   if (material && save.quality !== 'light') drawCavernDepth(ctx, material.cavern);
   ctx.save();
-  ctx.translate(-cam.x + sx, -cam.y + sy);
+  ctx.translate(tx, ty);
   drawTiles(ctx);
   drawPixelFloorDetails(ctx);
   drawHollowFloor(ctx);
@@ -419,7 +430,11 @@ function drawPlayer(ctx) {
   const p = G.player;
   if (!p || (G.dead && G.state === 'dead')) return;
   const blink =
-    p.hitCd > 0 && p.dashT <= 0 && ((G.tAll * 18) | 0) % 2 === 0 && G.state === 'playing';
+    !save.motion &&
+    p.hitCd > 0 &&
+    p.dashT <= 0 &&
+    ((G.tAll * 18) | 0) % 2 === 0 &&
+    G.state === 'playing';
   if (p.ghosts)
     for (const g of p.ghosts) {
       drawSpr('pDash', g.x, g.y, 1, g.rot, clamp(g.life, 0, 1) * 0.32);
@@ -574,31 +589,43 @@ function drawTexts(ctx) {
   }
   ctx.globalAlpha = 1;
 }
+function bakeLightMask() {
+  const mask = document.createElement('canvas');
+  const radius = 128;
+  mask.width = mask.height = 2 * radius;
+  const ctx = mask.getContext('2d'),
+    fade = ctx.createRadialGradient(radius, radius, radius * 0.08, radius, radius, radius);
+  fade.addColorStop(0, '#fff');
+  fade.addColorStop(1, '#fff0');
+  ctx.fillStyle = fade;
+  ctx.fillRect(0, 0, mask.width, mask.height);
+  return mask;
+}
 function lightingPass(sx, sy) {
   const lw = lightCv.width,
     lh = lightCv.height,
-    cam = G.cam;
+    cam = G.cam,
+    scaleX = lw / G.w,
+    scaleY = lh / G.h;
+  lightMask ||= bakeLightMask();
   lctx.setTransform(1, 0, 0, 1, 0, 0);
-  lctx.globalCompositeOperation = 'source-over';
-  lctx.fillStyle = G.world.pal.fog + '.5)';
+  lctx.globalAlpha = 1;
+  lctx.globalCompositeOperation = 'copy';
+  lctx.fillStyle = G.world.pal.fog + '.68)';
   lctx.fillRect(0, 0, lw, lh);
   lctx.globalCompositeOperation = 'destination-out';
   const hole = (wx, wy, r, a) => {
-    const x = (wx - cam.x + sx) / 4,
-      y = (wy - cam.y + sy) / 4,
-      rr = r / 4;
-    if (x < -rr || y < -rr || x > lw + rr || y > lh + rr) return false;
-    const g = lctx.createRadialGradient(x, y, rr * 0.08, x, y, rr);
-    g.addColorStop(0, 'rgba(255,255,255,' + a + ')');
-    g.addColorStop(1, 'rgba(255,255,255,0)');
-    lctx.fillStyle = g;
-    lctx.beginPath();
-    lctx.arc(x, y, rr, 0, TAU);
-    lctx.fill();
+    const x = (wx - cam.x + sx) * scaleX,
+      y = (wy - cam.y + sy) * scaleY,
+      rx = r * scaleX,
+      ry = r * scaleY;
+    if (x < -rx || y < -ry || x > lw + rx || y > lh + ry) return false;
+    lctx.globalAlpha = a;
+    lctx.drawImage(lightMask, x - rx, y - ry, 2 * rx, 2 * ry);
     return true;
   };
   const p = G.player,
-    t = G.tAll;
+    t = save.motion ? 0 : G.tAll;
   if (p) {
     hole(p.x, p.y, 480, 1);
     hole(p.x, p.y, 190, 0.8);
@@ -624,6 +651,7 @@ function lightingPass(sx, sy) {
   for (const c of G.chests) hole(c.x, c.y, 86, 0.55);
   for (const o of G.world.fixtures || []) hole(o.x, o.y, 120, o.kind === 'echo' ? 0.65 : 0.8);
   const ctx = G.ctx;
+  lctx.globalAlpha = 1;
   ctx.save();
   ctx.imageSmoothingEnabled = true;
   ctx.drawImage(lightCv, 0, 0, lw, lh, 0, 0, G.w, G.h);

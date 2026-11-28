@@ -106,6 +106,7 @@ function controllerRelease() {
   meleeBufferT = 0;
 }
 function controllerSetActive(active) {
+  if (controllerInput.active === active) return;
   controllerInput.active = active;
   document.body.classList.toggle('controller-active', active);
   if (!active) {
@@ -562,13 +563,20 @@ function controllerPoll(now) {
     controllerRelease();
     return;
   }
-  if (pressed.some(Boolean) || move.x || move.y || aim.x || aim.y) {
+  if (
+    pressed.some(Boolean) ||
+    (!controller.stickBlocked && (move.x || move.y)) ||
+    (!controller.aimBlocked && (aim.x || aim.y))
+  ) {
     const waking = !controllerInput.active;
     if (waking) {
       const stickBlocked = controller.stickBlocked,
         aimBlocked = controller.aimBlocked;
       clearInput();
       controllerSetActive(true);
+      pressed.forEach((isNew, i) => {
+        if (isNew) controller.blocked.delete(i);
+      });
       controller.stickBlocked = stickBlocked;
       controller.aimBlocked = aimBlocked;
       const angle = G.player?.face || 0;

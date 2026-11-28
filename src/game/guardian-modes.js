@@ -124,7 +124,7 @@ const ARCHIVE_BOONS = [
     id: 'crown',
     name: 'A BORROWED CROWN',
     mark: '♢',
-    desc: 'Gain 7% critical chance and strengthen every Flare by 12%.',
+    desc: 'Gain 7% critical chance and add 12% Ember damage.',
   },
 ];
 const BOSS_RUSH_HEALTH = {
@@ -547,6 +547,8 @@ function cleanGuardianSession(raw) {
     fightElapsed: num(raw.fightElapsed, 0, 1e6),
     hp: num(raw.hp, 0.01, 1e9),
     maxHp: num(raw.maxHp, 1, 1e9),
+    revUsed: raw.revUsed === true,
+    runRevUsed: raw.runRevUsed === true,
     secret: raw.secret === true && index === 9 && defeated === 10,
     savedAt: num(raw.savedAt, 0, 9e15),
   };
@@ -581,6 +583,8 @@ function snapshotGuardianSession() {
     fightElapsed: Math.max(0, G.run.t - gm.fightStart),
     hp: Math.max(0.01, G.player?.hp || 1),
     maxHp: Math.max(1, G.player?.maxHp || 1),
+    revUsed: G.run.revUsed,
+    runRevUsed: G.run.runRevUsed,
     secret: gm.secret === true,
     savedAt: Date.now(),
   });
@@ -595,6 +599,8 @@ function restoreGuardianProgress(session) {
   gm.lastFloor = session.lastFloor;
   gm.sessionState = session.status;
   gm.secret = session.secret;
+  G.run.revUsed = session.revUsed;
+  G.run.runRevUsed = session.runRevUsed;
   G.run.t = session.elapsed;
   recalc();
   G.player.hp = clamp((session.hp / session.maxHp) * G.player.maxHp, 0.01, G.player.maxHp);
@@ -775,6 +781,7 @@ function startGuardianModeFight(floor, resuming = false) {
   if (!isGuardianMode()) return;
   const gm = G.run.guardianMode,
     g = GUARDIAN_ROSTER.find((q) => q.floor === floor);
+  if (!g) return;
   gm.index = GUARDIAN_ROSTER.indexOf(g);
   gm.lastFloor = floor;
   gm.fightStart = G.run.t;
@@ -893,6 +900,8 @@ function guardianModeGuardianDefeated(b) {
   showGuardianSanctuary(g);
 }
 function showGuardianPracticeResult(g, won, elapsed) {
+  const gm = G.run.guardianMode,
+    next = GUARDIAN_ROSTER[gm.index + 1];
   setState('paused');
   T('guardianResultKicker').textContent = won ? 'PRACTICE RECORD COMPLETE' : 'THE RECORD CLOSES';
   T('guardianResultRank').textContent = won ? guardianRank(G.run.guardianMode.hits, elapsed) : 'F';
@@ -906,8 +915,9 @@ function showGuardianPracticeResult(g, won, elapsed) {
   T('guardianResultPrimary').dataset.action = 'practice';
   T('guardianResultNext').hidden =
     !won ||
-    !GUARDIAN_ROSTER[G.run.guardianMode.index + 1] ||
-    !guardianUnlocked(GUARDIAN_ROSTER[G.run.guardianMode.index + 1]);
+    !next ||
+    !guardianUnlocked(next) ||
+    (gm.difficulty === 'ascendant' && !archiveRecord(next.key, 'standard').wins);
   T('guardianResultArchive').hidden = false;
   show('guardianModeResult');
   T('guardianResultPrimary').focus({ preventScroll: true });
@@ -942,8 +952,16 @@ function showGuardianSanctuary(g, resuming = false) {
   saveNow();
 }
 function chooseGuardianBoon(id) {
-  if (G.run?.mode !== 'rush' || !ARCHIVE_BOONS.some((b) => b.id === id)) return;
-  const gm = G.run.guardianMode;
+  if (G.run?.mode !== 'rush' || G.state !== 'paused') return;
+  const gm = G.run.guardianMode,
+    next = GUARDIAN_ROSTER[gm.index + 1];
+  if (
+    gm.sessionState !== 'sanctuary' ||
+    !next ||
+    !guardianBoonChoices(gm.defeated, gm.difficulty).some((boon) => boon.id === id)
+  )
+    return;
+  gm.sessionState = 'fight';
   gm.boons[id] = (gm.boons[id] || 0) + 1;
   const oldMax = G.player.maxHp;
   recalc();
@@ -953,7 +971,7 @@ function chooseGuardianBoon(id) {
       G.player.hp + Math.ceil(G.player.maxHp * 0.48) + (G.player.maxHp - oldMax)
     );
   else G.player.hp = Math.min(G.player.maxHp, G.player.hp);
-  startGuardianModeFight(GUARDIAN_ROSTER[gm.index + 1].floor);
+  startGuardianModeFight(next.floor);
 }
 function finishBossRush() {
   const gm = G.run.guardianMode,
@@ -1004,6 +1022,7 @@ function showGuardianModeFailure(text, resuming = false) {
     elapsed = G.run.t;
   G.dead = true;
   gm.sessionState = 'failed';
+  hide('guardianSanctuary');
   setState('dying');
   clearInput();
   G.ebul = [];
@@ -1047,8 +1066,9 @@ function guardianResultPrimaryAction() {
 }
 function startNextGuardianPractice() {
   if (G.run?.mode !== 'practice') return;
-  const next = GUARDIAN_ROSTER[G.run.guardianMode.index + 1];
-  if (next && guardianUnlocked(next)) startGuardianPractice(next.key, guardianPracticeDifficulty);
+  const gm = G.run.guardianMode,
+    next = GUARDIAN_ROSTER[gm.index + 1];
+  if (next) startGuardianPractice(next.key, gm.difficulty);
 }
 function resetGuardianPauseLabels() {
   T('btnSaveExit').textContent = 'SAVE & RETURN';
@@ -1062,7 +1082,7 @@ function leaveGuardianModes() {
     hide(id);
   resetGuardianPauseLabels();
   G.dead = false;
-  save.guardianSession = null;
+  if (G.run?.mode === 'rush') save.guardianSession = null;
   backToMenu();
   saveNow();
 }
@@ -1071,7 +1091,7 @@ function returnToGuardianArchive() {
   for (const id of ['guardianModeResult', 'guardianSanctuary']) hide(id);
   resetGuardianPauseLabels();
   G.dead = false;
-  save.guardianSession = null;
+  if (G.run?.mode === 'rush') save.guardianSession = null;
   backToMenu();
   saveNow();
   openGuardianArchive();
@@ -1171,6 +1191,7 @@ killBoss = function (b) {
 const guardianDie = die;
 die = function () {
   if (isGuardianMode()) {
+    if (tryDawnwardRevival()) return;
     showGuardianModeFailure(
       G.run.mode === 'rush'
         ? 'The sequence ends here. No completion essence was awarded.'
@@ -1260,5 +1281,6 @@ onEscKey = function () {
     leaveGuardianModes();
     return;
   }
+  if (T('guardianSanctuary')?.classList.contains('open')) return;
   return guardianOnEscKey();
 };

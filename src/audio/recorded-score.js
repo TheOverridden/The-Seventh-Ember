@@ -112,6 +112,7 @@ function tseRecordedDeck() {
     source: null,
     audio: null,
     media: null,
+    playback: null,
     offset: 0,
     startedAt: 0,
     startedOffset: 0,
@@ -137,6 +138,7 @@ function tseRecordedPosition(deck) {
 function tseRecordedStop(deck) {
   if (!deck) return;
   deck.generation++;
+  deck.playback = null;
   deck.offset = tseRecordedPosition(deck);
   if (deck.key) TSE_RECORDED_SCORE.positions.set(deck.key, deck.offset);
   if (deck.source) {
@@ -158,11 +160,20 @@ function tseRecordedRelease(deck) {
 
 function tseRecordedStart(deck) {
   if (deck.audio && !deck.buffer) {
+    if (deck.playback) return;
+    const generation = deck.generation;
     const promise = deck.audio.play();
-    if (promise)
-      promise.catch(() => {
-        if (deck === TSE_RECORDED_SCORE.active) TSE_RECORDED_SCORE.muted = true;
-      });
+    if (promise) {
+      deck.playback = promise;
+      promise
+        .catch(() => {
+          if (deck.generation === generation && deck === TSE_RECORDED_SCORE.active)
+            TSE_RECORDED_SCORE.muted = true;
+        })
+        .finally(() => {
+          if (deck.playback === promise) deck.playback = null;
+        });
+    }
     return;
   }
   if (!deck.buffer || deck.source) return;
@@ -198,14 +209,21 @@ async function tseRecordedLoad(key) {
   }
   const entry = { buffer: null, promise: null };
   entry.promise = (async () => {
-    const response = await fetch('assets/music/' + key + '.ogg?v=2026102001', {
-      credentials: 'same-origin',
-    });
-    if (!response.ok) throw new Error('Music ' + response.status);
-    const buffer = await AC.decodeAudioData(await response.arrayBuffer());
-    entry.buffer = buffer;
-    tseRecordedTrimCache();
-    return buffer;
+    const request = new AbortController();
+    const timeout = setTimeout(() => request.abort(), 12000);
+    try {
+      const response = await fetch('assets/music/' + key + '.ogg?v=2026102001', {
+        credentials: 'same-origin',
+        signal: request.signal,
+      });
+      if (!response.ok) throw new Error('Music ' + response.status);
+      const buffer = await AC.decodeAudioData(await response.arrayBuffer());
+      entry.buffer = buffer;
+      tseRecordedTrimCache();
+      return buffer;
+    } finally {
+      clearTimeout(timeout);
+    }
   })().catch((error) => {
     score.cache.delete(key);
     throw error;
@@ -302,7 +320,11 @@ function tseRecordedResume() {
   const score = TSE_RECORDED_SCORE,
     deck = score.active;
   if (!deck || !tseRecordedCanPlay()) return;
-  if (!score.muted && (deck.source || (deck.audio && !deck.audio.paused && !deck.buffer))) return;
+  if (
+    !score.muted &&
+    (deck.source || deck.playback || (deck.audio && !deck.audio.paused && !deck.buffer))
+  )
+    return;
   score.muted = false;
   score.pauseToken++;
   tseRecordedStart(deck);

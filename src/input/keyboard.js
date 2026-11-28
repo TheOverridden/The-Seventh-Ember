@@ -166,7 +166,10 @@ addEventListener(
   'keydown',
   (event) => {
     const wasHeld = keyboard.held.has(event.code);
-    keyboard.held.add(event.code);
+    if (!event.repeat) {
+      if (!wasHeld) keyboard.blocked.delete(event.code);
+      keyboard.held.add(event.code);
+    }
     if (keyboard.binding) {
       event.preventDefault();
       event.stopImmediatePropagation();

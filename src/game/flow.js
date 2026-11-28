@@ -237,16 +237,18 @@ function gainXP(v) {
   if (G.pendingLevels > 0 && G.state === 'playing' && !G.collectingGuardianRewards)
     triggerLevelup();
 }
-function triggerLevelup() {
-  G.opts.freeChoice = false;
+function triggerLevelup(treasure = false) {
+  G.opts.freeChoice = treasure;
   setState('levelup');
   interactQueued = false;
   dashQueued = false;
   sfx('levelup');
   const p = G.player;
   burst(p.x, p.y, 24, '#8ff7ff', 240, 0.7, 2.6, true);
-  T('luTitle').textContent = 'LEVEL ' + G.run.level;
-  T('luSub').textContent = 'CHOOSE A BLESSING · PRESS 1 · 2 · 3';
+  T('luTitle').textContent = treasure ? 'TREASURE' : 'LEVEL ' + G.run.level;
+  T('luSub').textContent = treasure
+    ? 'THE CACHE OFFERS A GIFT'
+    : 'CHOOSE A BLESSING · PRESS 1 · 2 · 3';
   buildCards();
   show('levelup');
 }
