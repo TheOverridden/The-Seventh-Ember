@@ -397,37 +397,6 @@
     c.restore();
   };
 
-  const oldKeeper = drawKeeperArt;
-  drawKeeperArt = function (c, b) {
-    oldKeeper(c, b);
-    const p = keeperBodyPose(b),
-      phase = b.bs?.phase || 0;
-    for (let j = 0; j < 10; j++) {
-      const a = p.ring + (j * TAU) / 10,
-        parity = j % 2 ? 1 : -1,
-        radius = 10 + phase * 2 + p.idle[0] - p.fold * 6;
-      c.save();
-      c.rotate(a);
-      c.translate(radius, 0);
-      c.rotate(parity * (p.idle[1] + p.fold * 0.42));
-      pixel(c, 18, -5, 12 - p.fold * 3, 1, j % 2 ? '#cda66d' : '#725761');
-      pixel(c, 23, -3, 2, 5, '#8f705b');
-      pixel(c, 28, -2, 5, 1, '#f4d79a');
-      pixel(c, 10, 1, 3, 2, '#b98f68');
-      c.restore();
-    }
-    for (let j = 0; j < 12; j++) {
-      const a = (j * TAU) / 12,
-        x = Math.cos(a) * 20,
-        y = Math.sin(a) * (20 - p.fold * 3);
-      pixel(c, x, y, 2, 2, j % 3 ? '#6f5055' : '#d9b888');
-    }
-    for (const side of [-1, 1]) {
-      pixel(c, side * 12 - 1, -5, 2, 6, '#9d7c64');
-      pixel(c, side * 10 - 1, 3, 2, 4, '#523b43');
-    }
-  };
-
   const oldUnrecorded = drawUnrecordedBodyParts;
   drawUnrecordedBodyParts = function (c, b, frame) {
     oldUnrecorded(c, b, frame);

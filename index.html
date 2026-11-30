@@ -46,7 +46,7 @@
     <link rel="stylesheet" href="styles/death-menu.css?v=2026112106" />
     <link rel="stylesheet" href="styles/wick-guide.css?v=2026112106" />
     <link rel="stylesheet" href="styles/art-detail.css?v=2026112106" />
-    <link rel="stylesheet" href="styles/descent-story.css?v=2026113001" />
+    <link rel="stylesheet" href="styles/descent-story.css?v=2026113002" />
     <link rel="stylesheet" href="styles/guardian-loadouts.css?v=2026112106" />
   </head>
   <body>
@@ -203,32 +203,40 @@
 
     <div id="finale" class="ov" role="dialog" aria-modal="true" aria-labelledby="endingTitle">
       <div class="finale-shell">
-        <p class="ending-kicker">THE SEVENTH EMBER · THE END OF THE DESCENT</p>
-        <canvas
-          id="endingCanvas"
-          width="640"
-          height="360"
-          aria-label="The archive opens, releasing its people into the dawn."
-        ></canvas>
-        <h2 id="endingTitle"></h2>
-        <div id="endingStory">
-          <strong id="endingSpeaker"></strong>
-          <p id="endingText"></p>
+        <div class="ending-rail">
+          <span class="ending-brand">THE SEVENTH EMBER</span>
+          <div class="ending-position">
+            <span class="ending-progress-track" aria-hidden="true"></span>
+            <span id="endingProgress"></span>
+          </div>
         </div>
-        <button class="btn primary" id="endingNext">CONTINUE</button>
+        <div class="ending-stage">
+          <canvas id="endingCanvas" width="640" height="360" role="img"></canvas>
+        </div>
+        <div class="ending-reading">
+          <div class="ending-copy" aria-live="polite" aria-atomic="true">
+            <div class="ending-heading">
+              <strong id="endingSpeaker"></strong>
+              <h2 id="endingTitle"></h2>
+            </div>
+            <div id="endingStory">
+              <p id="endingText"></p>
+            </div>
+          </div>
+          <button type="button" class="btn primary" id="endingNext">CONTINUE</button>
+        </div>
         <div id="endingResults" hidden>
-          <p>You opened the gate. Your campaign victory is saved.</p>
+          <p class="ending-saved">Your campaign victory is saved.</p>
           <div id="endingNumbers"></div>
           <div id="endingBuild"></div>
           <div class="ending-choices">
-            <button class="btn primary" id="endingFinish">FINISH &amp; RETURN TO MENU</button
-            ><button class="btn" id="endingInfinite">ENTER ENDLESS MODE</button
-            ><button class="btn subtle" id="endingReplay">REPLAY ENDING</button>
+            <button type="button" class="btn primary" id="endingFinish">RETURN TO MENU</button>
+            <button type="button" class="btn" id="endingInfinite">ENTER ENDLESS MODE</button>
+            <button type="button" class="btn subtle" id="endingReplay">REPLAY ENDING</button>
           </div>
-          <p>
-            Endless Mode continues from floor 51 with your current blessings and forms. Every five
-            floors, the Wheel Below adds another permanent Burden to the descent. Dying there keeps
-            your victory.
+          <p class="ending-endless">
+            Endless Mode starts on floor 51 with your current blessings and forms. Every five
+            floors, the Wheel Below adds a permanent Burden.
           </p>
         </div>
       </div>
@@ -660,7 +668,7 @@
     <script src="src/bosses/regents-refinement.js?v=2026112106"></script>
     <script src="src/bosses/seraph-refinement.js?v=2026112106"></script>
     <script src="src/bosses/tyrant-refinement.js?v=2026112106"></script>
-    <script src="src/bosses/keeper-refinement.js?v=2026112106"></script>
+    <script src="src/bosses/keeper-refinement.js?v=2026113002"></script>
     <script src="src/bosses/unrecorded-refinement.js?v=2026112106"></script>
     <script src="src/combat/combat-clarity.js?v=2026112106"></script>
     <script src="src/input/keyboard-settings.js?v=2026112106"></script>
@@ -669,15 +677,17 @@
     <script src="src/game/guardian-rewards.js?v=2026112106"></script>
     <script src="src/world/environmental-traps.js?v=2026112106"></script>
     <script src="src/core/progress-transfer.js?v=2026112106"></script>
-    <script src="src/render/guardian-materials.js?v=2026112106"></script>
+    <script src="src/render/guardian-materials.js?v=2026113002"></script>
     <script src="src/render/wick-art.js?v=2026112106"></script>
     <script src="src/render/residents.js?v=2026112106"></script>
     <script src="src/story/descent-content.js?v=2026113001"></script>
-    <script src="src/render/descent-art.js?v=2026113001"></script>
-    <script src="src/story/descent-engine.js?v=2026113001"></script>
+    <script src="src/render/descent-art.js?v=2026113002"></script>
+    <script src="src/render/finale-heart-art.js?v=2026113002"></script>
+    <script src="src/render/finale-homecoming.js?v=2026113002"></script>
+    <script src="src/story/descent-engine.js?v=2026113002"></script>
     <script src="src/story/descent-dialogue.js?v=2026113001"></script>
     <script src="src/interface/guardian-loadouts.js?v=2026113001"></script>
     <script src="src/interface/boss-rush-loadouts.js?v=2026113001"></script>
-    <script src="src/core/boot.js?v=2026113001"></script>
+    <script src="src/core/boot.js?v=2026113002"></script>
   </body>
 </html>

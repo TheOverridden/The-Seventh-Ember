@@ -309,10 +309,39 @@ if (!DS_DEMO) {
     return oldBegin();
   };
   const oldEndingText = updateEndingText;
+  const endingImages = [
+    'The Ember and Wick reach the release in the Keeper’s control room.',
+    'The power comes back on across the archive.',
+    'The maintenance frames wake and their lights move out into the room.',
+    'A lift carries people up through the archive.',
+    'Nell and Oren welcome the arrivals into the Hearth.',
+    'The Star Warden waits beside the open gate.',
+    'The Ember and Wick step out into the daylight.',
+    'The Ember and Wick wait in the sunlight.',
+  ];
+  const endingMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+  let endingDissolve;
   updateEndingText = function () {
     oldEndingText();
     if (!G.run) return;
-    const step = G.run.endingStep;
+    const step = G.run.endingStep,
+      done = step >= ENDING_SCENES.length,
+      stage = T('finale'),
+      canvas = T('endingCanvas');
+
+    stage.toggleAttribute('data-ending-complete', done);
+    stage.dataset.endingPalette =
+      step < 1 ? 'release' : step < 4 ? 'supply' : step < 6 ? 'hearth' : 'dawn';
+    stage.style.setProperty(
+      '--ending-progress',
+      Math.min((step + 1) / ENDING_SCENES.length, 1) * 100 + '%'
+    );
+    T('endingProgress').textContent = done
+      ? 'CAMPAIGN COMPLETE'
+      : 'SCENE ' + (step + 1) + ' / ' + ENDING_SCENES.length;
+    T('endingSpeaker').hidden = done;
+    canvas.setAttribute('aria-label', endingImages[Math.min(step, endingImages.length - 1)]);
+
     T('endingNext').textContent =
       step === 0
         ? 'OPEN THE RELEASE'
@@ -320,7 +349,17 @@ if (!DS_DEMO) {
           ? 'FINISH THE DESCENT'
           : 'CONTINUE';
 
-    if (step >= ENDING_SCENES.length) {
+    endingDissolve?.cancel();
+    if (!save.motion && !endingMotion?.matches && canvas.animate) {
+      drawEnding();
+      endingDissolve = canvas.animate([{ opacity: 0.13 }, { opacity: 1 }], {
+        duration: step === 0 || step === 6 ? 560 : 360,
+        easing: 'ease-out',
+      });
+    }
+
+    if (done) {
+      T('endingFinish').focus();
       descentData().endingSeen = true;
       saveNow('story-ending');
     }
@@ -331,7 +370,7 @@ if (!DS_DEMO) {
       drawDescentEnding(
         cv.getContext('2d'),
         G.run?.endingStep || 0,
-        save.motion ? 4 : endingClock,
+        save.motion || endingMotion?.matches ? 4 : endingClock,
         descentEndingWalk
       );
   };
