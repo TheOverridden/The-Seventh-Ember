@@ -167,14 +167,9 @@ achievementSeries('exploration', 'marks', [
   ['marksAll', 'The Seven Marks', 7, 'Recover all seven Seventh Marks.'],
 ]);
 achievementSeries('exploration', 'echoes', [
-  ['echo1', 'A Hand With That', 1, 'Finish a story repair or help a resident.'],
-  [
-    'echo5',
-    'Getting Things Working',
-    5,
-    'Finish five different story repairs or resident requests.',
-  ],
-  ['echo15', 'Ready to Leave', 15, 'Finish fifteen different story repairs or resident requests.'],
+  ['echo1', 'A Familiar Voice', 1, 'Hear from a resident or defeat a guardian in one region.'],
+  ['echo5', 'Word Gets Around', 5, 'Hear from residents or defeat guardians in five regions.'],
+  ['echo15', 'Ready to Leave', 10, 'Hear from residents or defeat guardians in all ten regions.'],
 ]);
 achievementSeries('endless', 'depth', [
   ['depth1', 'Past the Dawn', 1, 'Reach Endless depth 1.'],

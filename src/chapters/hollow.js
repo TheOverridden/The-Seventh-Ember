@@ -1,6 +1,6 @@
 const HOLLOW_FLOORS = [
   { name: 'The Gatehouse', hint: 'Follow the old lanterns.' },
-  { name: 'The Lantern Walks', hint: 'Some of the lights are moving.' },
+  { name: 'The Lantern Walks', hint: 'The way down is open.' },
   { name: 'The Bell Court', hint: 'Watch for the pale lines in the stone.' },
   { name: 'The Empty Barracks', hint: 'The watch has not been relieved.' },
   { name: 'The Last Watch', hint: 'Someone is waiting at the door.' },

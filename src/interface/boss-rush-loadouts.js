@@ -56,7 +56,7 @@ function renderBossRushComboSummary() {
     openBossRushComboPicker
   );
   button.disabled = !(save.campaignMedal || save.victories > 0);
-  summary.append(archiveBuildEmblem(combo.family), text, button);
+  summary.append(archiveBuildEmblem(combo.family, combo.id), text, button);
   const session = save.guardianSession;
   T('rushSavedCombo').textContent =
     session?.mode === 'rush'
@@ -84,7 +84,7 @@ function renderBossRushComboPicker(focusId) {
       archiveBuildElement('p', '', combo.ds),
       archiveBuildElement('small', '', names)
     );
-    button.append(archiveBuildEmblem(combo.family), text);
+    button.append(archiveBuildEmblem(combo.family, combo.id), text);
     grid.append(button);
   }
   if (!grid.children.length)

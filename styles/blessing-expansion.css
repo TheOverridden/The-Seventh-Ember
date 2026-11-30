@@ -1,5 +1,6 @@
 #luWrap.seventh-wish-draft {
   width: min(1320px, 97vw);
+  max-width: min(1320px, 97vw);
   max-height: min(94dvh, 900px);
   overflow: auto;
   border-color: rgba(255, 211, 132, 0.72);
@@ -46,7 +47,7 @@ body:has(#levelup.open) #runTimerHud {
   transform: translateY(4px) scale(0.98);
 }
 
-@media (max-width: 1050px) {
+@media (max-width: 1120px) {
   #luWrap.seventh-wish-draft #cards {
     grid-template-columns: repeat(4, minmax(150px, 1fr));
   }

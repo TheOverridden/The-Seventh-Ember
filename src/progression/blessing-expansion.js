@@ -1295,9 +1295,7 @@ function expansionRenderCard(card, index) {
     (index + 1) +
     '</span><div class="rar">' +
     RARITY[card.r].n +
-    '</div><div class="ic"><i data-lucide="' +
-    card.icon +
-    '"></i></div><div class="nm cinzel">' +
+    '</div><div class="ic"></div><div class="nm cinzel">' +
     card.name +
     '</div><div class="ds">' +
     card.ds +
@@ -1306,6 +1304,7 @@ function expansionRenderCard(card, index) {
     '<div class="card-rank">' +
     (rank ? 'RANK ' + (rank + 1) : 'NEW BLESSING') +
     '</div>';
+  el.querySelector('.ic').appendChild(blessingIcon(card));
   el._up = card;
   on(el, 'click', () => chooseCard(index));
   return el;

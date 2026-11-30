@@ -189,7 +189,7 @@ updateHUD = function (dt) {
   if (active) return;
   const goals = [
     'FIND THE OLD GATE',
-    'FOLLOW THE LANTERN WALK',
+    'FIND THE PORTAL',
     'CROSS THE BELL COURT',
     'SEARCH THE EMPTY BARRACKS',
     'FACE THE STAR WARDEN',

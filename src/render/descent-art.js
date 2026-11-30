@@ -142,7 +142,7 @@ function descentCrate(ctx, x, y, width = 34, height = 22, open = false) {
   }
 }
 
-function descentWorkBench(ctx, x, y) {
+function endingDesk(ctx, x, y) {
   const p = (a, b, w, h, c) => descentPixel(ctx, a, b, w, h, c);
   p(x - 39, y - 4, 78, 6, 'ink');
   p(x - 37, y - 6, 74, 5, 'wood');
@@ -154,311 +154,197 @@ function descentWorkBench(ctx, x, y) {
   p(x - 31, y + 12, 62, 3, 'woodDark');
 }
 
-function drawDescentProp(ctx, event, time = 0) {
-  if (!event || !Number.isFinite(event.x) || !Number.isFinite(event.y)) return;
-  ctx.save();
-  ctx.translate(Math.round(event.x), Math.round(event.y));
-  ctx.imageSmoothingEnabled = false;
-  const p = (a, b, w, h, c) => descentPixel(ctx, a, b, w, h, c),
-    complete = event.repaired || ['complete', 'helped'].includes(event.phase),
-    working = event.progress > 0 && event.progress < 1,
-    t = typeof save !== 'undefined' && save.motion ? 0 : time,
-    key = String(event.prop || event.chapterId || '').toLowerCase(),
-    id = String(event.chapterId || '').toLowerCase();
-  descentShadow(ctx, 6, 23, 90);
-  if (event.optional) {
-    if (/lamp|bracket|light/.test(key)) {
-      descentWorkBench(ctx, 5, 0);
-      descentLamp(ctx, -8, -7, t, complete);
-      descentCrate(ctx, 23, -7, 17, 13, complete);
-      p(-30, -10, 12, 3, 'metal');
-      p(-29, -12, 2, 8, 'metalLight');
-      p(-20, -12, 2, 8, 'metalLight');
-    } else if (
-      /seed|plant|tray|tin/.test(key) ||
-      id === 'garden' ||
-      id === 'observatory' ||
-      id === 'archive'
-    ) {
-      descentWorkBench(ctx, 4, 5);
-      descentPlant(ctx, -22, 0, t, complete ? 1 : 0.3);
-      descentPlant(ctx, 4, 0, t + 1.3, 0.4);
-      descentCrate(ctx, 28, 1, 18, 15, complete);
-      p(-27, 19, 18, 8, 'clay');
-      p(-26, 19, 16, 2, 'clayLight');
-    } else {
-      descentCrate(ctx, 0, 18, 48, 30, complete || event.phase === 'taken');
-      descentLamp(ctx, 27, 18, t, complete, 0.65);
-      p(-14, -17, 20, 4, 'metalDark');
-      p(-12, -18, 16, 2, 'metalLight');
-    }
-  } else if (/pump/.test(key) || id === 'reservoir') {
-    p(-34, 9, 75, 13, 'ink');
-    p(-32, 10, 70, 9, 'stone');
-    p(-29, 10, 62, 2, 'stoneLight');
-    p(-2, -40, 18, 51, 'ink');
-    p(0, -38, 14, 47, 'metal');
-    p(1, -36, 3, 42, 'metalLight');
-    p(11, -35, 2, 43, 'metalDark');
-    p(-7, -46, 28, 10, 'metalDark');
-    p(-5, -45, 23, 3, 'metalLight');
-    p(2, -51, 12, 5, 'brassDark');
-    p(4, -52, 8, 2, 'brassLight');
-    p(14, -30, 24, 11, 'ink');
-    p(14, -28, 22, 7, 'metal');
-    p(18, -28, 17, 2, 'metalLight');
-    p(30, -22, 8, 13, 'metalDark');
-    p(29, -9, 12, 3, 'metalLight');
-    p(-29, -19, 23, 24, 'ink');
-    p(-28, -16, 21, 18, 'brassDark');
-    p(-25, -19, 15, 24, 'brassDark');
-    p(-26, -16, 17, 2, 'brassLight');
-    const a = complete ? t * 2 : working ? event.progress * 2 : 0.25,
-      cx = -18,
-      cy = -7;
-    for (let i = 0; i < 4; i++) {
-      const angle = a + (i * Math.PI) / 2;
-      descentLine(ctx, cx, cy, cx + Math.cos(angle) * 10, cy + Math.sin(angle) * 10, 3, 'brass');
-    }
-    p(-21, -10, 6, 6, 'metalDark');
-    p(-20, -10, 3, 2, 'brassLight');
-    if (complete) {
-      p(33, -6, 5, 20, 'water');
-      p(34, -4, 2, 16, '#a0c0aa');
-      for (let i = 0; i < 3; i++) p(29 + i * 5, 13 + ((Math.floor(t * 8) + i) % 4), 5, 1, 'water');
-    } else {
-      p(34, -3 + (Math.floor(t * 2) % 9), 2, 3, 'water');
-    }
-  } else if (/nursery|irrigation|bed|seed|garden/.test(key) || id === 'garden') {
-    p(-36, 7, 76, 16, 'woodDark');
-    p(-36, 5, 76, 4, 'woodLight');
-    p(-34, 9, 72, 10, complete ? '#554b30' : '#3e6153');
-    for (let i = 0; i < 4; i++) {
-      p(-33 + i * 18, 18, 15, 2, 'wood');
-      if (i) descentPlant(ctx, -32 + i * 19, 6, t + i, complete ? 0.8 : 0.25);
-    }
-    p(-42, -25, 9, 45, 'metalDark');
-    p(-40, -24, 3, 43, 'metalLight');
-    p(-41, -26, 19, 5, 'metal');
-    p(-33, -23, 8, 9, 'brassDark');
-    p(-31, -22, 3, 6, 'brassLight');
-    if (!complete) {
-      p(-28, -14, 3, 20, 'water');
-      p(-32, 10, 61, 1, '#8bb2a0');
-      p(-18, 13, 28, 1, '#739d8c');
-    }
-    for (let i = 0; i < 7; i++) {
-      const x = -26 + i * 9;
-      ctx.save();
-      ctx.translate(x, -17);
-      ctx.scale(0.32, 0.32);
-      descentFrame(ctx, 0, 0, false, t, i, true);
-      ctx.restore();
-      if (i < 6) {
-        p(x - 2, -15, 4, 2, '#936e4e');
-        p(x - 1, -15, 2, 1, '#c19e69');
-      }
-    }
-    p(29, -31, 12, 4, 'brassDark');
-    p(31, -30, 8, 2, 'brass');
-  } else if (/pipe|cool|valve|foundry/.test(key) || id === 'foundry') {
-    p(-36, -31, 73, 12, 'ink');
-    p(-35, -29, 71, 8, 'metal');
-    p(-35, -29, 71, 2, 'metalLight');
-    p(-35, -23, 71, 2, 'metalDark');
-    p(-23, -34, 5, 18, 'brassDark');
-    p(-22, -32, 2, 14, 'brassLight');
-    p(22, -34, 5, 18, 'brassDark');
-    p(23, -32, 2, 14, 'brassLight');
-    if (!complete) {
-      p(-6, -32, 12, 13, 'ink');
-      p(-4, -30, 3, 10, 'metalDark');
-      p(3, -29, 3, 9, 'brassDark');
-    } else {
-      p(-7, -32, 16, 13, 'metalDark');
-      p(-6, -31, 14, 3, 'metalLight');
-      p(-5, -27, 12, 7, 'metal');
-      p(-3, -27, 2, 6, 'metalLight');
-    }
-    p(-29, -18, 4, 39, 'stoneDark');
-    p(28, -18, 4, 39, 'stoneDark');
-    p(-33, 16, 12, 6, 'stone');
-    p(24, 16, 12, 6, 'stone');
-    descentCrate(ctx, -8, 21, 36, 20, false);
-    p(-12, -1, 19, 5, 'metalDark');
-    p(-11, -1, 18, 2, 'metalLight');
-    if (!complete)
-      for (let i = 0; i < 3; i++) {
-        const u = (t * 0.3 + i / 3) % 1;
-        p(-3 + i * 2, -33 - u * 16, 2, 3, '#bcbca677');
-      }
-  } else if (/lens|sky|observation/.test(key) || id === 'observatory') {
-    p(-35, -59, 72, 72, 'ink');
-    p(-33, -57, 68, 67, 'stone');
-    p(-30, -53, 62, 59, 'brassDark');
-    p(-27, -50, 56, 53, complete ? '#567b77' : '#202f33');
-    if (complete) {
-      p(-25, -48, 52, 49, '#93b4a1');
-      p(-25, -48, 52, 22, '#779e9b');
-      p(-19 + Math.round(Math.sin(t * 0.1) * 4), -41, 27, 4, '#d5dac0');
-      p(-13, -45, 17, 4, '#d5dac0');
-      p(5, -31, 14, 2, '#c9d3b9');
-      p(-25, -3, 52, 5, 'leafDark');
-      for (let i = 0; i < 5; i++) p(-22 + i * 10, -5 - (i % 3) * 3, 5, 7, 'leaf');
-    } else for (let i = 0; i < 4; i++) p(-26, -49 + i * 13, 55, 11, 'metalDark');
-    p(-29, -53, 62, 3, 'brassLight');
-    p(-30, 4, 64, 5, 'brass');
-    p(-2, -51, 3, 55, 'brassDark');
-    p(-27, -25, 55, 3, 'brassDark');
-    p(-21, 13, 43, 6, 'stoneDark');
-    p(-17, 17, 35, 5, 'stone');
-    p(17, -2, 18, 6, 'metal');
-    p(30, 1, 4, 17, 'brassDark');
-    p(31, 1, 2, 14, 'brassLight');
-  } else if (/ledger|record|roster|archive/.test(key) || id === 'archive') {
-    p(-37, -49, 73, 52, 'woodDark');
-    p(-34, -47, 67, 3, 'woodLight');
-    for (let row = 0; row < 3; row++) {
-      p(-34, -32 + row * 15, 67, 3, 'woodLight');
-      for (let i = 0; i < 7; i++) {
-        const x = -32 + i * 9;
-        p(x, -44 + row * 15, 6, 11, i % 3 === 0 ? 'metalDark' : i % 2 ? 'clothDark' : 'wood');
-        p(x + 1, -41 + row * 15, 4, 2, 'brass');
-      }
-    }
-    descentWorkBench(ctx, 0, 4);
-    p(-23, -12, 43, 14, 'ink');
-    p(-22, -13, 20, 13, 'cloth');
-    p(-1, -13, 20, 13, '#b7ad8b');
-    p(-2, -13, 2, 14, 'woodDark');
-    for (let row = 0; row < 3; row++) {
-      p(-18, -10 + row * 4, 12, 1, 'wood');
-      p(3, -10 + row * 4, complete ? 12 : 7, 1, 'wood');
-    }
-    if (complete) {
-      p(24, -15, 12, 14, 'cloth');
-      p(25, -12, 8, 1, 'metal');
-      p(25, -8, 7, 1, 'metal');
-      p(25, -4, 4, 1, 'metal');
-    }
-    descentLamp(ctx, -29, -3, t, true, 0.55);
-  } else if (/lock|court|paired/.test(key) || id === 'court') {
-    for (const side of [-1, 1]) {
-      const x = side * 25;
-      p(x - 14, -45, 28, 63, 'ink');
-      p(x - 12, -43, 24, 58, 'stone');
-      p(x - 10, -41, 20, 3, 'brass');
-      p(x - 8, -36, 16, 35, 'metalDark');
-      p(x - 3, -30, 6, 24, complete ? 'brassLight' : 'brassDark');
-      const lever = complete ? 10 : -10;
-      descentLine(ctx, x, -10, x + side * 9, -10 + lever, 4, 'ink');
-      descentLine(ctx, x, -10, x + side * 9, -10 + lever, 2, 'brass');
-      p(x - 4, 5, 8, 4, complete ? '#c5d48b' : '#8d5848');
-      p(x - 16, 15, 32, 7, 'stoneDark');
-    }
-    p(-11, 4, 22, 3, 'brassDark');
-    p(-9, 4, 18, 1, 'brassLight');
-  } else if (/bell|signal|choir/.test(key) || id === 'choir') {
-    p(-32, -52, 65, 6, 'woodDark');
-    p(-31, -52, 63, 2, 'woodLight');
-    p(-29, -47, 5, 67, 'woodDark');
-    p(25, -47, 5, 67, 'woodDark');
-    for (let i = 0; i < 3; i++) {
-      const x = -18 + i * 19,
-        y = -36 + i * 3;
-      p(x - 1, -46, 2, 12, 'brassDark');
-      p(x - 5, y, 10, 5, 'brassDark');
-      descentPoly(
-        ctx,
-        [
-          [x - 5, y + 2],
-          [x + 5, y + 2],
-          [x + 7, y + 13],
-          [x + 10, y + 17],
-          [x - 10, y + 17],
-          [x - 7, y + 13],
-        ],
-        'brass'
-      );
-      p(x - 4, y + 4, 2, 9, 'brassLight');
-      p(x - 10, y + 16, 20, 3, 'brassDark');
-      p(x - 1, y + 18, 3, 4, 'brassDark');
-      if (!complete) p(x + 7, y + 7 + Math.floor(Math.sin(t * 2 + i)), 2, 5, 'metalLight');
-    }
-    p(-11, 3, 24, 17, 'metalDark');
-    p(-9, 4, 20, 3, 'metalLight');
-    p(-7, 10, 5, 5, complete ? '#a6ba79' : '#9b6349');
-    p(4, 10, 5, 5, '#ddc37d');
-    descentLine(ctx, 1, -10, 1, 3, 3, complete ? 'metalDark' : 'brass');
-    descentLamp(ctx, 38, 19, t, true, 0.6);
-  } else if (/frame|heart|return/.test(key) || id === 'heart') {
-    for (let i = 0; i < 6; i++) {
-      ctx.save();
-      ctx.translate(-37 + i * 14, 16);
-      ctx.scale(0.55, 0.85);
-      descentFrame(ctx, 0, 0, false, t, i);
-      ctx.restore();
-    }
-    p(-45, 20, 89, 5, 'stoneDark');
-    p(-43, 20, 85, 1, 'brass');
-    p(38, -38, 11, 15, 'metalDark');
-    p(40, -36, 7, 10, complete ? 'brassDark' : 'metal');
-    if (complete) {
-      p(42, -34, 3, 6, 'ink');
-      p(37, -42, 12, 3, 'metal');
-      p(38, -42, 10, 1, 'metalLight');
-    } else {
-      p(41, -35, 4, 1, 'metalLight');
-      p(44, -28, 1, 2, 'brass');
-    }
-  } else {
-    const gate = /shutter|citadel|gate/.test(key) || id === 'citadel';
-    p(-33, -55, 66, 77, 'ink');
-    p(-31, -53, 62, 73, 'stoneDark');
-    p(-29, -51, 58, 4, 'stoneLight');
-    p(-29, -47, 7, 65, 'stone');
-    p(22, -47, 7, 65, 'stone');
-    p(-22, -46, 44, 62, complete ? '#151e1c' : 'metalDark');
-    const raise = complete ? 39 : working ? event.progress * 39 : 0;
-    for (let i = 0; i < 5; i++) p(-20 + i * 9, -44, 3, Math.max(5, 60 - raise), 'metal');
-    p(-22, -28 - raise * 0.25, 44, 4, 'brassDark');
-    p(-20, -28 - raise * 0.25, 40, 1, 'brassLight');
-    p(-37, 15, 74, 8, 'stoneDark');
-    p(-35, 15, 70, 2, 'stoneLight');
-    if (!gate || complete) {
-      p(-18, 8, 36, 3, complete ? 'brassLight' : 'brassDark');
-      p(-15, 12, 30, 2, 'brassDark');
-    }
-    if (!complete) {
-      descentLine(ctx, -22, -8, 22, 1, 6, 'woodDark');
-      descentLine(ctx, -22, -9, 22, 0, 2, 'woodLight');
-    } else {
-      p(29, 5, 16, 4, 'woodDark');
-      p(29, 5, 16, 1, 'woodLight');
-    }
-    descentLamp(ctx, -40, -8, t, complete || id !== 'gate', 0.65);
-    if (id === 'citadel') {
-      p(29, -49, 15, 40, 'ink');
-      p(31, -47, 11, 36, 'metalDark');
-      p(33, -45, 3, 28, 'metal');
-      for (let i = 0; i < 6; i++) p(34, -42 + i * 5, 6, 2, 'brassDark');
-      p(28, -12, 17, 8, 'metalDark');
-      p(29, -12, 15, 2, 'brass');
-      const a = complete ? t * 0.8 : working ? event.progress * 3 : 0;
-      for (let i = 0; i < 4; i++) {
-        const b = a + (i * Math.PI) / 2;
-        descentLine(ctx, 36, -8, 36 + Math.cos(b) * 7, -8 + Math.sin(b) * 7, 2, 'brassLight');
-      }
-      p(34, -10, 4, 4, 'brassDark');
-      p(-30, -56, 59, 3, 'brassDark');
-      p(-27, -56, 53, 1, 'brassLight');
+function fixtureWheel(ctx, x, y, r, angle = 0) {
+  const p = (a, b, w, h, c) => descentPixel(ctx, a, b, w, h, c);
+  for (let i = 0; i < 16; i++) {
+    const a = (i * Math.PI) / 8;
+    p(x + Math.cos(a) * r - 2, y + Math.sin(a) * r - 2, 4, 4, 'metalDark');
+    p(x + Math.cos(a) * (r - 2) - 1, y + Math.sin(a) * (r - 2) - 1, 2, 2, 'brass');
+  }
+  for (let i = 0; i < 4; i++) {
+    const a = angle + (i * Math.PI) / 2;
+    descentLine(ctx, x, y, x + Math.cos(a) * (r - 3), y + Math.sin(a) * (r - 3), 2, 'brass');
+  }
+  p(x - 3, y - 3, 6, 6, 'metalDark');
+  p(x - 2, y - 2, 3, 2, 'brassLight');
+}
+
+function fixtureGauge(ctx, x, y, time) {
+  descentPixel(ctx, x - 8, y - 7, 16, 15, 'ink');
+  descentPixel(ctx, x - 6, y - 6, 12, 11, 'brassDark');
+  descentPixel(ctx, x - 5, y - 5, 10, 9, 'clothDark');
+  const angle = -0.8 + Math.sin(time * 0.9) * 0.06;
+  descentLine(ctx, x, y + 2, x + Math.cos(angle) * 5, y + 2 + Math.sin(angle) * 5, 1, 'woodDark');
+  descentPixel(ctx, x - 4, y - 5, 3, 1, 'cloth');
+}
+
+function fixturePaper(ctx, x, y, w, h) {
+  descentPixel(ctx, x, y, w, h, 'woodDark');
+  descentPixel(ctx, x, y - 1, w - 1, h - 2, 'cloth');
+  for (let i = 0; i < 3; i++) descentPixel(ctx, x + 3, y + 2 + i * 3, w - 7, 1, '#8d896c');
+}
+
+function fixturePlatform(ctx, id) {
+  const p = (x, y, w, h, c) => descentPixel(ctx, x, y, w, h, c);
+  const green = id === 'garden',
+    wet = id === 'reservoir';
+  p(-105, 24, 211, 34, '#111a145c');
+  p(-100, 25, 201, 25, green ? '#374331' : wet ? '#35443e' : '#3c4032');
+  p(-100, 25, 201, 2, green ? '#657057' : '#686a50');
+  p(-101, 49, 203, 5, '#1c2a20');
+  for (let i = 0; i < 6; i++) {
+    const x = -98 + i * 34;
+    p(x, 29, 1, 17, '#28362a');
+    p(x + 3, 47, 28, 1, '#4b5340');
+  }
+  p(-88, 57, 31, 2, '#53604555');
+  p(51, 58, 34, 2, '#53604555');
+}
+
+function drawGardenEndingBed(ctx, t, complete) {
+  const p = (x, y, w, h, c) => descentPixel(ctx, x, y, w, h, c);
+  p(-36, 7, 76, 16, 'woodDark');
+  p(-36, 5, 76, 4, 'woodLight');
+  p(-34, 9, 72, 10, complete ? '#554b30' : '#3e6153');
+  for (let i = 0; i < 4; i++) {
+    p(-33 + i * 18, 18, 15, 2, 'wood');
+    if (i) descentPlant(ctx, -32 + i * 19, 6, t + i, complete ? 0.8 : 0.25);
+  }
+  p(-42, -25, 9, 45, 'metalDark');
+  p(-40, -24, 3, 43, 'metalLight');
+  p(-41, -26, 19, 5, 'metal');
+  p(-33, -23, 8, 9, 'brassDark');
+  p(-31, -22, 3, 6, 'brassLight');
+  if (!complete) {
+    p(-28, -14, 3, 20, 'water');
+    p(-32, 10, 61, 1, '#8bb2a0');
+    p(-18, 13, 28, 1, '#739d8c');
+  }
+  for (let i = 0; i < 7; i++) {
+    const x = -26 + i * 9;
+    ctx.save();
+    ctx.translate(x, -17);
+    ctx.scale(0.32, 0.32);
+    descentFrame(ctx, 0, 0, false, t, i, true);
+    ctx.restore();
+    if (i < 6) {
+      p(x - 2, -15, 4, 2, '#936e4e');
+      p(x - 1, -15, 2, 1, '#c19e69');
     }
   }
-  if (working) {
-    p(-23, 28, 46, 3, 'ink');
-    p(-22, 29, 44 * Math.max(0, Math.min(1, event.progress)), 1, 'brassLight');
+  p(29, -31, 12, 4, 'brassDark');
+  p(31, -30, 8, 2, 'brass');
+  p(-94, 4, 40, 35, 'woodDark');
+  p(-92, 3, 36, 4, 'woodLight');
+  p(-91, 9, 33, 23, '#334c40');
+  p(-89, complete ? 25 : 12, 29, complete ? 3 : 16, '#537f72');
+  for (let i = 0; i < 3; i++) descentPlant(ctx, 61 + i * 13, 33, t + i, complete ? 0.7 : 0.25);
+  p(54, 32, 45, 5, 'wood');
+  p(53, 31, 46, 2, 'woodLight');
+  fixtureWheel(ctx, -40, -24, 11);
+  for (let i = 0; i < 4; i++) p(-90 + i * 8, 37, 5, 1, 'water');
+}
+
+function drawEndingPump(ctx, t) {
+  const p = (x, y, w, h, c) => descentPixel(ctx, x, y, w, h, c);
+  p(-34, 9, 75, 13, 'ink');
+  p(-32, 10, 70, 9, 'stone');
+  p(-29, 10, 62, 2, 'stoneLight');
+  p(-2, -40, 18, 51, 'ink');
+  p(0, -38, 14, 47, 'metal');
+  p(1, -36, 3, 42, 'metalLight');
+  p(11, -35, 2, 43, 'metalDark');
+  p(-7, -46, 28, 10, 'metalDark');
+  p(-5, -45, 23, 3, 'metalLight');
+  p(2, -51, 12, 5, 'brassDark');
+  p(4, -52, 8, 2, 'brassLight');
+  p(14, -30, 24, 11, 'ink');
+  p(14, -28, 22, 7, 'metal');
+  p(18, -28, 17, 2, 'metalLight');
+  p(30, -22, 8, 13, 'metalDark');
+  p(29, -9, 12, 3, 'metalLight');
+  p(-29, -19, 23, 24, 'ink');
+  p(-28, -16, 21, 18, 'brassDark');
+  p(-25, -19, 15, 24, 'brassDark');
+  p(-26, -16, 17, 2, 'brassLight');
+  const a = t * 2,
+    cx = -18,
+    cy = -7;
+  for (let i = 0; i < 4; i++) {
+    const angle = a + (i * Math.PI) / 2;
+    descentLine(ctx, cx, cy, cx + Math.cos(angle) * 10, cy + Math.sin(angle) * 10, 3, 'brass');
   }
-  ctx.restore();
+  p(-21, -10, 6, 6, 'metalDark');
+  p(-20, -10, 3, 2, 'brassLight');
+  p(33, -6, 5, 20, 'water');
+  p(34, -4, 2, 16, '#a0c0aa');
+  for (let i = 0; i < 3; i++) p(29 + i * 5, 13 + ((Math.floor(t * 8) + i) % 4), 5, 1, 'water');
+  p(-67, -46, 7, 68, 'metalDark');
+  p(-65, -45, 2, 65, 'metalLight');
+  p(-69, -48, 48, 7, 'metalDark');
+  p(-67, -48, 44, 2, 'metalLight');
+  fixtureGauge(ctx, 52, -37, t);
+  p(46, -27, 11, 50, 'metalDark');
+  p(48, -25, 2, 46, 'metalLight');
+  fixtureWheel(ctx, 72, 15, 18, t * 1.8);
+  descentLine(ctx, 29, -6, 68, 2, 3, 'woodDark');
+  descentLine(ctx, 29, 1, 68, 24, 3, 'woodDark');
+  p(-86, 30, 68, 8, '#233a35');
+  p(-83, 31, 63, 3, 'water');
+}
+
+function drawEndingPipe(ctx, t) {
+  const p = (x, y, w, h, c) => descentPixel(ctx, x, y, w, h, c);
+  p(-36, -31, 73, 12, 'ink');
+  p(-35, -29, 71, 8, 'metal');
+  p(-35, -29, 71, 2, 'metalLight');
+  p(-35, -23, 71, 2, 'metalDark');
+  p(-23, -34, 5, 18, 'brassDark');
+  p(-22, -32, 2, 14, 'brassLight');
+  p(22, -34, 5, 18, 'brassDark');
+  p(23, -32, 2, 14, 'brassLight');
+  p(-7, -32, 16, 13, 'metalDark');
+  p(-6, -31, 14, 3, 'metalLight');
+  p(-5, -27, 12, 7, 'metal');
+  p(-3, -27, 2, 6, 'metalLight');
+  p(-29, -18, 4, 39, 'stoneDark');
+  p(28, -18, 4, 39, 'stoneDark');
+  p(-33, 16, 12, 6, 'stone');
+  p(24, 16, 12, 6, 'stone');
+  descentCrate(ctx, -8, 21, 36, 20, false);
+  p(-12, -1, 19, 5, 'metalDark');
+  p(-11, -1, 18, 2, 'metalLight');
+  p(-85, 9, 46, 28, 'stoneDark');
+  p(-84, 8, 45, 3, 'stoneLight');
+  fixtureGauge(ctx, -63, -6, t);
+  p(44, -30, 43, 10, 'metalDark');
+  p(45, -29, 41, 2, 'metalLight');
+  p(77, -22, 10, 53, 'metalDark');
+  p(79, -21, 2, 50, 'metal');
+
+  for (let i = 0; i < 3; i++) p(48 + i * 11, 33, 6, 2, '#9a7048');
+}
+
+function drawEndingCourt(ctx, t) {
+  const p = (x, y, w, h, c) => descentPixel(ctx, x, y, w, h, c);
+  for (const side of [-1, 1]) {
+    const x = side * 43;
+    p(x - 17, -66, 34, 68, 'ink');
+    p(x - 15, -64, 30, 62, 'woodDark');
+    p(x - 13, -61, 26, 3, 'woodLight');
+    p(x - 11, -56, 22, 35, '#563f32');
+    p(x - 8, -53, 16, 2, 'brassDark');
+    p(x - 8, -26, 16, 2, 'brassDark');
+    endingDesk(ctx, x, 7);
+  }
+  fixturePaper(ctx, -63, -10, 25, 18);
+  fixturePaper(ctx, 31, -10, 25, 18);
+  p(-55, -7, 14, 5, '#9eae8c');
+  p(-53, -7, 9, 2, '#c5ccb0');
+  p(-14, 10, 29, 24, 'woodDark');
+  p(-12, 9, 25, 3, 'brass');
+  fixturePaper(ctx, -9, 12, 19, 13);
+  descentLamp(ctx, 82, 21, t, true, 0.7);
 }
 
 function descentFrame(ctx, x, y, opened, t, index = 0, empty = false) {
@@ -506,35 +392,19 @@ function descentSmallFlame(ctx, x, y, t, scale = 1) {
   ctx.restore();
 }
 
-function drawDescentResident(ctx, event, time = 0, mode = 'idle') {
-  if (!event || !Number.isFinite(event.x) || !Number.isFinite(event.y)) return;
-  const t = typeof save !== 'undefined' && save.motion ? 0 : time,
-    active = event.progress > 0 && event.progress < 1,
-    pose = active ? 'work' : mode,
-    x = event.x - 82,
-    y = event.y + 43;
-  if (event.npc === 'oren' || event.npc === 'nell') {
-    if (typeof ResidentArt === 'undefined') return;
-    descentShadow(ctx, x, y, 23);
-    ctx.save();
-    ctx.translate(Math.round(x - 24), Math.round(y - 54));
-    ResidentArt.paint(
-      ctx,
-      event.npc,
-      pose,
-      Math.floor(t * (pose === 'walk' ? 10 : pose === 'work' ? 8 : pose === 'talk' ? 6 : 4)) % 16,
-      1
-    );
-    ctx.restore();
-  } else {
-    drawWickCharacter(ctx, x, y - 27, 30, t, {
-      moving: mode === 'walk',
-      speaking: mode === 'talk',
-      lookX: 1,
-      lookY: 0,
-    });
+function drawDescentResident(ctx, resident, time, mode) {
+  const t = save.motion ? 0 : time,
+    { x, y, npc } = resident;
+  if (npc === 'wick') {
+    drawWickCharacter(ctx, x, y - 27, 30, t, { speaking: mode === 'talk', lookX: 1, lookY: 0 });
     descentPixel(ctx, x - 8, y - 12, 16, 2, '#7e613135');
+    return;
   }
+  descentShadow(ctx, x, y, 23);
+  ctx.save();
+  ctx.translate(Math.round(x - 24), Math.round(y - 54));
+  ResidentArt.paint(ctx, npc, mode, Math.floor(t * (mode === 'talk' ? 6 : 4)) % 16, 1);
+  ctx.restore();
 }
 
 function drawDescentPortrait(ctx, speaker, time = 0) {
@@ -619,39 +489,24 @@ function descentArtEmber(ctx, x, y, t, scale = 1) {
 }
 
 function drawHearthResidents(ctx, time = 0, showPeople = false) {
-  const data = typeof descentData === 'function' ? descentData() : null;
-  if (!data) return;
-  const chapters = data.chapters || {},
-    t = typeof save !== 'undefined' && save.motion ? 0 : time;
-  if (chapters.garden?.main || chapters.garden?.help) {
-    if (chapters.garden.help) {
-      descentPlant(ctx, 171, 310, t, 0.9);
-      descentPlant(ctx, 197, 311, t + 1.7, chapters.reservoir?.main ? 1.1 : 0.4);
-      hearthRoomCrate(ctx, 184, 334, 31, 16, true);
-    }
-    if (chapters.observatory?.help || chapters.archive?.help)
-      descentPlant(ctx, 150, 151, t + 3, 0.6);
-    if (showPeople && typeof ResidentArt !== 'undefined') {
+  const { chapters } = descentData(),
+    t = save.motion ? 0 : time;
+  if (chapters.garden?.cleared) {
+    descentPlant(ctx, 171, 310, t, 0.9);
+    descentPlant(ctx, 197, 311, t + 1.7, 0.6);
+    if (showPeople) {
       descentShadow(ctx, 157, 327, 23);
       ctx.save();
       ctx.translate(133, 273);
-      ResidentArt.paint(
-        ctx,
-        'nell',
-        chapters.garden.help ? 'work' : 'idle',
-        Math.floor(t * (chapters.garden.help ? 8 : 4)) % 16,
-        1
-      );
+      ResidentArt.paint(ctx, 'nell', 'idle', Math.floor(t * 4) % 16, 1);
       ctx.restore();
     }
   }
-  if (chapters.reservoir?.main || chapters.reservoir?.help) {
+  if (chapters.reservoir?.cleared) {
     hearthRoomWorkbench(ctx, 455, 298);
-    if (chapters.reservoir.help) hearthRoomCrate(ctx, 465, 319, 29, 16, true);
-    if (chapters.foundry?.help) descentLamp(ctx, 475, 290, t, true, 0.7);
     descentPixel(ctx, 445, 291, 18, 2, 'metalLight');
     descentPixel(ctx, 459, 287, 3, 8, 'brass');
-    if (showPeople && typeof ResidentArt !== 'undefined') {
+    if (showPeople) {
       descentShadow(ctx, 410, 322, 24);
       ctx.save();
       ctx.translate(386, 268);
@@ -659,13 +514,15 @@ function drawHearthResidents(ctx, time = 0, showPeople = false) {
       ctx.restore();
     }
   }
-  if (chapters.gate?.help) descentLamp(ctx, 232, 264, t, true, 0.8);
-  if (chapters.choir?.help) {
-    descentPixel(ctx, 506, 225, 13, 19, 'metalDark');
-    descentPixel(ctx, 510, 229, 5, 8, '#d8cc8c');
-    descentPixel(ctx, 507, 244, 11, 2, 'brassDark');
+  if (!chapters.gate?.cleared) return;
+  descentPixel(ctx, 403, 155, 24, 57, 'metalDark');
+  descentPixel(ctx, 404, 156, 22, 2, 'metal');
+  for (const [i, id] of ['gate', 'reservoir', 'foundry', 'archive', 'choir', 'citadel'].entries()) {
+    const x = 407 + (i % 2) * 10,
+      y = 164 + Math.floor(i / 2) * 13;
+    descentPixel(ctx, x, y, 6, 6, chapters[id]?.cleared ? '#d4ba77' : '#344536');
+    if (chapters[id]?.cleared) descentPixel(ctx, x + 1, y + 1, 2, 3, '#f1dda2');
   }
-  if (chapters.citadel?.help) hearthRoomCrate(ctx, 548, 326, 43, 25, false);
 }
 
 function descentEndingWall(ctx, light = false) {
@@ -955,9 +812,8 @@ function descentEndingOutside(ctx, t, walk) {
   }
   descentLine(ctx, 578, 268, 606, 294, 4, '#536848');
   descentLine(ctx, 578, 266, 606, 292, 2, '#a4a776');
-  const data = typeof descentData === 'function' ? descentData() : { chapters: {} };
-  if (data.chapters?.garden?.help) descentPlant(ctx, 172, 291, t, 1.5);
-  if (data.chapters?.citadel?.help) descentCrate(ctx, 490, 314, 52, 30, true);
+  descentPlant(ctx, 172, 291, t, 1.5);
+  descentCrate(ctx, 490, 314, 52, 30, true);
   if (typeof ResidentArt !== 'undefined') {
     ctx.save();
     ctx.translate(185, 211);
@@ -1018,16 +874,12 @@ function drawDescentEnding(ctx, step, time = 0, walk = null) {
       p(x + 16, 225, 156, 5, 'brassDark');
       p(x + 18, 225, 152, 1, 'brassLight');
     }
-    const fixtures = [
-      { prop: 'pump', chapterId: 'reservoir' },
-      { prop: 'pipe', chapterId: 'foundry' },
-      { prop: 'locks', chapterId: 'court' },
-    ];
-    fixtures.forEach((e, i) => {
+    [drawEndingPump, drawEndingPipe, drawEndingCourt].forEach((draw, i) => {
       ctx.save();
       ctx.translate(106 + i * 211, 178);
       ctx.scale(1.8, 1.8);
-      drawDescentProp(ctx, { ...e, x: 0, y: 0, phase: 'complete' }, t);
+      fixturePlatform(ctx, i === 0 ? 'reservoir' : '');
+      draw(ctx, t);
       ctx.restore();
     });
     p(20, 270, 600, 5, 'brassDark');
@@ -1122,8 +974,7 @@ function drawDescentDemoEnding(ctx, elapsedOrData = 0, still = false) {
         ? elapsedOrData
         : Number(info.elapsed ?? info.time ?? info.t ?? 0),
     t = still || info.still || (typeof save !== 'undefined' && save.motion) ? 8 : elapsed,
-    p = (a, b, w, h, c) => descentPixel(ctx, a, b, w, h, c),
-    data = typeof descentData === 'function' ? descentData() : { chapters: {} };
+    p = (a, b, w, h, c) => descentPixel(ctx, a, b, w, h, c);
   ctx.save();
   ctx.setTransform(ctx.canvas.width / 640, 0, 0, ctx.canvas.height / 360, 0, 0);
   ctx.imageSmoothingEnabled = false;
@@ -1165,17 +1016,8 @@ function drawDescentDemoEnding(ctx, elapsedOrData = 0, still = false) {
     ctx.save();
     ctx.translate(440, 235);
     ctx.scale(1.7, 1.7);
-    drawDescentProp(
-      ctx,
-      {
-        x: 0,
-        y: 0,
-        chapterId: 'garden',
-        prop: 'nursery',
-        phase: drain > 0.6 ? 'complete' : 'introduced',
-      },
-      t
-    );
+    fixturePlatform(ctx, 'garden');
+    drawGardenEndingBed(ctx, t, drain > 0.6);
     ctx.restore();
     if (typeof ResidentArt !== 'undefined') {
       ctx.save();
@@ -1194,11 +1036,9 @@ function drawDescentDemoEnding(ctx, elapsedOrData = 0, still = false) {
     if (typeof hearthBuildRoom === 'function') ctx.drawImage(hearthBuildRoom(), 0, 0);
     else descentEndingWall(ctx);
     if (typeof hearthFlame === 'function') hearthFlame(ctx, 326, 219, t, 1.08);
-    if (data.chapters?.gate?.help) descentLamp(ctx, 227, 264, t, true, 0.85);
-    if (data.chapters?.garden?.help) {
-      descentPlant(ctx, 173, 310, t, 0.9);
-      descentPlant(ctx, 197, 311, t + 1, 0.5);
-    }
+    descentLamp(ctx, 227, 264, t, true, 0.85);
+    descentPlant(ctx, 173, 310, t, 0.9);
+    descentPlant(ctx, 197, 311, t + 1, 0.5);
     if (typeof ResidentArt !== 'undefined') {
       ctx.save();
       ctx.translate(135, 273);

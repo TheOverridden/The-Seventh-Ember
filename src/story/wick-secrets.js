@@ -70,7 +70,7 @@
   function realInteractionNear() {
     if (!G.player) return false;
     if (typeof secretNear === 'function' && secretNear()) return true;
-    if (typeof nearestDescentEvent === 'function' && nearestDescentEvent()) return true;
+    if (typeof nearestChapterResident === 'function' && nearestChapterResident()) return true;
     const p = G.player;
     if (G.portal && d2(p.x, p.y, G.portal.x, G.portal.y) < 90 ** 2) return true;
     const fixtures = G.world?.region === 'late' ? G.world?.lateFixtures : G.world?.fixtures;

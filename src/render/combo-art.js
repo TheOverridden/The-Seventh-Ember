@@ -140,167 +140,1106 @@ function comboCrescentArt(ctx, r, eclipsed = false, blood = false) {
     ctx.fillRect(x, y - 1, 1, 1);
   }
 }
-function drawComboEmblem(ctx, family, x, y, size = 38) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(size / 38, size / 38);
-  if (family === 'frost') {
-    for (let i = 0; i < 6; i++) {
-      ctx.save();
-      ctx.rotate((i * TAU) / 6);
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(0, -15);
-      ctx.moveTo(0, -9);
-      ctx.lineTo(-5, -13);
-      ctx.moveTo(0, -9);
-      ctx.lineTo(5, -13);
-      ctx.strokeStyle = '#23374a';
-      ctx.lineWidth = 4;
-      ctx.stroke();
-      ctx.strokeStyle = '#cff1ff';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      ctx.restore();
-    }
-    ctx.fillStyle = '#f4fbef';
-    ctx.fillRect(-2, -2, 4, 4);
-  } else if (family === 'storm') {
-    comboPolygon(
-      ctx,
+const COMBO_SIGILS = {
+  frost: [
+    '#47809b',
+    '#91d5e8',
+    '#e4fbf7',
+    [
       [
-        [3, -17],
-        [-10, 2],
-        [-1, 2],
-        [-5, 17],
-        [11, -4],
-        [2, -4],
+        [0, -16],
+        [5, -6],
+        [2, 3],
+        [-3, 6],
+        [-6, -4],
       ],
-      '#fff1c5',
-      '#8c91bb'
-    );
-    comboPolygon(
-      ctx,
       [
-        [3, -13],
-        [-5, 0],
-        [1, -1],
+        [-9, -3],
+        [-4, 5],
+        [-4, 13],
+        [-12, 8],
+        [-14, 1],
       ],
-      '#fff9df'
-    );
-    comboPolygon(
-      ctx,
       [
-        [1, 4],
-        [-3, 13],
-        [8, -1],
+        [10, 0],
+        [13, 8],
+        [7, 14],
+        [0, 12],
+        [2, 7],
       ],
-      '#cfaa73'
-    );
-  } else if (family === 'stone') {
-    comboPolygon(
-      ctx,
+    ],
+  ],
+  storm: [
+    '#5c4985',
+    '#af9de7',
+    '#fff0b2',
+    [
       [
-        [-17, 13],
-        [-10, -5],
-        [-3, 3],
-        [4, -16],
-        [17, 13],
+        [5, -16],
+        [-12, 3],
+        [-4, 4],
+        [-8, 16],
+        [13, -4],
+        [5, -4],
+        [9, -13],
       ],
-      '#a18663',
-      '#d7be90'
-    );
-    comboPolygon(
-      ctx,
       [
-        [4, -12],
-        [4, 1],
-        [14, 11],
-        [8, -2],
+        [-10, -10],
+        [-5, -7],
+        [-9, -2],
+        [-15, -2],
       ],
-      '#705747'
-    );
-    ctx.fillStyle = '#d9bc86';
-    ctx.fillRect(-9, 1, 2, 4);
-    ctx.fillRect(-13, 9, 5, 1);
-    ctx.strokeStyle = '#ffba58';
-    ctx.beginPath();
-    ctx.moveTo(4, -12);
-    ctx.lineTo(0, 1);
-    ctx.lineTo(5, 5);
-    ctx.lineTo(2, 14);
-    ctx.stroke();
-  } else if (family === 'tide') {
-    for (let i = 0; i < 3; i++) {
-      ctx.beginPath();
-      ctx.moveTo(-16, -10 + i * 10);
-      ctx.bezierCurveTo(-8, -20 + i * 10, 5, i * 10, 16, -10 + i * 10);
-      ctx.strokeStyle = '#263943';
-      ctx.lineWidth = 5;
-      ctx.stroke();
-      ctx.strokeStyle = i === 1 ? '#fff2c3' : '#8bd6d9';
-      ctx.lineWidth = 3;
-      ctx.stroke();
-    }
-  } else if (family === 'moon') comboCrescentArt(ctx, 17);
-  else if (family === 'blade') comboBlade(ctx, 0, 0, 16, 0);
-  else if (family === 'meteor') {
-    comboPolygon(
-      ctx,
+    ],
+  ],
+  stone: [
+    '#544051',
+    '#a77d71',
+    '#f8b679',
+    [
       [
-        [-12, 14],
+        [-16, 3],
+        [-9, -12],
+        [-2, -14],
+        [-1, -6],
+        [-6, 0],
+        [-2, 7],
+        [-7, 14],
+        [-14, 11],
+      ],
+      [
+        [2, -11],
+        [10, -9],
+        [16, 3],
+        [14, 12],
+        [3, 15],
+        [-2, 9],
+        [3, 1],
+        [1, -2],
+        [5, -6],
+      ],
+    ],
+  ],
+  tide: [
+    '#214c66',
+    '#488fa1',
+    '#c6eee1',
+    [
+      [
         [-16, 6],
-        [-8, -1],
-        [14, -17],
-        [6, 3],
-        [-4, 14],
+        [-11, 12],
+        [-1, 13],
+        [12, 9],
+        [16, -3],
+        [13, -13],
+        [6, -15],
+        [0, -10],
+        [1, -5],
+        [6, -7],
+        [9, -5],
+        [7, 0],
+        [1, 4],
+        [-6, 5],
+        [-12, 2],
       ],
-      '#ef9e58',
-      '#ffdf9b'
-    );
-    ctx.fillStyle = '#fff0ba';
-    ctx.fillRect(-12, 4, 7, 7);
-  } else if (family === 'moth') comboMoth(ctx, 0, 2, 0, 0);
-  else if (family === 'stitch') {
-    ctx.beginPath();
-    ctx.moveTo(0, -15);
-    ctx.lineTo(14, 12);
-    ctx.lineTo(-14, 12);
-    ctx.closePath();
-    ctx.strokeStyle = '#24333f';
-    ctx.lineWidth = 4;
-    ctx.stroke();
-    ctx.strokeStyle = '#b7d9ec';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    for (const [x, y] of [
-      [0, -15],
-      [14, 12],
-      [-14, 12],
-    ]) {
-      ctx.fillStyle = '#fff1c4';
-      ctx.fillRect(x - 3, y - 3, 6, 6);
-    }
-  } else {
-    comboPolygon(
-      ctx,
       [
-        [0, -17],
-        [12, 0],
-        [0, 17],
-        [-12, 0],
+        [-16, -5],
+        [-11, -8],
+        [-6, -5],
+        [-9, -1],
+        [-14, -2],
       ],
-      '#ac9dc6',
-      '#f7e5c5'
+    ],
+  ],
+  moon: [
+    '#564970',
+    '#ab94c1',
+    '#fff2c9',
+    [
+      [
+        [4, -16],
+        [-3, -9],
+        [-5, -1],
+        [-2, 5],
+        [5, 8],
+        [15, 3],
+        [11, 11],
+        [5, 15],
+        [-6, 14],
+        [-13, 7],
+        [-15, 0],
+        [-11, -9],
+        [-4, -14],
+      ],
+      [
+        [9, -12],
+        [11, -7],
+        [16, -5],
+        [11, -3],
+        [9, 2],
+        [7, -3],
+        [2, -5],
+        [7, -7],
+      ],
+    ],
+  ],
+  blade: [
+    '#654253',
+    '#bb8c66',
+    '#ffda91',
+    [
+      [
+        [0, -16],
+        [5, -11],
+        [12, -12],
+        [11, -6],
+        [16, 0],
+        [10, 5],
+        [12, 12],
+        [5, 11],
+        [0, 16],
+        [-5, 10],
+        [-12, 12],
+        [-10, 5],
+        [-16, 0],
+        [-10, -6],
+        [-12, -12],
+        [-5, -10],
+      ],
+    ],
+  ],
+  meteor: [
+    '#753b41',
+    '#db7754',
+    '#ffdd9b',
+    [
+      [
+        [-13, 12],
+        [-16, 5],
+        [-10, -2],
+        [1, -8],
+        [0, -4],
+        [15, -16],
+        [11, -3],
+        [15, -5],
+        [7, 6],
+        [1, 15],
+        [-7, 16],
+      ],
+    ],
+  ],
+  moth: [
+    '#65546e',
+    '#b49b7e',
+    '#f8e6b3',
+    [
+      [
+        [-2, -1],
+        [-7, -12],
+        [-15, -14],
+        [-17, -6],
+        [-11, 0],
+        [-15, 4],
+        [-11, 11],
+        [-4, 9],
+      ],
+      [
+        [2, -1],
+        [7, -12],
+        [15, -14],
+        [17, -6],
+        [11, 0],
+        [15, 4],
+        [11, 11],
+        [4, 9],
+      ],
+      [
+        [0, -7],
+        [3, -3],
+        [3, 7],
+        [0, 12],
+        [-3, 7],
+        [-3, -3],
+      ],
+    ],
+  ],
+  stitch: [
+    '#465786',
+    '#a0a7d3',
+    '#fcdeb1',
+    [
+      [
+        [-13, 7],
+        [1, -12],
+        [3, -11],
+        [-11, 9],
+      ],
+      [
+        [1, -12],
+        [14, 5],
+        [12, 7],
+        [-1, -10],
+      ],
+      [
+        [-11, 7],
+        [13, 5],
+        [13, 8],
+        [-11, 10],
+      ],
+      [
+        [2, -15],
+        [6, -10],
+        [2, -6],
+        [-2, -10],
+      ],
+      [
+        [-13, 4],
+        [-8, 8],
+        [-13, 13],
+        [-17, 9],
+      ],
+      [
+        [13, 1],
+        [17, 6],
+        [13, 11],
+        [9, 6],
+      ],
+    ],
+  ],
+  prism: [
+    '#534571',
+    '#a58ebf',
+    '#f6e9d3',
+    [
+      [
+        [0, -16],
+        [10, -6],
+        [13, 3],
+        [0, 16],
+        [-13, 3],
+        [-10, -6],
+      ],
+      [
+        [-13, -7],
+        [-8, -10],
+        [-11, -3],
+        [-15, -2],
+      ],
+      [
+        [13, 8],
+        [11, 14],
+        [6, 16],
+        [10, 11],
+      ],
+    ],
+  ],
+};
+const COMBO_SIGIL_COLORS = {
+  thermalShock: ['#81565b', '#abd9f2', '#ffb06e'],
+  stormglass: ['#416674', '#92c5df', '#e0fbff'],
+  magmaFault: ['#6d2f38', '#df704a', '#ffe2a4'],
+  permafrost: ['#3a597c', '#a4d9f2', '#ebfafd'],
+  bloodMoon: ['#822e45', '#e5797e', '#ffe2bc'],
+  eclipse: ['#483757', '#9788c9', '#e1d8f7'],
+  sawfire: ['#733845', '#d77853', '#ffe197'],
+  iceHalo: ['#3a587f', '#a0c7e6', '#e9fbff'],
+  cinderMoths: ['#70404e', '#e58f5b', '#ffe3a3'],
+};
+const COMBO_SIGIL_VARIANTS = {
+  thermalShock: [
+    [
+      [-15, 12],
+      [-15, 5],
+      [-7, -8],
+      [-7, -1],
+      [-1, -4],
+      [-1, 4],
+      [-7, 14],
+    ],
+    [
+      [5, -16],
+      [13, -7],
+      [12, 2],
+      [5, 12],
+      [1, 6],
+      [6, -2],
+      [1, -7],
+    ],
+  ],
+  icebreaker: [
+    [
+      [-16, -7],
+      [-13, -12],
+      [12, -9],
+      [16, -4],
+      [11, 2],
+      [-4, 1],
+      [-6, 15],
+      [-12, 15],
+      [-10, 0],
+      [-16, -2],
+    ],
+    [
+      [10, 7],
+      [15, 12],
+      [10, 16],
+      [6, 12],
+    ],
+  ],
+  glacier: [
+    [
+      [-17, 10],
+      [-11, -3],
+      [-7, 0],
+      [1, -16],
+      [8, -10],
+      [17, 10],
+      [12, 15],
+      [-12, 15],
+    ],
+    [
+      [-15, -9],
+      [-12, -12],
+      [-8, -9],
+      [-12, -6],
+    ],
+  ],
+  whiteout: [
+    [
+      [-16, -10],
+      [4, -13],
+      [13, -9],
+      [16, -2],
+      [12, 3],
+      [-6, 4],
+      [-9, 1],
+      [10, -2],
+      [8, -6],
+      [-14, -6],
+    ],
+    [
+      [-15, 6],
+      [-1, 8],
+      [10, 6],
+      [7, 12],
+      [-5, 15],
+      [-12, 12],
+    ],
+  ],
+  stormglass: [
+    [
+      [-2, -16],
+      [11, -10],
+      [16, 2],
+      [6, 14],
+      [0, 6],
+      [-7, 15],
+      [-15, 5],
+      [-12, -8],
+    ],
+    [
+      [-3, -8],
+      [-6, 0],
+      [-1, 0],
+      [-4, 8],
+      [7, -4],
+      [2, -4],
+      [5, -9],
+    ],
+  ],
+  forkedStorm: [
+    [
+      [-1, -16],
+      [7, -15],
+      [2, -5],
+      [8, -4],
+      [5, 0],
+      [16, 7],
+      [16, 12],
+      [5, 6],
+      [0, 14],
+      [-5, 15],
+      [-3, 2],
+      [-10, 8],
+      [-16, 7],
+      [-8, -3],
+      [-7, -8],
+    ],
+  ],
+  ballLightning: [
+    [
+      [0, -14],
+      [9, -11],
+      [13, -2],
+      [10, 9],
+      [1, 14],
+      [-9, 11],
+      [-14, 3],
+      [-11, -8],
+    ],
+    [
+      [-13, -10],
+      [-9, -14],
+      [-10, -17],
+      [-16, -15],
+      [-14, -12],
+      [-17, -10],
+    ],
+    [
+      [13, 5],
+      [17, 10],
+      [14, 11],
+      [16, 15],
+      [10, 12],
+    ],
+  ],
+  thunderquake: [
+    [
+      [-17, 9],
+      [-11, 3],
+      [-7, 8],
+      [-3, 5],
+      [2, 9],
+      [7, 5],
+      [12, 7],
+      [17, 4],
+      [16, 14],
+      [-15, 14],
+    ],
+    [
+      [3, -16],
+      [10, -15],
+      [5, -9],
+      [11, -7],
+      [-4, 6],
+      [-3, -3],
+      [-9, -4],
+    ],
+  ],
+  rupture: [
+    [
+      [-16, 4],
+      [-9, -5],
+      [-1, 6],
+      [4, -1],
+      [15, 6],
+      [16, 13],
+      [-16, 14],
+    ],
+    [
+      [-8, -6],
+      [-10, -12],
+      [-5, -15],
+      [-4, -8],
+    ],
+    [
+      [5, -4],
+      [4, -12],
+      [10, -16],
+      [11, -9],
+    ],
+  ],
+  permafrost: [
+    [
+      [-14, -5],
+      [-8, -13],
+      [-1, -7],
+      [6, -14],
+      [15, -6],
+      [14, 1],
+      [-14, 1],
+    ],
+    [
+      [-16, 5],
+      [16, 5],
+      [12, 13],
+      [5, 14],
+      [1, 10],
+      [-5, 14],
+      [-13, 12],
+    ],
+  ],
+  undertow: [
+    [
+      [-17, -2],
+      [-7, -8],
+      [5, -8],
+      [13, -14],
+      [17, -14],
+      [13, -3],
+      [2, 0],
+      [-3, 4],
+      [4, 7],
+      [12, 6],
+      [15, 10],
+      [6, 14],
+      [-5, 12],
+      [-12, 6],
+    ],
+  ],
+  eclipse: [
+    [
+      [0, -16],
+      [9, -13],
+      [15, -6],
+      [16, 3],
+      [10, 12],
+      [2, 16],
+      [-6, 14],
+      [-13, 8],
+      [-16, 0],
+      [-13, -9],
+      [-7, -14],
+    ],
+  ],
+  iceHalo: [
+    [
+      [-4, -15],
+      [0, -18],
+      [4, -15],
+      [3, -8],
+      [-3, -8],
+    ],
+    [
+      [10, -11],
+      [16, -10],
+      [17, -5],
+      [10, -3],
+      [7, -6],
+    ],
+    [
+      [10, 3],
+      [17, 5],
+      [16, 10],
+      [10, 11],
+      [7, 6],
+    ],
+    [
+      [-3, 8],
+      [3, 8],
+      [4, 15],
+      [0, 18],
+      [-4, 15],
+    ],
+    [
+      [-10, 3],
+      [-7, 6],
+      [-10, 11],
+      [-16, 10],
+      [-17, 5],
+    ],
+    [
+      [-17, -5],
+      [-16, -10],
+      [-10, -11],
+      [-7, -6],
+      [-10, -3],
+    ],
+  ],
+  meteorSwarm: [
+    [
+      [-15, 1],
+      [-9, -3],
+      [-4, -13],
+      [-2, -7],
+      [-6, 3],
+      [-11, 7],
+      [-15, 6],
+    ],
+    [
+      [-7, 10],
+      [2, 4],
+      [14, -12],
+      [13, -3],
+      [7, 8],
+      [0, 15],
+      [-6, 15],
+    ],
+    [
+      [10, 13],
+      [12, 8],
+      [17, 4],
+      [17, 9],
+      [14, 15],
+    ],
+  ],
+  impactCrater: [
+    [
+      [-17, 3],
+      [-12, -1],
+      [-5, 5],
+      [4, 5],
+      [12, -2],
+      [17, 3],
+      [14, 11],
+      [8, 14],
+      [-10, 14],
+      [-15, 9],
+    ],
+    [
+      [-6, 1],
+      [-9, -7],
+      [-7, -13],
+      [-2, -7],
+    ],
+    [
+      [-2, 1],
+      [2, -10],
+      [9, -16],
+      [8, -7],
+      [3, 2],
+    ],
+  ],
+  extinction: [
+    [
+      [1, -17],
+      [6, -7],
+      [15, -13],
+      [12, -3],
+      [18, 2],
+      [9, 5],
+      [11, 15],
+      [2, 10],
+      [-5, 17],
+      [-7, 7],
+      [-17, 5],
+      [-10, -2],
+      [-14, -12],
+      [-4, -8],
+    ],
+  ],
+  soulLantern: [
+    [
+      [-5, -11],
+      [-3, -17],
+      [4, -17],
+      [7, -11],
+      [5, -8],
+      [5, -13],
+      [2, -15],
+      [-2, -15],
+      [-3, -9],
+    ],
+    [
+      [-7, -9],
+      [7, -9],
+      [11, -4],
+      [11, 9],
+      [6, 13],
+      [-6, 13],
+      [-11, 9],
+      [-11, -4],
+    ],
+    [
+      [-17, 2],
+      [-13, -3],
+      [-13, 5],
+    ],
+    [
+      [17, 2],
+      [13, -3],
+      [13, 5],
+    ],
+  ],
+  hearthguard: [
+    [
+      [0, -16],
+      [14, -11],
+      [13, 3],
+      [8, 11],
+      [0, 16],
+      [-8, 12],
+      [-13, 4],
+      [-14, -11],
+    ],
+  ],
+  echoChamber: [
+    [
+      [-16, -8],
+      [-10, -13],
+      [-5, -12],
+      [-12, -4],
+      [-12, 5],
+      [-5, 13],
+      [-10, 14],
+      [-16, 9],
+    ],
+    [
+      [16, -8],
+      [10, -13],
+      [5, -12],
+      [12, -4],
+      [12, 5],
+      [5, 13],
+      [10, 14],
+      [16, 9],
+    ],
+    [
+      [0, -10],
+      [6, -1],
+      [3, 7],
+      [0, 10],
+      [-5, 4],
+      [-6, -1],
+    ],
+  ],
+  stormstep: [
+    [
+      [-14, 4],
+      [-9, 3],
+      [-2, -9],
+      [5, -8],
+      [2, 1],
+      [12, 1],
+      [15, 5],
+      [12, 10],
+      [-15, 10],
+      [-17, 7],
+    ],
+    [
+      [8, -16],
+      [14, -15],
+      [10, -10],
+      [15, -9],
+      [6, -2],
+      [7, -8],
+      [4, -8],
+    ],
+  ],
+  trailOfGlass: [
+    [
+      [-16, 11],
+      [-8, 11],
+      [-3, 1],
+      [-14, 5],
+    ],
+    [
+      [-4, 8],
+      [5, 6],
+      [13, -6],
+      [1, -2],
+    ],
+    [
+      [6, 11],
+      [15, 9],
+      [17, -1],
+      [11, 2],
+    ],
+    [
+      [-5, 0],
+      [1, -9],
+      [-1, -15],
+      [-10, -6],
+    ],
+  ],
+  cageOfStars: [
+    [
+      [0, -17],
+      [3, -14],
+      [0, -11],
+      [-3, -14],
+    ],
+    [
+      [-14, -6],
+      [-10, -9],
+      [-7, -6],
+      [-10, -2],
+    ],
+    [
+      [14, -6],
+      [10, -9],
+      [7, -6],
+      [10, -2],
+    ],
+    [
+      [-14, 8],
+      [-10, 4],
+      [-7, 8],
+      [-10, 12],
+    ],
+    [
+      [14, 8],
+      [10, 4],
+      [7, 8],
+      [10, 12],
+    ],
+    [
+      [0, 11],
+      [3, 15],
+      [0, 18],
+      [-3, 15],
+    ],
+  ],
+};
+const comboSigilCache = new Map();
+
+function drawCinderwheelFlame(ctx, x, y, a, scale = 1) {
+  ctx.save();
+  ctx.translate(Math.round(x), Math.round(y));
+  ctx.rotate(a);
+  ctx.scale(scale, scale);
+  comboPolygon(
+    ctx,
+    [
+      [-14, 0],
+      [-8, -3],
+      [-9, -6],
+      [-2, -5],
+      [2, -8],
+      [7, -6],
+      [10, -1],
+      [7, 5],
+      [2, 7],
+      [-3, 5],
+      [-7, 6],
+      [-5, 2],
+    ],
+    '#301c27'
+  );
+  comboPolygon(
+    ctx,
+    [
+      [-12, 0],
+      [-4, -3],
+      [-6, -5],
+      [2, -4],
+      [4, -6],
+      [8, -3],
+      [8, 2],
+      [4, 5],
+      [-1, 4],
+      [-6, 4],
+      [-3, 1],
+    ],
+    '#d45e3e'
+  );
+  comboPolygon(
+    ctx,
+    [
+      [-5, 0],
+      [1, -2],
+      [4, -5],
+      [7, -2],
+      [6, 2],
+      [3, 4],
+    ],
+    '#ffbd70'
+  );
+  ctx.fillStyle = '#fff1bf';
+  ctx.fillRect(3, -2, 3, 3);
+  ctx.restore();
+}
+function buildComboSigil(family, id) {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 38;
+  const pen = canvas.getContext('2d');
+  pen.translate(19, 19);
+  if (id === 'cinderwheel') {
+    for (let i = 0; i < 3; i++) {
+      const a = (i * TAU) / 3 - Math.PI / 2;
+      for (let j = 4; j > 0; j--) {
+        const angle = a - j * 0.16;
+        pen.fillStyle = j > 2 ? '#743a42' : '#e08350';
+        pen.fillRect(Math.round(Math.cos(angle) * 12), Math.round(Math.sin(angle) * 12), 2, 2);
+      }
+      drawCinderwheelFlame(pen, Math.cos(a) * 12, Math.sin(a) * 12, a + Math.PI / 2, 0.55);
+    }
+    comboPolygon(
+      pen,
+      [
+        [0, -6],
+        [4, -1],
+        [3, 4],
+        [0, 6],
+        [-4, 2],
+        [-3, -2],
+      ],
+      '#e79a54'
     );
-    ctx.strokeStyle = '#fff6df';
-    ctx.beginPath();
-    ctx.moveTo(0, -17);
-    ctx.lineTo(0, 17);
-    ctx.moveTo(-12, 0);
-    ctx.lineTo(12, 0);
-    ctx.stroke();
+    pen.fillStyle = '#fff1c2';
+    pen.fillRect(-1, 0, 2, 3);
+    return canvas;
   }
+  if (id === 'collapsedSun') {
+    comboPolygon(
+      pen,
+      [
+        [-8, -8],
+        [4, -11],
+        [11, -3],
+        [9, 8],
+        [0, 12],
+        [-10, 6],
+      ],
+      '#282130',
+      '#bc6891'
+    );
+    comboPolygon(
+      pen,
+      [
+        [-17, 7],
+        [-11, 1],
+        [3, -4],
+        [14, -10],
+        [17, -7],
+        [8, 0],
+        [-4, 6],
+        [-13, 9],
+      ],
+      '#f2a468'
+    );
+    pen.fillStyle = '#ffe3a1';
+    pen.fillRect(9, -9, 5, 2);
+    pen.fillStyle = '#d97571';
+    pen.fillRect(-6, -12, 2, 2);
+    return canvas;
+  }
+  const [shade, mid, light, base] = COMBO_SIGILS[family] || COMBO_SIGILS.prism,
+    palette = COMBO_SIGIL_COLORS[id] || [shade, mid, light],
+    paths = COMBO_SIGIL_VARIANTS[id] || base;
+  if (id === 'cageOfStars') {
+    comboPolygon(
+      pen,
+      [
+        [0, -14],
+        [11, -6],
+        [11, 8],
+        [0, 15],
+        [-11, 8],
+        [-11, -6],
+      ],
+      null,
+      palette[1]
+    );
+    comboPolygon(
+      pen,
+      [
+        [0, -14],
+        [5, 1],
+        [0, 15],
+        [-5, 1],
+      ],
+      null,
+      palette[0]
+    );
+  }
+  for (const points of paths) {
+    comboPolygon(pen, points, palette[0], '#251c2a');
+    const cx = points.reduce((x, point) => x + point[0], 0) / points.length,
+      cy = points.reduce((y, point) => y + point[1], 0) / points.length;
+    comboPolygon(
+      pen,
+      points.map(([px, py]) => [lerp(cx, px, 0.73), lerp(cy, py, 0.76) - 1]),
+      palette[1]
+    );
+    const [tx, ty] = points.reduce((top, p) => (p[1] < top[1] ? p : top));
+    pen.fillStyle = palette[2];
+    pen.fillRect(Math.round(lerp(cx, tx, 0.56)) - 1, Math.round(lerp(cy, ty, 0.66)), 3, 2);
+  }
+  if (id === 'eclipse') {
+    comboPolygon(
+      pen,
+      [
+        [-1, -12],
+        [8, -10],
+        [13, -3],
+        [12, 6],
+        [7, 11],
+        [-2, 11],
+        [-8, 6],
+        [-11, -1],
+        [-8, -8],
+      ],
+      '#211829'
+    );
+    pen.fillStyle = palette[2];
+    pen.fillRect(10, -8, 3, 3);
+  } else if (id === 'soulLantern' || id === 'hearthguard') {
+    comboPolygon(
+      pen,
+      [
+        [2, -8],
+        [1, -2],
+        [5, -4],
+        [7, 2],
+        [4, 7],
+        [-3, 7],
+        [-6, 3],
+        [-5, -1],
+        [-2, 0],
+      ],
+      '#694553'
+    );
+    comboPolygon(
+      pen,
+      [
+        [0, -2],
+        [3, 2],
+        [2, 5],
+        [-2, 5],
+        [-3, 2],
+      ],
+      palette[2]
+    );
+  } else if (id === 'ballLightning') {
+    comboPolygon(
+      pen,
+      [
+        [2, -9],
+        [-6, 1],
+        [-1, 1],
+        [-3, 9],
+        [7, -2],
+        [2, -2],
+      ],
+      palette[2]
+    );
+  } else if (id === 'extinction') {
+    comboPolygon(
+      pen,
+      [
+        [0, -7],
+        [3, -2],
+        [9, 0],
+        [3, 3],
+        [0, 9],
+        [-3, 3],
+        [-9, 0],
+        [-3, -2],
+      ],
+      palette[2]
+    );
+  } else if (
+    (family === 'blade' && id !== 'iceHalo') ||
+    (family === 'prism' && id !== 'echoChamber')
+  ) {
+    comboPolygon(
+      pen,
+      [
+        [0, -7],
+        [5, 0],
+        [0, 7],
+        [-5, 0],
+      ],
+      '#231b2a',
+      palette[2]
+    );
+    pen.fillStyle = palette[2];
+    pen.fillRect(-1, -1, 2, 2);
+  }
+  return canvas;
+}
+function drawComboEmblem(ctx, family, x, y, size = 38, id) {
+  const key = family + ':' + (id || '');
+  if (!comboSigilCache.has(key)) comboSigilCache.set(key, buildComboSigil(family, id));
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(
+    comboSigilCache.get(key),
+    Math.round(x - size / 2),
+    Math.round(y - size / 2),
+    size,
+    size
+  );
   ctx.restore();
 }
 const synergyDrawBullets = drawBullets;
@@ -881,17 +1820,31 @@ drawCombatFX = function (ctx) {
       }
       ctx.restore();
     }
-  if (blessingComboActive('cinderwheel'))
-    for (let i = 0; i < G.player.orbN; i++) {
-      const a = G.player.orbA + (i / Math.max(1, G.player.orbN)) * TAU;
-      ctx.strokeStyle = '#ec994e';
-      ctx.lineWidth = 5;
-      ctx.globalAlpha = 0.6 * combatVisualAlpha('trail');
-      ctx.beginPath();
-      ctx.arc(G.player.x, G.player.y, 64, a - 0.5, a);
-      ctx.stroke();
+  if (blessingComboActive('cinderwheel')) {
+    const p = G.player,
+      sparks = save.motion ? 3 : 7,
+      opacity = combatVisualAlpha('trail');
+    ctx.save();
+    for (let i = 0; i < p.orbN; i++) {
+      const a = p.orbA + (i / p.orbN) * TAU;
+      for (let j = sparks; j > 0; j--) {
+        const angle = a - j * 0.08,
+          radius = 64 + ((j % 3) - 1) * j,
+          width = j < 3 ? 3 : 2;
+        ctx.globalAlpha = opacity * (0.86 - j * 0.095);
+        ctx.fillStyle = j < 3 ? '#ffc67e' : j < 5 ? '#dd754e' : '#a84c55';
+        ctx.fillRect(
+          Math.round(p.x + Math.cos(angle) * radius),
+          Math.round(p.y + Math.sin(angle) * radius),
+          width,
+          width
+        );
+      }
       ctx.globalAlpha = 1;
+      drawCinderwheelFlame(ctx, p.x + Math.cos(a) * 64, p.y + Math.sin(a) * 64, a + Math.PI / 2);
     }
+    ctx.restore();
+  }
   if (blessingComboActive('collapsedSun'))
     for (const f of G.run.cardFields || [])
       if (f.kind === 'blackHole' && combatVisualVisible(f.x, f.y, 110)) {

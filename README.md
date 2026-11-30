@@ -12,7 +12,7 @@ The Seventh Ember is a modular browser roguelike with a fifty-floor campaign, pe
 - `src/render/` owns sprites, environment art, the Ember, and the world interface.
 - `src/chapters/`, `src/enemies/`, and `src/bosses/` contain encounter-specific behavior.
 - `src/progression/` contains blessings, rarity, forms, and the permanent skill tree.
-- `src/story/` contains resident encounters, repair progress, dialogue, and the campaign ending.
+- `src/story/` contains resident encounters, dialogue, and the campaign ending.
 - `assets/music/` contains twenty-eight recorded pieces, with longer arrangements and continuous loop boundaries. Regional alternates, memories, Guardian encounters, and Endless use separate selections. Hosted playback uses looping audio buffers and keeps a small cache; local files use the browser media transport.
 - `src/input/`, `src/combat/`, `src/audio/`, and `src/interface/` contain focused supporting systems.
 
@@ -20,7 +20,7 @@ The Seventh Ember is a modular browser roguelike with a fifty-floor campaign, pe
 
 Scripts load in dependency order at the bottom of `index.html`. Each directory owns a distinct part of the game while sharing the same browser runtime.
 
-Residents offer supply stops across ten regions. Each stop has two seeded choices and can be claimed once per descent; its offers and claim are included in the checkpoint. First-time visits also advance the permanent repairs and Hearth details. Conversations and chapter content are kept in `src/story/`. Older memory progress remains compatible with saved achievements.
+Residents appear in the campaign for optional conversations. Story achievements count regions where the Ember speaks with a resident or defeats a guardian. Achievements already recorded in older saves carry forward.
 
 The Achievements screen tracks 115 milestones across seven categories. Recorded progress receives credit when a save loads, and achievements are included in exported backups.
 

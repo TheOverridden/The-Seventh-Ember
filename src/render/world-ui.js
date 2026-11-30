@@ -416,7 +416,7 @@ function drawBullets(ctx) {
   }
   ctx.restore();
   const p = G.player;
-  if (p && p.orbN > 0) {
+  if (p && p.orbN > 0 && !blessingComboActive('cinderwheel')) {
     for (let i = 0; i < p.orbN; i++) {
       const a = p.orbA + (i / p.orbN) * TAU;
       const ox = p.x + Math.cos(a) * 64,

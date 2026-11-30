@@ -335,11 +335,7 @@
   place-items: center;
   background: #2d251b;
 }
-.build-card-icon svg {
-  width: 24px;
-  height: 24px;
-  color: #debc81;
-}
+
 .build-blessing > div:nth-child(2) {
   flex: 1;
   min-width: 0;
@@ -606,7 +602,7 @@ body.touch .build-hud-arrow {
   }
 }
 
-.build-card-icon .build-emblem {
+.build-card-icon .blessing-pixel-icon {
   width: 34px;
   height: 34px;
   margin: 0;

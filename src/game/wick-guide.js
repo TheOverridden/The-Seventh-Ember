@@ -34,7 +34,7 @@ wickStartHint.id = 'wickStartHint';
 wickStartHint.hidden = true;
 wickStartHint.innerHTML =
   '<canvas id="wickStartPortrait" width="48" height="48" aria-hidden="true"></canvas>' +
-  '<p><b>WICK</b>Stay close. I can light about three steps.</p>';
+  '<p><b>WICK</b>Stay close. I know the first few rooms.</p>';
 T('btnStart').after(wickStartHint);
 const wickTourButton = document.createElement('button');
 wickTourButton.id = 'btnWickTour';
@@ -247,7 +247,7 @@ function wickGuideDetail() {
     );
   if (state === 1)
     return 'A little short? Leave it for now. Take a look at the price so you know how much to bring back.';
-  return 'You’ve got enough for this one. Read it over and see if it helps with whatever just got you killed.';
+  return 'You’ve got enough for this one. Read what it does before you spend anything.';
 }
 function wickGuideRender() {
   wickGuideRestore(wickGuide.locks);
@@ -289,7 +289,7 @@ function wickGuideRender() {
       ],
       [
         'Pick a sigil',
-        'Start in the middle. Follow a branch and pick something you’d like to have had five minutes ago.',
+        'Start in the middle. Look for a branch that helps with what gave you trouble downstairs.',
         'SELECT A SIGIL',
         document.querySelector('.tree-map'),
       ],
@@ -301,19 +301,19 @@ function wickGuideRender() {
       ],
       [
         'Find the Archive here',
-        'If a guardian knocked you flat, you can have another go here. The Archive adds each fight as soon as you reach it downstairs.',
+        'When you reach a guardian downstairs, you can practice the fight here as often as you like.',
         'OPEN THE ARCHIVE',
         T('btnGuardianArchive'),
       ],
       [
         'Guardian Archive',
-        'Pick a build before you go in. Your saved descent is safe while you practice. If the list’s empty, come back after you’ve reached a guardian.',
+        'Pick a build before you go in. You’ll still have your saved descent when you’re done.',
         'BACK TO THE HOMEPAGE',
         T('guardianArchiveGrid'),
       ],
       [
         'The Hearth is here',
-        'Come see the Hearth. You get a room here, and there’s a Trial Board if you’d rather keep fighting.',
+        'The Hearth’s your room upstairs. Come in and I’ll show you around.',
         'OPEN THE HEARTH',
         T('btnHearth'),
       ],
@@ -325,7 +325,7 @@ function wickGuideRender() {
       ],
       [
         'The Trial Board',
-        'Read the rule before you jump in. Some trials only let you use one ability. Win and you can earn stuff for this room or for yourself. Your descent stays safe.',
+        'Read the rule before you jump in. Some trials only let you use one ability. Win a trial to unlock new things for the room or change how your Ember looks.',
         'BACK TO THE HOMEPAGE',
         T('hearthTrialsPanel'),
       ],
@@ -477,7 +477,6 @@ for (const type of ['pointerdown', 'click', 'dblclick'])
 addEventListener(
   'keydown',
   (event) => {
-    if (event.target?.closest?.('#descentTaskPanel')) return;
     const first = wickGuideStartOnly();
     if ((!wickGuide.mode && !first) || event.ctrlKey || event.altKey || event.metaKey) return;
     clearInput();

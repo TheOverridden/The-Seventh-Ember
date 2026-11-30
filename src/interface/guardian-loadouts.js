@@ -320,8 +320,8 @@ function archiveBuildButton(text, id, action) {
   b.onclick = action;
   return b;
 }
-function archiveBuildEmblem(family) {
-  const c = buildEmblem(family);
+function archiveBuildEmblem(family, id) {
+  const c = buildEmblem(family, id);
   c.className = 'archive-build-emblem';
   return c;
 }
@@ -376,7 +376,7 @@ function renderArchivePracticeBuild(focusId) {
     b.setAttribute('aria-pressed', String(build.preset === p.id));
     const text = archiveBuildElement('div');
     text.append(archiveBuildElement('strong', '', p.name), archiveBuildElement('small', '', p.ds));
-    b.append(archiveBuildEmblem(p.family), text);
+    b.append(archiveBuildEmblem(p.family, p.id === 'orbit' ? 'cinderwheel' : undefined), text);
     presets.append(b);
   }
   const list = T('archiveSelectedBlessings');
@@ -402,7 +402,7 @@ function renderArchivePracticeBuild(focusId) {
   for (const combo of combos) {
     const item = archiveBuildElement('article', 'archive-active-combo');
     item.append(
-      archiveBuildEmblem(combo.family),
+      archiveBuildEmblem(combo.family, combo.id),
       archiveBuildElement('strong', '', combo.name),
       archiveBuildElement('p', '', combo.ds)
     );
@@ -442,7 +442,7 @@ function renderArchiveBuildCatalog() {
       const card = archiveBuildElement('article', 'archive-combo-choice');
       card.dataset.active = String(active);
       card.append(
-        archiveBuildEmblem(combo.family),
+        archiveBuildEmblem(combo.family, combo.id),
         archiveBuildElement('h4', '', combo.name),
         archiveBuildElement('p', '', combo.ds),
         archiveBuildElement('small', '', names.join(' + '))

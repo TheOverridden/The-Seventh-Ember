@@ -442,8 +442,8 @@ function openForms(from = 'menu') {
     G.skillsOpen = false;
     hide('skills');
   } else hide(from);
-  renderForms();
   show('forms');
+  renderForms();
   T('btnFormsBack').focus({ preventScroll: true });
 }
 function closeForms() {
@@ -601,7 +601,7 @@ function renderForms() {
               : requirementsMet
                 ? 'NEED ◆ ' + fmt(f.cost)
                 : 'REQUIRED SIGILS MISSING';
-      card.innerHTML = `<canvas class="form-preview" width="300" height="112" aria-hidden="true"></canvas><div class="form-tag">${f.tag}</div><h4>${f.name}</h4><p>${f.desc}</p><span class="form-effect">${f.effect}</span><div class="form-state"><b>${state}</b><small>${sub}</small></div><div class="form-actions ${owned || !f.req.length ? 'only' : ''}"><button class="form-use" type="button">${useLabel}</button>${!owned && f.req.length ? `<button class="form-goal-btn ${isGoal ? 'active' : ''}" type="button">${isGoal ? 'CLEAR GOAL' : 'SET GOAL'}</button>` : ''}</div>`;
+      card.innerHTML = `<canvas class="form-preview" width="80" height="37" aria-hidden="true"></canvas><div class="form-tag">${f.tag}</div><h4>${f.name}</h4><p>${f.desc}</p><span class="form-effect">${f.effect}</span><div class="form-state"><b>${state}</b><small>${sub}</small></div><div class="form-actions ${owned || !f.req.length ? 'only' : ''}"><button class="form-use" type="button">${useLabel}</button>${!owned && f.req.length ? `<button class="form-goal-btn ${isGoal ? 'active' : ''}" type="button">${isGoal ? 'CLEAR GOAL' : 'SET GOAL'}</button>` : ''}</div>`;
       const use = card.querySelector('.form-use');
       use.disabled = equipped || (!owned && !ready);
       on(use, 'click', () => unlockOrEquipForm(f.id));
@@ -627,251 +627,267 @@ function renderForms() {
   }
   body.appendChild(codex);
 }
-function drawFormPreview(cv, f, t) {
-  const x = cv.getContext('2d'),
-    w = cv.width,
-    h = cv.height,
-    c = f.color;
-  x.clearRect(0, 0, w, h);
-  const g = x.createRadialGradient(w * 0.5, h * 0.52, 2, w * 0.5, h * 0.52, w * 0.55);
-  g.addColorStop(0, c + '2f');
-  g.addColorStop(0.45, '#151d2a');
-  g.addColorStop(1, '#060911');
-  x.fillStyle = g;
-  x.fillRect(0, 0, w, h);
-  x.strokeStyle = c + '18';
-  x.lineWidth = 1;
-  for (let i = 0; i < 9; i++) {
-    x.beginPath();
-    x.moveTo((i * 47 + t * 7) % w, 0);
-    x.lineTo(((i * 47 + t * 7) % w) - 35, h);
-    x.stroke();
-  }
-  const cx = w * 0.5,
-    cy = h * 0.53,
-    spin = save.motion ? 1 : t;
-  x.save();
-  x.translate(cx, cy);
-  x.globalCompositeOperation = 'lighter';
-  x.fillStyle = '#ff9a4d';
-  x.fillRect(-6, -6, 12, 14);
-  x.fillStyle = '#fff0b0';
-  x.fillRect(-3, -13, 6, 13);
-  x.fillStyle = '#fff';
-  x.fillRect(-1, -11, 2, 6);
-  for (let i = 0; i < 3; i++) {
-    const a = spin * 1.3 + (i * TAU) / 3;
-    x.save();
-    x.translate(Math.cos(a) * 20, Math.sin(a) * 9);
-    x.rotate(a);
-    x.fillStyle = i ? c : '#fff1b5';
-    x.fillRect(-4, -2, 8, 4);
-    x.restore();
-  }
-  if (f.slot === 'primary') drawPrimaryPreview(x, f.id, spin, c);
-  else if (f.slot === 'flare') drawFlarePreview(x, f.id, spin, c);
-  else drawDashPreview(x, f.id, spin, c);
-  x.restore();
+const formPreviewMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+function formPreviewPixel(ctx, color, x, y, width = 1, height = 1) {
+  ctx.fillStyle = color;
+  ctx.fillRect(Math.round(x), Math.round(y), width, height);
 }
-function drawPrimaryPreview(x, id, t, c) {
-  x.lineCap = 'round';
+
+function formPreviewLine(ctx, color, x1, y1, x2, y2, width = 1) {
+  const steps = Math.max(1, Math.ceil(Math.max(Math.abs(x1 - x2), Math.abs(y1 - y2))));
+  ctx.fillStyle = color;
+  for (let i = 0; i <= steps; i++) {
+    ctx.fillRect(
+      Math.round(x1 + ((x2 - x1) * i) / steps - (width - 1) / 2),
+      Math.round(y1 + ((y2 - y1) * i) / steps - (width - 1) / 2),
+      width,
+      width
+    );
+  }
+}
+
+function formPreviewArc(ctx, color, x, y, rx, ry, from, to, width = 1) {
+  const steps = Math.max(4, Math.ceil((to - from) * Math.max(rx, ry)));
+  ctx.fillStyle = color;
+  for (let i = 0; i <= steps; i++) {
+    const a = from + ((to - from) * i) / steps;
+    ctx.fillRect(
+      Math.round(x + Math.cos(a) * rx - (width - 1) / 2),
+      Math.round(y + Math.sin(a) * ry - (width - 1) / 2),
+      width,
+      width
+    );
+  }
+}
+
+function formPreviewSpark(ctx, x, y, color, spread = 1) {
+  formPreviewPixel(ctx, color, x - spread, y, spread * 2 + 1);
+  formPreviewPixel(ctx, color, x, y - spread, 1, spread * 2 + 1);
+  formPreviewPixel(ctx, '#fff3cf', x, y);
+}
+
+function formPreviewEmber(ctx, x, y, time, alpha = 1) {
+  formPreviewPixel(ctx, '#03030377', x - 6, y + 9, 13, 2);
+  const orbit = [0, TAU / 3, TAU * 2 / 3].map((a) => a + time * 1.8);
+  const shard = (a) =>
+    descentArtSprite(ctx, 'pShard', x + Math.cos(a) * 9, y + 1 + Math.sin(a) * 4, 5, time, alpha);
+  for (const a of orbit) if (Math.sin(a) < 0) shard(a);
+  descentArtSprite(ctx, 'pIdle', x, y + 11, 20, time, alpha);
+  for (const a of orbit) if (Math.sin(a) >= 0) shard(a);
+}
+
+function formPreviewBackdrop(ctx, width, color) {
+  const left = -Math.floor(width / 2);
+  formPreviewPixel(ctx, '#12110f', left, 0, width, 37);
+  formPreviewPixel(ctx, '#1a1815', left + 2, 2, width - 4, 33);
+  formPreviewPixel(ctx, '#24201b', left + 3, 9, width - 6, 21);
+  formPreviewPixel(ctx, '#211d18', left + 3, 4, width - 6, 5);
+  for (let y = 3; y <= 27; y += 8) {
+    formPreviewPixel(ctx, '#13110f', left + 3, y + 4, width - 6);
+    formPreviewPixel(ctx, '#29241b', left + 3, y + 5, width - 6);
+    for (let x = left + (y % 3) * 5 + 4; x < -left - 3; x += 19) {
+      formPreviewPixel(ctx, '#15130f', x, y - 2, 1, 6);
+    }
+  }
+  formPreviewPixel(ctx, '#1b1713', left + 2, 29, width - 4, 6);
+  formPreviewPixel(ctx, '#392e22', left + 2, 31, width - 4);
+  formPreviewPixel(ctx, '#161210', left + 2, 33, width - 4);
+  formPreviewPixel(ctx, color + '37', -12, 31, 24);
+  for (const side of [-1, 1]) {
+    const edge = side * (Math.floor(width / 2) - 5);
+    formPreviewPixel(ctx, '#30251b', edge - 2, 4, 5, 29);
+    formPreviewPixel(ctx, '#403224', edge - 2, 6, 2, 24);
+    formPreviewPixel(ctx, '#231c16', edge + 1, 7, 2, 20);
+    formPreviewPixel(ctx, '#473524', edge - 3, 5, 7, 1);
+    formPreviewPixel(ctx, '#473524', edge - 3, 30, 7, 1);
+    formPreviewPixel(ctx, color + '83', edge, 18, 1, 3);
+  }
+}
+
+function drawPrimaryPreview(ctx, id, t, color) {
+  const put = (c, x, y, w, h) => formPreviewPixel(ctx, c, x, y, w, h);
+  const line = (c, x1, y1, x2, y2, width) => formPreviewLine(ctx, c, x1, y1, x2, y2, width);
+  const shift = Math.round(Math.sin(t * 3) * 2);
+  formPreviewEmber(ctx, -21, 17, t);
   if (id === 'emberBolt') {
-    for (let i = 0; i < 4; i++) {
-      x.strokeStyle = i ? '#ff9b4f' : '#fff2bd';
-      x.globalAlpha = 0.85 - i * 0.13;
-      x.lineWidth = 4 - i * 0.6;
-      x.beginPath();
-      x.moveTo(18 + i * 5, (i - 1.5) * 3);
-      x.lineTo(48 + i * 11, (i - 1.5) * 3);
-      x.stroke();
-    }
+    const x = 18 + shift;
+    put('#713923', -10, 18, x + 8, 2);
+    put('#a4502d', -5, 16, x + 6);
+    put(color, 2, 17, x + 2, 2);
+    put('#ff8447', x - 3, 15, 10, 6);
+    put(color, x - 5, 16, 13, 4);
+    put('#fff1ba', x - 2, 17, 11, 2);
+    put('#fff9dc', x + 2, 16, 3, 2);
+    put('#aa5833', 0, 21, 3);
+    put('#b66b38', x - 7, 13, 2);
   } else if (id === 'sunlance') {
-    x.strokeStyle = c;
-    x.globalAlpha = 0.28;
-    x.lineWidth = 13;
-    x.beginPath();
-    x.moveTo(18, 0);
-    x.lineTo(105, 0);
-    x.stroke();
-    x.strokeStyle = '#fffbe2';
-    x.globalAlpha = 0.95;
-    x.lineWidth = 3;
-    x.stroke();
-    for (let q = 38; q < 104; q += 17) {
-      x.save();
-      x.translate(q, 0);
-      x.rotate(Math.PI / 4);
-      x.fillStyle = q % 2 ? c : '#fff';
-      x.fillRect(-3, -3, 6, 6);
-      x.restore();
+    line('#705530', -10, 18, 27, 18, 5);
+    line('#ca9752', -9, 17, 27, 17, 3);
+    for (const x of [-2, 10, 22]) {
+      line('#7b5d2b', x - 4, 12, x + 2, 18);
+      line('#7b5d2b', x + 2, 18, x - 4, 24);
+      line(color, x + shift / 2, 13, x + 4 + shift / 2, 18);
+      line(color, x + 4 + shift / 2, 18, x + shift / 2, 23);
     }
+    put('#fff6cb', -8, 17, 38, 2);
+    put('#ffebb3', 30, 18, 3);
   } else if (id === 'cinderburst') {
-    for (let i = -4; i <= 4; i++) {
-      const a = i * 0.12,
-        rr = 42 + Math.abs(i) * 6;
-      x.strokeStyle = i % 2 ? c : '#fff0a4';
-      x.globalAlpha = 0.75 - Math.abs(i) * 0.06;
-      x.lineWidth = 2.5;
-      x.beginPath();
-      x.moveTo(16, 0);
-      x.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
-      x.stroke();
-      x.fillStyle = c;
-      x.fillRect(Math.cos(a) * rr - 3, Math.sin(a) * rr - 2, 7, 4);
+    for (let i = -2; i <= 2; i++) {
+      const x = 25 - Math.abs(i) * 5 + shift;
+      const y = 18 + i * 5;
+      line('#643822', -12, 18, x - 3, y, 2);
+      line('#c76037', 0, 18 + i * 2, x, y);
+      line(color, x - 7, y - Math.sign(i) * 2, x + 3, y, 2);
+      put('#ffd99c', x + 1, y, 3, 2);
+      put('#a65337', x - 4, y + Math.sign(i || 1) * 3, 2);
     }
   } else if (id === 'starweaver') {
-    for (let i = 0; i < 4; i++) {
-      const q = t * 1.8 + i * 1.4,
-        px = 28 + i * 18,
-        py = Math.sin(q) * 13;
-      x.strokeStyle = c;
-      x.globalAlpha = 0.35;
-      x.beginPath();
-      x.arc(px, py, 10, q, q + 4.5);
-      x.stroke();
-      x.fillStyle = i % 2 ? '#fff' : c;
-      x.globalAlpha = 0.9;
-      x.save();
-      x.translate(px + 8, py);
-      x.rotate(q);
-      x.fillRect(-3, -3, 6, 6);
-      x.restore();
+    for (let i = 0; i < 3; i++) {
+      const x = 7 + i * 10 + shift;
+      const y = 12 + i * 6 + Math.round(Math.sin(t * 2 + i * 2) * 2);
+      line('#385958', -11, 17 + i, x - 15, y + 4);
+      line('#4b8181', x - 15, y + 4, x - 12, y + 1);
+      line('#77bcbc', x - 12, y + 1, x - 5, y - 1);
+      put('#487f87', x - 5, y - 2, 6, 5);
+      formPreviewSpark(ctx, x, y, color, 2);
+      put('#bdf3eb', x + 2, y - 2);
     }
   } else {
-    for (let i = 0; i < 3; i++) {
-      x.strokeStyle = i === 1 ? '#fff0c6' : c;
-      x.globalAlpha = 0.42 + i * 0.18;
-      x.lineWidth = 2 + i;
-      x.beginPath();
-      x.ellipse(56, 0, 22 + i * 5, 8 + i * 2, t * (i % 2 ? -0.7 : 0.8), 0, TAU);
-      x.stroke();
-    }
-    x.fillStyle = '#fff';
-    x.save();
-    x.translate(85, 0);
-    x.rotate(t);
-    x.fillRect(-4, -4, 8, 8);
-    x.restore();
+    const x = 14 + shift;
+    formPreviewArc(ctx, '#654376', 6, 17, 24, 9, 0.7, 3.7);
+    formPreviewArc(ctx, '#a67eaf', 10, 17, 26, 11, 3.6, 5.2);
+    formPreviewArc(ctx, '#82589d', x, 18, 12, 8, 0, TAU, 3);
+    formPreviewArc(ctx, color, x, 17, 12, 7, 0, TAU, 2);
+    formPreviewArc(ctx, '#f4d9ff', x, 17, 11, 7, 3.3, 5.8);
+    put('#7f5e91', x - 3, 17, 7, 2);
+    put('#f0ddf6', x - 1, 17, 3);
+    put('#bf96dd', x + 11, 13);
   }
 }
-function drawFlarePreview(x, id, t, c) {
-  x.lineCap = 'round';
+
+function drawFlarePreview(ctx, id, t, color) {
+  const shift = Math.round(Math.sin(t * 3));
   if (id === 'crownFlare') {
-    for (let i = 0; i < 5; i++) {
-      x.strokeStyle = i < 2 ? '#fff2c2' : c;
-      x.globalAlpha = 0.82 - i * 0.1;
-      x.lineWidth = 5 - i * 0.6;
-      x.beginPath();
-      x.arc(0, 0, 34 + i * 5, -0.85, 0.85);
-      x.stroke();
+    formPreviewEmber(ctx, -14, 17, t);
+    for (const [rx, ry, pigment, weight] of [
+      [34, 15, '#5a301e', 3], [32, 15, '#bf6c36', 3], [29, 14, color, 3], [28, 13, '#ffeab0', 1],
+    ]) formPreviewArc(ctx, pigment, -13 + shift, 17, rx, ry, -1.17, 1.17, weight);
+    for (const [x, y] of [[21, 9], [26, 17], [19, 24]]) {
+      formPreviewLine(ctx, '#d78a4f', x - 2, y + 2, x + 2, y - 1);
     }
   } else if (id === 'novaFlare') {
-    for (let i = 0; i < 4; i++) {
-      x.strokeStyle = i ? '#ff9f68' : '#fff1bd';
-      x.globalAlpha = 0.72 - i * 0.1;
-      x.lineWidth = 4 - i * 0.5;
-      x.beginPath();
-      x.arc(0, 0, 31 + i * 7, t * 0.1 + i * 0.12, TAU - 0.35 + i * 0.12);
-      x.stroke();
+    formPreviewArc(ctx, '#873e26', 0, 17, 28 + shift, 13, 0, TAU, 3);
+    formPreviewArc(ctx, color, 0, 17, 24 + shift, 11, 0, TAU, 2);
+    formPreviewArc(ctx, '#ffdfab', 0, 17, 22 + shift, 10, 0, TAU);
+    for (const [x, y] of [[-29, 13], [-26, 23], [16, 5], [29, 17], [20, 28], [-6, 5]]) {
+      formPreviewSpark(ctx, x + shift, y, '#d48150');
     }
+    formPreviewEmber(ctx, 0, 17, t);
   } else if (id === 'dawnCrescent') {
-    x.strokeStyle = c;
-    x.globalAlpha = 0.3;
-    x.lineWidth = 12;
-    x.beginPath();
-    x.arc(3, 0, 75, -0.34, 0.34);
-    x.stroke();
-    x.strokeStyle = '#fff';
-    x.globalAlpha = 0.9;
-    x.lineWidth = 2;
-    x.stroke();
-    for (let i = -2; i <= 2; i++) {
-      x.fillStyle = c;
-      x.fillRect(72 + Math.abs(i) * 8, i * 4 - 1, 12, 2);
-    }
+    formPreviewEmber(ctx, -23, 17, t);
+    formPreviewArc(ctx, '#866435', -31, 17, 60, 23, -0.62, 0.62, 3);
+    formPreviewArc(ctx, color, -28 + shift, 17, 58, 20, -0.6, 0.6, 2);
+    formPreviewArc(ctx, '#fff8d2', -28 + shift, 17, 59, 21, -0.51, 0.51);
+    formPreviewLine(ctx, '#84673b', -7, 18, 26, 18);
+    formPreviewSpark(ctx, 30 + shift, 17, color, 2);
+    formPreviewPixel(ctx, '#d5a65e', 23, 5);
+    formPreviewPixel(ctx, '#d5a65e', 24, 29, 2);
   } else {
-    for (let i = 0; i < 5; i++) {
-      x.strokeStyle = i % 2 ? '#e7dcff' : c;
-      x.globalAlpha = 0.25 + i * 0.08;
-      x.lineWidth = 2;
-      x.beginPath();
-      x.arc(
-        0,
-        0,
-        25 + i * 8,
-        t * (i % 2 ? -0.5 : 0.4) + i,
-        TAU * 0.72 + t * (i % 2 ? -0.5 : 0.4) + i
-      );
-      x.stroke();
+    for (let i = 0; i < 3; i++) {
+      const a = t * 0.65 + i * TAU / 3;
+      formPreviewArc(ctx, '#69458d', 0, 17, 29, 13, a, a + 1.6, 2);
+      formPreviewArc(ctx, color, 0, 17, 24, 10, a + 0.35, a + 1.65);
+      formPreviewArc(ctx, '#e4bcff', 0, 17, 17, 7, a + 0.72, a + 1.8);
+      formPreviewSpark(ctx, Math.cos(a) * 31, 17 + Math.sin(a) * 14, color);
     }
-    x.fillStyle = '#090713';
-    x.globalAlpha = 0.92;
-    x.beginPath();
-    x.arc(0, 0, 10, 0, TAU);
-    x.fill();
+    formPreviewEmber(ctx, 0, 17, t);
   }
 }
-function drawDashPreview(x, id, t, c) {
-  const trail = (from, to, y, col, a, w = 3) => {
-    x.strokeStyle = col;
-    x.globalAlpha = a;
-    x.lineWidth = w;
-    x.beginPath();
-    x.moveTo(from, y);
-    x.lineTo(to, y);
-    x.stroke();
-  };
+
+function drawDashPreview(ctx, id, t, color) {
+  const shift = Math.round(Math.sin(t * 2.7) * 2);
+  const put = (c, x, y, w, h) => formPreviewPixel(ctx, c, x, y, w, h);
   if (id === 'cinderstep') {
-    for (let i = -2; i <= 2; i++)
-      trail(-83, -20, i * 6, i ? '#ff994e' : '#fff0b5', 0.65 - Math.abs(i) * 0.08, 4);
+    formPreviewEmber(ctx, -22, 17, t, 0.38);
+    for (const [x, y, w] of [[-25, 13, 24], [-18, 16, 39], [-30, 19, 49], [-17, 23, 26]]) {
+      put('#764421', x, y, w);
+      put(color, x + Math.round(w / 4) + shift, y, Math.round(w / 2));
+    }
+    put('#fff1b4', -5, 17, 21);
+    formPreviewEmber(ctx, 20 + shift, 17, t);
   } else if (id === 'riftBlink') {
-    for (let side of [-1, 1]) {
-      x.strokeStyle = c;
-      x.globalAlpha = 0.55;
-      x.lineWidth = 2;
-      x.beginPath();
-      x.ellipse(side * 65, 0, 9, 29, t * 0.25, 0, TAU);
-      x.stroke();
+    for (const x of [-24, 23]) {
+      formPreviewArc(ctx, '#515780', x, 17, 7, 13, 0, TAU, 2);
+      formPreviewArc(ctx, color, x, 17, 5, 11, 0.7 + shift / 20, 5.8 + shift / 20);
+      put('#d3defb', x - 1, 4, 3, 2);
+      put('#5f85b4', x - 1, 29, 3, 2);
     }
-    trail(-55, 55, 0, '#ffffff', 0.32, 2);
-    for (let i = 0; i < 6; i++) {
-      x.fillStyle = c;
-      x.fillRect(-52 + i * 21, Math.sin(t + i) * 13, 3, 3);
+    for (const [x, y, w] of [[-18, 16, 9], [-9, 18, 17], [7, 15, 12], [-4, 20, 5]]) {
+      put('#53729b', x, y, w);
+      put('#b9cef5', x + 3 + shift, y, 3);
     }
+    formPreviewEmber(ctx, -24, 17, t, 0.34);
+    formPreviewEmber(ctx, 23, 17, t);
   } else if (id === 'phoenixRush') {
-    for (let i = 0; i < 8; i++) {
-      const px = -91 + i * 12,
-        py = Math.sin(t * 3 + i) * 9;
-      x.fillStyle = i % 3 ? '#ff754d' : '#fff0a1';
-      x.globalAlpha = 0.35 + i * 0.07;
-      x.fillRect(px, py - 7 - (i % 3) * 4, 5, 12 + (i % 3) * 4);
+    put('#8d3e24', -28, 25, 52, 2);
+    put('#d46336', -22, 23, 43, 2);
+    for (let i = 0; i < 7; i++) {
+      const x = -26 + i * 6;
+      const h = Math.round(2 + i / 2 + (1 + Math.sin(t * 7 + i)) * 1.4);
+      put('#9b412a', x, 24 - h, 5, h + 2);
+      put(color, x + 1, 23 - h, 3, h + 1);
+      put('#ffd589', x + 2, 24 - h, 1, h);
+      put('#c36236', x - 1, 19 - h, 2);
     }
-    trail(-80, -18, 0, c, 0.55, 5);
+    formPreviewSpark(ctx, 27 + shift, 17, color, 3);
+    formPreviewEmber(ctx, 22 + shift, 17, t);
   } else {
-    for (let i = 0; i < 4; i++) {
-      x.strokeStyle = i % 2 ? '#ecffff' : c;
-      x.globalAlpha = 0.25 + i * 0.1;
-      x.lineWidth = 2;
-      x.beginPath();
-      x.arc(-34, 0, 17 + i * 6, t + i, TAU * 0.75 + t + i);
-      x.stroke();
+    for (const [x, y] of [[-24, 9], [-29, 17], [-22, 24]]) {
+      put('#355853', x - 4, y, 9);
+      put(color, x, y, 3);
+      formPreviewSpark(ctx, x + 7 + shift, y, '#75b3a5');
     }
-    for (let i = 0; i < 5; i++) {
-      x.fillStyle = c;
-      x.save();
-      x.translate(-65 + i * 16, Math.sin(i + t) * 8);
-      x.rotate(Math.PI / 4);
-      x.fillRect(-3, -3, 6, 6);
-      x.restore();
-    }
+    formPreviewArc(ctx, '#3b7367', -13, 17, 9, 12, 1.65, 4.63, 3);
+    formPreviewArc(ctx, color, -12, 17, 9, 11, 1.65, 4.62, 2);
+    formPreviewArc(ctx, '#def7db', -12, 17, 8, 10, 2.2, 3.9);
+    put('#4b7765', -9, 17, 22, 2);
+    put('#addac2', -2 + shift, 17, 16);
+    formPreviewEmber(ctx, 16 + shift, 17, t);
   }
 }
+
+function drawFormPreview(canvas, form, time) {
+  const width = Math.max(67, Math.round(canvas.offsetWidth / 3));
+  if (canvas.width !== width) canvas.width = width;
+  const ctx = canvas.getContext('2d');
+  const t = save.motion || formPreviewMotion.matches ? 0.45 : time;
+  ctx.save();
+  ctx.translate(Math.floor(width / 2), 0);
+  formPreviewBackdrop(ctx, width, form.color);
+  if (form.slot === 'primary') drawPrimaryPreview(ctx, form.id, t, form.color);
+  else if (form.slot === 'flare') drawFlarePreview(ctx, form.id, t, form.color);
+  else drawDashPreview(ctx, form.id, t, form.color);
+  ctx.restore();
+}
+
+let formPreviewLastFrame = 0;
 function animateFormPreviews(ms) {
-  if (T('forms')?.classList.contains('open'))
-    for (const cv of document.querySelectorAll('.form-preview')) {
-      const f = FORM_BY_ID[cv.closest('.form-card')?.dataset.form];
-      if (f) drawFormPreview(cv, f, ms / 1000);
+  const overlay = T('forms');
+  if (
+    overlay?.classList.contains('open') &&
+    !save.motion &&
+    !formPreviewMotion.matches &&
+    ms - formPreviewLastFrame >= 55
+  ) {
+    formPreviewLastFrame = ms;
+    for (const canvas of overlay.querySelectorAll('.form-preview')) {
+      const bounds = canvas.getBoundingClientRect();
+      const form = FORM_BY_ID[canvas.closest('.form-card').dataset.form];
+      if (form && bounds.bottom > 0 && bounds.top < innerHeight)
+        drawFormPreview(canvas, form, ms / 1000);
     }
+  }
   requestAnimationFrame(animateFormPreviews);
 }
 

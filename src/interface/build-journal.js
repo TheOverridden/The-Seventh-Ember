@@ -37,7 +37,8 @@ function buildHudRefresh() {
     T('buildEvoCount').textContent = evolutions.length;
     const ctx = T('buildSigil').getContext('2d');
     ctx.clearRect(0, 0, 48, 48);
-    drawComboEmblem(ctx, combos.at(-1)?.family || 'meteor', 24, 24, 36);
+    const emblem = combos.at(-1);
+    drawComboEmblem(ctx, emblem?.family || 'meteor', 24, 24, 36, emblem?.id);
     button.setAttribute(
       'aria-label',
       'View build: ' +
@@ -75,13 +76,13 @@ pumpEvolution = function () {
   for (const e of evolutionQueue.splice(0)) buildAnnounce(e.name);
   sfx('formEvolution');
 };
-function buildEmblem(family) {
+function buildEmblem(family, id) {
   const canvas = document.createElement('canvas');
   canvas.width = 76;
   canvas.height = 76;
   canvas.className = 'build-emblem';
   canvas.setAttribute('aria-hidden', 'true');
-  drawComboEmblem(canvas.getContext('2d'), family, 38, 38, 52);
+  drawComboEmblem(canvas.getContext('2d'), family, 38, 38, 62, id);
   return canvas;
 }
 function buildSetTab(tab) {
@@ -131,9 +132,7 @@ function blessingComboRefresh() {
       el.className = 'build-blessing';
       el.dataset.r = card.r;
       el.innerHTML =
-        '<div class="build-card-icon"><i data-lucide="' +
-        card.icon +
-        '"></i></div><div><small>' +
+        '<div class="build-card-icon"></div><div><small>' +
         RARITY[card.r].n +
         ' · RANK ' +
         blessingRank(card.id) +
@@ -144,10 +143,7 @@ function blessingComboRefresh() {
         '</h4><p>' +
         card.ds +
         '</p></div><span class="build-pair-arrow" aria-hidden="true">›</span>';
-      if (COMBO_CARD_BY_ID[card.id])
-        el.querySelector('.build-card-icon').replaceChildren(
-          buildEmblem(COMBO_CARD_BY_ID[card.id].family)
-        );
+      el.querySelector('.build-card-icon').append(blessingIcon(card));
       const pairs = BLESSING_COMBOS.filter((c) => c.cards.includes(card.id));
       el.disabled = !pairs.length;
       el.setAttribute(
@@ -191,7 +187,7 @@ function blessingComboRefresh() {
       el.tabIndex = 0;
       el.setAttribute('role', 'group');
       el.setAttribute('aria-label', combo.name + '. ' + (on ? 'Active. ' : '') + combo.ds);
-      el.appendChild(buildEmblem(combo.family));
+      el.appendChild(buildEmblem(combo.family, combo.id));
       const body = document.createElement('div');
       body.innerHTML =
         (on || held
@@ -329,8 +325,6 @@ buildCards = function () {
   for (const el of T('cards').children) {
     const card = el._up;
     if (!card) continue;
-    if (COMBO_CARD_BY_ID[card.id])
-      el.querySelector('.ic').replaceChildren(buildEmblem(COMBO_CARD_BY_ID[card.id].family));
     const pairs = BLESSING_COMBOS.filter((c) => c.cards.includes(card.id)),
       complete = pairs.filter(
         (c) =>
