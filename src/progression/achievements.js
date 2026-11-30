@@ -167,9 +167,9 @@ achievementSeries('exploration', 'marks', [
   ['marksAll', 'The Seven Marks', 7, 'Recover all seven Seventh Marks.'],
 ]);
 achievementSeries('exploration', 'echoes', [
-  ['echo1', 'A Familiar Voice', 1, 'Hear from a resident or defeat a guardian in one region.'],
-  ['echo5', 'Word Gets Around', 5, 'Hear from residents or defeat guardians in five regions.'],
-  ['echo15', 'Ready to Leave', 10, 'Hear from residents or defeat guardians in all ten regions.'],
+  ['echo1', 'A Familiar Voice', 1, 'Complete a story conversation or defeat the guardian in one region.'],
+  ['echo5', 'Word Gets Around', 5, 'Complete a story conversation or defeat the guardian in five regions.'],
+  ['echo15', 'Ready to Leave', 10, 'Complete a story conversation or defeat the guardian in all ten regions.'],
 ]);
 achievementSeries('endless', 'depth', [
   ['depth1', 'Past the Dawn', 1, 'Reach Endless depth 1.'],

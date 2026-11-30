@@ -6,9 +6,9 @@ let descentClock = 0;
 
 function cleanDescentData(raw) {
   const out = {
-    version: 2,
+    version: 3,
     chapters: {},
-    residents: {},
+    residents: { mara: raw?.residents?.mara === true },
     endingSeen: raw?.endingSeen === true,
     legacyCredit: clamp(Math.floor(Number(raw?.legacyCredit) || 0), 0, 50),
   };
@@ -19,13 +19,12 @@ function cleanDescentData(raw) {
       talked: record?.talked === true || record?.met === true || record?.help === true,
     };
   }
-  for (const id of ['oren', 'nell', 'mara']) out.residents[id] = raw?.residents?.[id] === true;
   return out;
 }
 
 function descentData() {
   const s = storyData();
-  if (s.descent?.version !== 2) s.descent = cleanDescentData(s.descent);
+  if (s.descent?.version !== 3) s.descent = cleanDescentData(s.descent);
   return s.descent;
 }
 
@@ -44,7 +43,8 @@ function installChapterResident() {
   const chapter = descentChapter(),
     room = world.rooms[0],
     scene = 'ds-' + chapter?.id + '-intro';
-  if (!room || chapter?.mainFloor !== G.floor || !HOLLOW_SCENES[scene]) return;
+  if (!room || chapter?.npc !== 'wick' || chapter.mainFloor !== G.floor || !HOLLOW_SCENES[scene])
+    return;
 
   const cx = (room.cx + 0.5) * TILE,
     cy = (room.cy + 0.5) * TILE,
@@ -76,7 +76,7 @@ function installChapterResident() {
       !los(world, cx, cy, x, y)
     )
       continue;
-    world.chapterResident = { npc: chapter.npc, scene, x, y };
+    world.chapterResident = { scene, x, y };
     return;
   }
 }
@@ -94,7 +94,7 @@ function nearestChapterResident() {
 function descentRegisterScenes() {
   installDescentDialogueCopy();
   for (const chapter of DESCENT_CHAPTERS) {
-    if (chapter.id === 'gate' || !chapter.intro?.length) continue;
+    if (chapter.npc !== 'wick' || !chapter.intro?.length) continue;
     HOLLOW_SCENES['ds-' + chapter.id + '-intro'] = {
       title: chapter.title,
       where: chapter.title,
@@ -111,17 +111,19 @@ function descentGuardianComplete() {
   if (chapter.id === 'gate') progress.residents.mara = true;
 }
 
-function migrateRetiredResidentStations(checkpoint) {
+function migrateDescentCheckpoint(checkpoint) {
   const world = checkpoint?.world;
   if (!world || !checkpoint.run) return;
   const scene = checkpoint.dialogue?.id;
   if (
-    (Array.isArray(world.descentEvents) && /^ds-/.test(scene)) ||
-    /^ds-(?:gate-intro|[a-z]+-(?:after|optional|helped))$/.test(scene)
+    typeof scene === 'string' &&
+    scene.startsWith('ds-') &&
+    (Array.isArray(world.descentEvents) || !Object.hasOwn(HOLLOW_SCENES, scene))
   )
     checkpoint.dialogue = null;
   if (Array.isArray(world.torches)) world.torches = world.torches.filter((item) => !item?.descent);
   if (Array.isArray(world.props)) world.props = world.props.filter((item) => !item?.descent);
+  delete world.chapterResident;
   delete world.descentEvents;
   delete world.descentReserved;
   delete world.descentEventSlots;
@@ -130,7 +132,7 @@ function migrateRetiredResidentStations(checkpoint) {
 
 const descentCheckpoint = validateCheckpoint;
 validateCheckpoint = function (raw) {
-  migrateRetiredResidentStations(raw);
+  migrateDescentCheckpoint(raw);
   return descentCheckpoint(raw);
 };
 
@@ -160,7 +162,7 @@ setupFloor = function (floor) {
 
 const descentOldResume = resumeRun;
 resumeRun = function () {
-  migrateRetiredResidentStations(save.resume);
+  migrateDescentCheckpoint(save.resume);
   const out = descentOldResume();
   installChapterResident();
   return out;
@@ -229,12 +231,7 @@ drawProps = function (ctx) {
   const { x, y } = resident;
   if (x < G.cam.x - 55 || x > G.cam.x + G.w + 55 || y < G.cam.y - 65 || y > G.cam.y + G.h + 65)
     return;
-  drawDescentResident(
-    ctx,
-    resident,
-    descentClock,
-    dialogue?.id === resident.scene ? 'talk' : 'idle'
-  );
+  drawDescentWick(ctx, resident, descentClock, dialogue?.id === resident.scene);
 };
 
 const descentOldHUD = updateHUD;
@@ -243,7 +240,7 @@ updateHUD = function (dt) {
   if (G.state !== 'playing') return;
   const resident = nearestChapterResident();
   if (!resident) return;
-  T('promptTxt').textContent = 'TALK TO ' + resident.npc.toUpperCase();
+  T('promptTxt').textContent = 'TALK TO WICK';
   T('prompt').classList.add('on');
 };
 
@@ -266,8 +263,6 @@ renderDialogueLine = function () {
     const speaker = dialogue.lines[dialogue.index].speaker,
       tag = {
         You: 'THE EMBER',
-        Oren: 'MAINTENANCE',
-        Nell: 'GARDENS',
         'The Star Warden': 'MARA',
         'The Ember Colossus': 'FOUNDRY',
         'The Glass Astronomer': 'OBSERVATORY',
@@ -284,7 +279,7 @@ renderDialogueLine = function () {
 const descentOldHearth = drawHearthRoom;
 drawHearthRoom = function (ctx, t) {
   descentOldHearth(ctx, t);
-  if (typeof drawHearthResidents === 'function') drawHearthResidents(ctx, t);
+  drawHearthProgress(ctx, t);
 };
 if (!DS_DEMO) {
   ENDING_SCENES.splice(0, ENDING_SCENES.length, ...DESCENT_ENDING_LINES);
@@ -313,8 +308,8 @@ if (!DS_DEMO) {
     'The Ember and Wick reach the release in the Keeper’s control room.',
     'The power comes back on across the archive.',
     'The maintenance frames wake and their lights move out into the room.',
-    'A lift carries people up through the archive.',
-    'Nell and Oren welcome the arrivals into the Hearth.',
+    'The six released flames board the archive lift.',
+    'The released flames gather by the Hearth fire with the Ember and Wick.',
     'The Star Warden waits beside the open gate.',
     'The Ember and Wick step out into the daylight.',
     'The Ember and Wick wait in the sunlight.',

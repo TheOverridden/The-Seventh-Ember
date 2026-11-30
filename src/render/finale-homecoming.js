@@ -76,15 +76,6 @@ function homecomingFloor(ctx, start, center, tones) {
   }
 }
 
-function homecomingResident(ctx, id, x, y, time, pose, scale = 1.2, facing = 1) {
-  descentShadow(ctx, x, y, 27 * scale);
-  ctx.save();
-  ctx.translate(Math.round(x - 24 * scale), Math.round(y - 54 * scale));
-  ctx.scale(scale, scale);
-  ResidentArt.paint(ctx, id, pose, Math.floor(time * (pose === 'walk' ? 9 : 5)) % 16, facing);
-  ctx.restore();
-}
-
 function homecomingHearthRoom(ctx) {
   const p = (x, y, w, h, c) => descentPixel(ctx, x, y, w, h, c),
     poly = (points, color) => descentPoly(ctx, points, color);
@@ -204,6 +195,14 @@ function homecomingHearthRoom(ctx) {
   p(564, 209, 6, 2, '#c39570');
   p(571, 212, 3, 5, '#423236');
   p(568, 234, 4, 11, '#51362f');
+  poly([[381, 237], [428, 237], [441, 247], [385, 247]], '#8c5e48');
+  p(381, 247, 60, 5, '#503738');
+  p(385, 251, 5, 12, '#423034');
+  p(431, 251, 5, 10, '#392b2e');
+  poly([[387, 236], [418, 234], [429, 242], [393, 245]], '#997365');
+  poly([[387, 233], [417, 232], [423, 239], [392, 242]], '#b99a80');
+  p(393, 238, 28, 1, '#d3ad87');
+  p(393, 243, 35, 1, '#6c504d');
   descentCrate(ctx, 81, 262, 53, 33);
   descentCrate(ctx, 55, 281, 50, 28);
   p(35, 249, 53, 6, '#807063');
@@ -251,12 +250,10 @@ function homecomingHearth(ctx, t) {
     p(219 + i * 8 + drift * 3, 202 - rise, i === 5 ? 2 : 1, 1, rise < 47 ? '#efb274' : '#b27254');
   }
 
-  homecomingResident(ctx, 'nell', 386, 259, t, 'talk', 1.45, -1);
-  homecomingResident(ctx, 'oren', 506, 287, t + 0.4, 'idle', 1.3, -1);
-  for (let i = 0; i < 6; i++) {
-    const x = 128 + i * 28,
-      y = 242 + i * 15 + Math.round(Math.sin(t * 2.2 + i * 0.76) * 2);
-    descentShadow(ctx, x, y + 6, 14);
+  const lights = [[128, 242], [169, 263], [214, 282], [407, 303], [470, 278], [244, 318]];
+  for (const [i, [x, floorY]] of lights.entries()) {
+    const y = floorY + Math.round(Math.sin(t * 2.2 + i * 0.76) * 2);
+    descentShadow(ctx, x, floorY + 6, 14);
     descentSmallFlame(ctx, x, y, t + i * 0.5, i % 3 ? 0.56 : 0.74);
   }
   descentArtEmber(ctx, 318, 296, t, 1.3);
@@ -456,7 +453,13 @@ function homecomingGate(ctx, t) {
       y = 150 + i * 15 + Math.sin(t + i) * 3;
     descentPixel(ctx, x, y, i % 3 ? 1 : 2, 1, '#ffd8a668');
   }
-  homecomingResident(ctx, 'nell', 188, 306, t, 'idle', 1.2);
+  const lights = [[341, 194, 0.37], [302, 208, 0.42], [358, 220, 0.48],
+    [310, 239, 0.55], [204, 272, 0.6], [186, 303, 0.72]];
+  for (const [i, [x, y, scale]] of lights.entries()) {
+    const drift = Math.round(Math.sin(t * 1.7 + i * 0.86) * 2);
+    descentShadow(ctx, x, y + 5, 16 * scale);
+    descentSmallFlame(ctx, x + drift, y, t + i * 0.4, scale);
+  }
   descentShadow(ctx, 432, 293, 63);
   descentArtSprite(ctx, 'gateWarden', 432, 299, 118, t);
   descentArtEmber(ctx, 313, 315, t, 1.24);
@@ -547,7 +550,7 @@ function homecomingOutsideFloor(ctx, bright) {
     poly([[x + 4, y - 2], [x + 7, y - 7], [x + w * 0.65, y - 10], [x + w - 8, y - 5], [x + w - 4, y - 2]], '#89927a');
     p(x + 8, y - 7, w * 0.47, 2, '#adb092');
   }
-  for (const [x, y, w] of [[63, 317, 24], [83, 295, 18], [124, 273, 23], [592, 269, 23], [575, 303, 26], [491, 345, 32], [37, 335, 19]]) {
+  for (const [x, y, w] of [[63, 317, 24], [83, 295, 18], [124, 273, 23], [154, 251, 19], [592, 269, 23], [575, 303, 26], [491, 345, 32], [37, 335, 19]]) {
     p(x, y + 2, w, 2, '#546952');
     for (let i = 0; i < 7; i++) {
       const seed = homecomingNoise(w * 11 + i), xx = x + seed % w, h = 3 + (seed >>> 8) % 7;
@@ -556,6 +559,12 @@ function homecomingOutsideFloor(ctx, bright) {
       p(xx, y - h - 2, 1, 2, i % 3 ? '#e2bab0' : '#ffe1aa');
     }
   }
+  poly([[449, 266], [453, 242], [467, 235], [493, 240], [501, 258], [496, 267]], '#586858');
+  poly([[453, 242], [467, 235], [493, 240], [488, 244], [461, 245]], '#b3a486');
+  poly([[458, 245], [489, 244], [493, 261], [452, 262]], '#92947b');
+  p(455, 261, 36, 2, '#6b8068');
+  p(465, 250, 17, 1, '#b7ac8c');
+  p(465, 251, 2, 4, '#6a7566');
   descentPlant(ctx, 496, 310, 0, 0.88);
   descentPlant(ctx, 513, 312, 0, 0.54);
   descentCrate(ctx, 537, 314, 37, 25, true);
@@ -590,8 +599,6 @@ function homecomingOutdoors(ctx, step, t, walk) {
     }
   }
 
-  homecomingResident(ctx, 'nell', 165, 254, t, 'idle', 1.18);
-  homecomingResident(ctx, 'oren', 477, 269, t + 0.4, 'idle', 1.12, -1);
   descentArtEmber(ctx, x, y, t, 1.22);
   descentWick(ctx, x - 40, y - 16 + Math.round(Math.sin(t * 2.4) * 2), t + 0.6, 1.04);
 }

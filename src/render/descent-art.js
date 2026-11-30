@@ -263,26 +263,15 @@ function descentSmallFlame(ctx, x, y, t, scale = 1) {
   ctx.restore();
 }
 
-function drawDescentResident(ctx, resident, time, mode) {
-  const t = save.motion ? 0 : time,
-    { x, y, npc } = resident;
-  if (npc === 'wick') {
-    drawWickCharacter(ctx, x, y - 27, 30, t, { speaking: mode === 'talk', lookX: 1, lookY: 0 });
-    descentPixel(ctx, x - 8, y - 12, 16, 2, '#7e613135');
-    return;
-  }
-  descentShadow(ctx, x, y, 23);
-  ctx.save();
-  ctx.translate(Math.round(x - 24), Math.round(y - 54));
-  ResidentArt.paint(ctx, npc, mode, Math.floor(t * (mode === 'talk' ? 6 : 4)) % 16, 1);
-  ctx.restore();
+function drawDescentWick(ctx, { x, y }, time, speaking) {
+  drawWickCharacter(ctx, x, y - 27, 30, save.motion ? 0 : time, { speaking, lookX: 1, lookY: 0 });
+  descentPixel(ctx, x - 8, y - 12, 16, 2, '#7e613135');
 }
 
 function drawDescentPortrait(ctx, speaker, time = 0) {
   const name = String(speaker || '').toLowerCase(),
-    id = name === 'oren' ? 'oren' : name === 'nell' ? 'nell' : null,
-    t = typeof save !== 'undefined' && save.motion ? 0 : time;
-  if (!id && !['wick', 'you', 'ember', 'mara'].includes(name)) return false;
+    t = save.motion ? 0 : time;
+  if (!['wick', 'you', 'ember', 'mara'].includes(name)) return false;
   ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
   ctx.save();
   ctx.imageSmoothingEnabled = false;
@@ -292,16 +281,7 @@ function drawDescentPortrait(ctx, speaker, time = 0) {
   for (let y = 10; y < 110; y += 10) descentPixel(ctx, 10, y, 100, 1, '#71806417');
   descentPixel(ctx, 6, 6, 108, 1, '#a38d5866');
   descentPixel(ctx, 6, 113, 108, 1, '#a38d5866');
-  if (id && typeof ResidentArt !== 'undefined') {
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(7, 7, 106, 106);
-    ctx.clip();
-    ctx.translate(-14, -13);
-    ctx.scale(3.2, 3.2);
-    ResidentArt.paint(ctx, id, 'talk', Math.floor(t * 6) % 16, 1);
-    ctx.restore();
-  } else if (name === 'mara') {
+  if (name === 'mara') {
     ctx.save();
     ctx.beginPath();
     ctx.rect(7, 7, 106, 106);
@@ -359,31 +339,17 @@ function descentArtEmber(ctx, x, y, t, scale = 1) {
   ctx.restore();
 }
 
-function drawHearthResidents(ctx, time = 0, showPeople = false) {
+function drawHearthProgress(ctx, time = 0) {
   const { chapters } = descentData(),
     t = save.motion ? 0 : time;
   if (chapters.garden?.cleared) {
     descentPlant(ctx, 171, 310, t, 0.9);
     descentPlant(ctx, 197, 311, t + 1.7, 0.6);
-    if (showPeople) {
-      descentShadow(ctx, 157, 327, 23);
-      ctx.save();
-      ctx.translate(133, 273);
-      ResidentArt.paint(ctx, 'nell', 'idle', Math.floor(t * 4) % 16, 1);
-      ctx.restore();
-    }
   }
   if (chapters.reservoir?.cleared) {
     hearthRoomWorkbench(ctx, 455, 298);
     descentPixel(ctx, 445, 291, 18, 2, 'metalLight');
     descentPixel(ctx, 459, 287, 3, 8, 'brass');
-    if (showPeople) {
-      descentShadow(ctx, 410, 322, 24);
-      ctx.save();
-      ctx.translate(386, 268);
-      ResidentArt.paint(ctx, 'oren', 'work', Math.floor(t * 8) % 16, 1);
-      ctx.restore();
-    }
   }
   if (!chapters.gate?.cleared) return;
   descentPixel(ctx, 403, 155, 24, 57, 'metalDark');
@@ -484,12 +450,7 @@ function drawDescentDemoEnding(ctx, elapsedOrData = 0, still = false) {
     fixturePlatform(ctx, 'garden');
     drawGardenEndingBed(ctx, t, drain > 0.6);
     ctx.restore();
-    if (typeof ResidentArt !== 'undefined') {
-      ctx.save();
-      ctx.translate(328, 218);
-      ResidentArt.paint(ctx, 'nell', drain < 0.8 ? 'work' : 'idle', Math.floor(t * 8) % 16, 1);
-      ctx.restore();
-    }
+    descentCrate(ctx, 341, 275, 34, 20, true);
     descentArtEmber(ctx, 258, 286, t, 1.05);
     descentWick(ctx, 217, 269, t, 1);
     for (let i = 0; i < 5; i++) {
@@ -504,12 +465,6 @@ function drawDescentDemoEnding(ctx, elapsedOrData = 0, still = false) {
     descentLamp(ctx, 227, 264, t, true, 0.85);
     descentPlant(ctx, 173, 310, t, 0.9);
     descentPlant(ctx, 197, 311, t + 1, 0.5);
-    if (typeof ResidentArt !== 'undefined') {
-      ctx.save();
-      ctx.translate(135, 273);
-      ResidentArt.paint(ctx, 'nell', 'idle', Math.floor(t * 4) % 16, 1);
-      ctx.restore();
-    }
     descentArtEmber(ctx, 326, 302, t, 1);
     descentWick(ctx, 284, 284, t, 1);
     p(494, 302, 8, 3, '#bc9e61');

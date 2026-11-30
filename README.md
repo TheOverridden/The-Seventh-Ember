@@ -20,7 +20,7 @@ The Seventh Ember is a modular browser roguelike with a fifty-floor campaign, pe
 
 Scripts load in dependency order at the bottom of `index.html`. Each directory owns a distinct part of the game while sharing the same browser runtime.
 
-Residents appear in the campaign for optional conversations. Story achievements count regions where the Ember speaks with a resident or defeats a guardian. Achievements already recorded in older saves carry forward.
+Wick offers optional conversations during the campaign. Story achievements count regions where you complete a story conversation or defeat the guardian. Achievements already recorded in older saves carry forward.
 
 The Achievements screen tracks 115 milestones across seven categories. Recorded progress receives credit when a save loads, and achievements are included in exported backups.
 

@@ -12,54 +12,18 @@ const DESCENT_CHAPTERS = [
     from: 6,
     to: 10,
     title: 'The Rootbound Gardens',
-    mainFloor: 7,
-    npc: 'nell',
-    intro: [
-      [
-        'Nell',
-        'Stay on the stones. I pulled my beans out this morning and nearly went in after them.',
-      ],
-      ['You', 'Are you coming back upstairs?'],
-      [
-        'Nell',
-        'Once I find a dry place for the trays. If you see the Matriarch, tell her the nursery still needs water. Just less of it.',
-      ],
-    ],
   },
   {
     id: 'reservoir',
     from: 11,
     to: 15,
     title: 'The Drowned Reservoir',
-    mainFloor: 12,
-    npc: 'oren',
-    intro: [
-      ['Oren', 'Oren. I look after the pumps. You can come closer, just stay off the belt.'],
-      ['You', 'Can you send water to the Foundry?'],
-      [
-        'Oren',
-        'The pump can do it. Bellkeeper shut the line when the lower walk washed out. Ask him where the water can still go.',
-      ],
-    ],
   },
   {
     id: 'foundry',
     from: 16,
     to: 20,
     title: 'The Ember Foundry',
-    mainFloor: 17,
-    npc: 'oren',
-    intro: [
-      [
-        'Oren',
-        'See the white paint on that crack? I marked it before I changed the pipe. This morning the old pipe was back.',
-      ],
-      ['You', 'Could the Heart be putting it back?'],
-      [
-        'Oren',
-        'It did the same to a door I fixed upstairs. I’ve put the water through a spare line this time.',
-      ],
-    ],
   },
   {
     id: 'observatory',
@@ -82,19 +46,6 @@ const DESCENT_CHAPTERS = [
     from: 26,
     to: 30,
     title: 'The Buried Archive',
-    mainFloor: 27,
-    npc: 'oren',
-    intro: [
-      [
-        'Oren',
-        'I followed the kitchen feed this far. There’s a thin cable tied to it that goes up to the bells.',
-      ],
-      ['You', 'Can we cut that one?'],
-      [
-        'Oren',
-        'Let me see the diagram first. I’ll watch the kitchen lamp from the belfry when we cut it.',
-      ],
-    ],
   },
   {
     id: 'court',
@@ -117,35 +68,12 @@ const DESCENT_CHAPTERS = [
     from: 36,
     to: 40,
     title: 'The Choir Spire',
-    mainFloor: 37,
-    npc: 'oren',
-    intro: [
-      [
-        'Oren',
-        'I can see the kitchen lamp from here. It’ll stay on if the cable we cut is the thin one.',
-      ],
-      ['You', 'What if the Seraph won’t let us near it?'],
-      [
-        'Oren',
-        'Tell her I’ll watch the lamp. If it goes out, I can get power back before the bells stop swinging.',
-      ],
-    ],
   },
   {
     id: 'citadel',
     from: 41,
     to: 45,
     title: 'The Black Citadel',
-    mainFloor: 42,
-    npc: 'oren',
-    intro: [
-      [
-        'Oren',
-        'I’m trying to raise the service shutter. Once it’s up, the people behind us can use this stair.',
-      ],
-      ['You', 'Does that bypass the siege hall?'],
-      ['Oren', 'For them, yes. The controls for the gate are still down there.'],
-    ],
   },
   {
     id: 'heart',
@@ -173,8 +101,8 @@ const DESCENT_ENDING_LINES = [
   },
   {
     title: 'The supply',
-    speaker: 'Oren',
-    text: 'Two lamps steady up here. You’ve got power to bring the frames back.',
+    speaker: 'The First Keeper',
+    text: 'Both lamps are holding. Go ahead. Open the first frame.',
   },
   {
     title: 'The maintenance frames',
@@ -183,13 +111,13 @@ const DESCENT_ENDING_LINES = [
   },
   {
     title: 'The way upstairs',
-    speaker: 'Oren',
-    text: 'The lift’s coming down. Send up anyone who can’t make the stairs.',
+    speaker: 'You',
+    text: 'The lift’s here. Anyone who needs a ride, get on.',
   },
   {
     title: 'The Hearth',
-    speaker: 'Nell',
-    text: 'Come all the way onto the landing. Pass a blanket back if you’ve got two.',
+    speaker: 'Wick',
+    text: 'Come in by the fire. We’ll go out when you’re ready.',
   },
   {
     title: 'The doorway',
@@ -199,12 +127,12 @@ const DESCENT_ENDING_LINES = [
   {
     title: 'Outside',
     speaker: 'Wick',
-    text: 'I think Nell can get a whole row of beans along that wall.',
+    text: 'That wall gets sun all the way along. Beans might grow there.',
   },
   {
     title: 'The first morning',
     speaker: 'You',
-    text: 'Let’s wait for her here. There’s a warm spot in the sun.',
+    text: 'Let’s sit here a minute. The stone’s already warm.',
   },
 ];
 
@@ -215,7 +143,7 @@ const DESCENT_DIALOGUE_COPY = {
     [
       ['Wick', 'Can you stand? You went out halfway up the nursery stairs.'],
       ['You', 'I can. Where’s everyone else?'],
-      ['Wick', 'Nell brought them into the kitchen. They’ve got the stove going.'],
+      ['Wick', 'They’re in the kitchen. The stove’s still going.'],
       ['You', 'I want to get them outside.'],
       [
         'Wick',
@@ -307,7 +235,7 @@ const DESCENT_DIALOGUE_COPY = {
     'The Still Courtyard',
     [
       ['You', 'The writing on these pots is still dry.'],
-      ['Wick', 'Nell moved them up before the water got here. Leave the tray where it is.'],
+      ['Wick', 'The shelf stayed dry. Leave that tray up there.'],
     ],
   ],
   nurseryTalk: [
@@ -361,7 +289,7 @@ const DESCENT_DIALOGUE_COPY = {
       ['You', 'The Foundry’s dry. Is there another way to send water down?'],
       [
         'The Bellkeeper',
-        'I’ve got a man working under that pipe. If you touch the wheel, I’ll put you in the water myself.',
+        'If that gate goes, it’ll take the lower walk with it. Leave the wheel alone.',
       ],
     ],
   ],
