@@ -1757,7 +1757,7 @@ function beginEnding() {
   storyQueue = [];
   T('conversation').hidden = true;
   document.body.classList.remove('conversing');
-  for (const id of ['win', 'chapterClear', 'pause', 'levelup', 'menu']) hide(id);
+  for (const id of ['win', 'pause', 'levelup', 'menu']) hide(id);
   setState('ending');
   show('finale');
   endingClock = 0;
@@ -1828,31 +1828,10 @@ victory = function () {
   }
   depthVictory();
 };
-const depthChapter = showChapterClear;
-showChapterClear = function () {
-  if (G.floor === 50 && !G.run?.infinite) {
-    beginEnding();
-    return;
-  }
-  if (G.run?.infinite) {
-    G.run.lateClearShown = G.floor;
-    G.world.lateCleared = false;
-    G.portal.active = true;
-    return;
-  }
-  depthChapter();
-};
 const depthKillBoss = killBoss;
 killBoss = function (b) {
   for (const e of G.enemies) if (e.mechanism && e.ownerUid === b.uid) e.dead = true;
   depthKillBoss(b);
-  if (b.bossKey === 'keeper' && G.floor === 50 && !G.run.infinite) {
-    beginEnding();
-  } else if (G.run?.infinite && !G.boss) {
-    G.world.lateCleared = false;
-    G.run.lateClearShown = G.floor;
-    G.portal.active = true;
-  }
 };
 const depthDescend = descend;
 descend = function () {

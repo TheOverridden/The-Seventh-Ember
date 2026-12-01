@@ -546,7 +546,6 @@ function setupLateFloor(f) {
   }
   if (bossFloorAt(f)) spawnLateBoss(region);
   G.player.ammo = Math.min(G.player.ammo ?? G.player.magSize, G.player.magSize);
-  G.run.lateClearShown = G.run.lateClearShown === f ? 0 : G.run.lateClearShown;
   const arrivals = {
     reservoir: 'reservoirArrival',
     foundry: 'foundryArrival',

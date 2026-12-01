@@ -673,24 +673,16 @@ function killBoss(b) {
   G.boss = null;
   G.bossActive = false;
   T('bossbar').classList.remove('on');
-  burst(b.x, b.y, 40, '#ff5d7e', 320, 0.8, 3.2, true);
-  burst(b.x, b.y, 20, '#ffd88a', 220, 0.7, 2.6, true);
-  G.cam.shake = 1;
+  G.cam.shake = Math.max(G.cam.shake, 0.22);
   sfx('die');
-  sfx('boss');
   for (let i = 0; i < 8; i++) spawnPick('xp', b.x + rand(-40, 40), b.y + rand(-40, 40), 10);
   for (let i = 0; i < 4; i++)
     spawnPick('ess', b.x + rand(-30, 30), b.y + rand(-30, 30), Math.round((10 + 4 * b.tier) / 2));
   spawnPick('heart', b.x, b.y, 30);
-  if (G.portal) {
-    G.portal.active = true;
-    toast('THE SEAL BREAKS', 'the portal opens');
-  }
   const bonus = Math.round(18 + b.tier * 7);
   addEss(bonus);
   addText(b.x, b.y - 40, '+' + Math.round(bonus * META.ess) + ' ESSENCE', '#d8bdff', 14);
   if (G.floor % 10 === 0) {
-    toast('DEPTH ' + G.floor + ' CONQUERED', 'the void deepens · +bonus essence');
     addEss(60 + G.floor * 4);
     sfx('victory');
   }

@@ -52,6 +52,7 @@ function render() {
   drawTorches(ctx);
   drawPortalChests(ctx);
   drawPicks(ctx);
+  drawGuardianDeaths(ctx);
   drawEnemies(ctx);
   drawBullets(ctx);
   drawPlayer(ctx);
@@ -722,9 +723,9 @@ function updateHUD(dt) {
     T('bossfill').style.width = clamp((G.boss.hp / G.boss.max) * 100, 0, 100) + '%';
   }
   const pr = G.portal;
-  if (pr && d2(p.x, p.y, pr.x, pr.y) < 90 * 90) {
+  if (pr && (pr.active || G.boss) && d2(p.x, p.y, pr.x, pr.y) < 80 * 80) {
     T('promptTxt').textContent = pr.active
-      ? 'DESCEND TO FLOOR ' + (G.floor + 1)
+      ? guardianPortalLabel()
       : 'SEALED — SLAY THE GUARDIAN';
     T('prompt').classList.add('on');
   } else T('prompt').classList.remove('on');
@@ -930,7 +931,10 @@ function loop(now) {
     if (save.quality === 'light' || fpsE < 33) G.partScale = 0.4;
     else if (fpsE > 52) G.partScale = 1;
   }
-  if (!saveConflicted) hollowTick(dt);
+  if (!saveConflicted) {
+    if (G.state === 'playing') tickGuardianDeaths(dt);
+    hollowTick(dt);
+  }
   if (G.state === 'playing' && !saveConflicted) update(dt);
   else if (G.state === 'dying') {
     updateFx(dt);

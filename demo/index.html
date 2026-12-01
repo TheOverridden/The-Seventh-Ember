@@ -22,7 +22,7 @@
       content="A free, replayable ten-floor demo of The Seventh Ember. Explore two regions, defeat two guardians, and build a lasting flame."
     />
     <meta name="application-name" content="The Seventh Ember" />
-    <link rel="stylesheet" href="demo.css?v=2026113003">
+    <link rel="stylesheet" href="demo.css?v=2026120101">
 
 
 
@@ -48,7 +48,7 @@
 
 
 
-  <script src="boot-art.js?v=2026113003"></script></head>
+  <script src="boot-art.js?v=2026120101"></script></head>
   <body>
     <div id="bootScreen" role="status" aria-label="Opening The Seventh Ember">
       <div class="boot-content">
@@ -538,6 +538,7 @@
       <span id="chapterRegion">CHAPTER I · THE HOLLOW GATE</span><strong id="chapterPlace"></strong
       ><small id="chapterHint"></small>
     </div>
+    <div id="guardianFarewell" role="status" aria-live="polite" hidden><strong></strong><span></span></div>
     <div id="fieldNote" role="status"></div>
     <div id="conversation" role="dialog" aria-modal="true" aria-labelledby="speakerName" hidden>
       <div class="conversation-shade"></div>
@@ -562,23 +563,6 @@
         </div>
       </section>
     </div>
-    <div id="chapterClear" class="ov">
-      <div class="panel chapter-clear-panel">
-        <div class="chapter-seal" id="chapterSeal" aria-hidden="true">Ⅰ</div>
-        <div class="eyebrow" id="chapterCompleteLabel">CHAPTER I COMPLETE</div>
-        <h2 id="chapterCompleteTitle">The Hollow Gate</h2>
-        <p id="chapterCompleteText">
-          The Warden has lowered his weapon.<br />Beyond him, the stairs keep going.
-        </p>
-        <div id="chapterStats" class="statsgrid"></div>
-        <div class="chapter-quote" id="chapterQuote">“You asked me to stop you.”</div>
-        <div class="btnrow">
-          <button class="btn primary" id="chapterContinue">DESCEND FURTHER</button
-          ><button class="btn" id="chapterSave">SAVE & RETURN</button>
-        </div>
-        <button class="text-button" id="chapterExplore">Stay and look around</button>
-      </div>
-    </div>
 
 
 
@@ -688,5 +672,9 @@
 
 
 
-  <script src="game.js?v=2026113003"></script></body>
+
+
+
+
+  <script src="game.js?v=2026120101"></script></body>
 </html>

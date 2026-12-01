@@ -1,14 +1,3 @@
-const CHAPTER_EXIT_TEXT = {
-  5: 'The garden stair is open.',
-  10: 'The roots have pulled back from the stairs.',
-  15: 'The walkway is clear. The foundry is below.',
-  20: 'The furnace is cooling. You can cross the platform.',
-  25: 'The stairway behind the dome is open.',
-  30: 'The Scribe has unlocked the lower doors.',
-  35: 'Both doors are open. The Choir is through the right one.',
-  40: 'The Hearth’s bell line is disconnected. The Citadel stair is clear.',
-  45: 'The throne has stopped moving. The Heart is below.',
-};
 const STORY_DIALOGUES = {
   wickPointer1: [
     'The portal',

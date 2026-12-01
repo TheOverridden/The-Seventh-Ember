@@ -135,10 +135,7 @@ function finishDialogue() {
   setState(d.from);
   applyAudioSettings();
   if (G.player) G.player.hitCd = Math.max(G.player.hitCd, 0.75);
-  if (['wardenAfter', 'matriarchAfter'].includes(d.id) && !d.replay && G.run && !G.dead) {
-    G.run[d.id === 'wardenAfter' ? 'hollowClearShown' : 'gardenClearShown'] = true;
-    showChapterClear();
-  } else if (d.id === 'arrival' && !d.replay) {
+  if (d.id === 'arrival' && !d.replay) {
     announceHollowFloor();
     fieldNote(
       document.body.classList.contains('touch')
@@ -293,19 +290,6 @@ function announceHollowFloor() {
   T('chapterBanner').classList.add('visible');
 }
 
-function showChapterClear() {
-  const second = G.floor === 10;
-  setState('chapter');
-  T('chapterSeal').textContent = second ? 'Ⅱ' : 'Ⅰ';
-  T('chapterCompleteLabel').textContent = second ? 'CHAPTER II COMPLETE' : 'CHAPTER I COMPLETE';
-  T('chapterCompleteTitle').textContent = second ? 'The Rootbound Gardens' : 'The Hollow Gate';
-  T('chapterCompleteText').textContent = CHAPTER_EXIT_TEXT[G.floor] || '';
-  T('chapterQuote').textContent = '';
-  T('chapterQuote').hidden = true;
-  statBoxes(T('chapterStats'), G.floor, G.run.level, G.run.kills, G.run.t);
-  show('chapterClear');
-  sfx('victory');
-}
 function hollowKey(e) {
   if (!dialogue) return;
   if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
@@ -331,23 +315,6 @@ function wireHollow() {
   on(T('dialogueNext'), 'click', () => advanceDialogue());
   on(T('dialogueSkip'), 'click', finishDialogue);
 
-  on(T('chapterContinue'), 'click', () => {
-    hide('chapterClear');
-    setState('playing');
-    descend();
-  });
-  on(T('chapterExplore'), 'click', () => {
-    hide('chapterClear');
-    setState('playing');
-    clearInput();
-    saveNow();
-  });
-  on(T('chapterSave'), 'click', () => {
-    hide('chapterClear');
-    setState('paused');
-    saveNow();
-    backToMenu();
-  });
   on(T('setTextSpeed'), 'change', () => {
     save.textSpeed = Number(T('setTextSpeed').value);
     saveNow();
@@ -1891,16 +1858,6 @@ function hollowBeforeUpdate(dt) {
   if (G.world?.region !== 'hollow') return false;
   const p = G.player,
     w = G.world;
-  if (w.wardCleared && !(G.floor === 10 ? G.run.gardenClearShown : G.run.hollowClearShown)) {
-    const scene = G.floor === 10 ? 'matriarchAfter' : 'wardenAfter',
-      flag = G.floor === 10 ? 'gardenClearShown' : 'hollowClearShown';
-    if (!storyData().seen[scene]) beginDialogue(scene);
-    else {
-      G.run[flag] = true;
-      showChapterClear();
-    }
-    return true;
-  }
   if (G.floor === 1 && !storyData().seen.arrival) {
     beginDialogue('arrival');
     return true;
@@ -2004,7 +1961,6 @@ startRun = function () {
   dialogue = null;
   T('conversation').hidden = true;
   document.body.classList.remove('conversing');
-  hide('chapterClear');
 
   beforeHollow.startRun();
   if (!storyData().seen.arrival) beginDialogue('arrival');
@@ -2106,7 +2062,6 @@ tryBuyNode = function (n) {
   if (!owned && save.nodes[n.id]) queueStory('firstSigil');
 };
 backToMenu = function () {
-  hide('chapterClear');
   T('chapterBanner').classList.remove('visible');
   T('fieldNote').classList.remove('visible');
   chapterBannerT = fieldNoteT = 0;
@@ -2116,15 +2071,6 @@ backToMenu = function () {
 anyBlockingOverlay = function () {
   return beforeHollow.anyBlockingOverlay() || !!dialogue;
 };
-onEscKey = function () {
-  if (G.state === 'chapter') {
-    hide('chapterClear');
-    setState('playing');
-    clearInput();
-    return;
-  }
-  beforeHollow.onEscKey();
-};
 syncSettings = function () {
   beforeHollow.syncSettings();
   T('setTextSpeed').value = String(save.textSpeed ?? 1);
@@ -2133,7 +2079,7 @@ syncSettings = function () {
 snapshotRun = function () {
   const state = G.state,
     from = dialogue?.from;
-  if (state === 'chapter' || (state === 'dialogue' && ['playing', 'paused'].includes(from)))
+  if (state === 'dialogue' && ['playing', 'paused'].includes(from))
     G.state = 'paused';
   try {
     beforeHollow.snapshotRun();
@@ -2145,7 +2091,7 @@ snapshotRun = function () {
     !G.run ||
     !G.world ||
     G.dead ||
-    !['playing', 'paused', 'levelup', 'chapter', 'dialogue', 'win', 'winning'].includes(state)
+    !['playing', 'paused', 'levelup', 'dialogue', 'win', 'winning'].includes(state)
   )
     return;
   if (state === 'dialogue' && !['playing', 'paused'].includes(from)) return;
@@ -2166,7 +2112,6 @@ snapshotRun = function () {
       })
     );
   r.dialogue = dialogue && !dialogue.replay ? { id: dialogue.id, index: dialogue.index } : null;
-  r.chapter = state === 'chapter';
 };
 validateSave = function (raw) {
   const clean = beforeHollow.validateSave(raw);
@@ -2350,8 +2295,5 @@ resumeRun = function () {
     hide('pause');
     setState('playing');
     beginDialogue(pending.dialogue.id, false, pending.dialogue.index);
-  } else if (pending.chapter) {
-    hide('pause');
-    showChapterClear();
   }
 };

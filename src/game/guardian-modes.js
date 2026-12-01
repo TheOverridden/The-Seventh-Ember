@@ -732,7 +732,6 @@ function createGuardianModeRun(mode, floor, difficulty, comboId) {
     'bossRushPanel',
     'guardianModeResult',
     'guardianSanctuary',
-    'chapterClear',
     'finale',
   ])
     hide(id);
@@ -880,7 +879,6 @@ function guardianModeGuardianDefeated(b) {
   const elapsed = Math.max(0.1, G.run.t - gm.fightStart);
   gm.lastTime = elapsed;
   gm.defeated++;
-  burst(b.x, b.y, 42, '#ffd487', 300, 0.85, 3, true);
   sfx('victory');
   if (mode === 'practice') {
     const rec = archiveRecord(g.key, gm.difficulty);
@@ -888,7 +886,7 @@ function guardianModeGuardianDefeated(b) {
     rec.bestTime = !rec.bestTime ? elapsed : Math.min(rec.bestTime, elapsed);
     rec.bestHits = rec.bestHits === null ? gm.hits : Math.min(rec.bestHits, gm.hits);
     saveNow();
-    showGuardianPracticeResult(g, true, elapsed);
+    onGuardianExit('RETURN TO THE ARCHIVE', () => showGuardianPracticeResult(g, true, elapsed));
     return;
   }
   if (gm.defeated >= GUARDIAN_ROSTER.length) {
@@ -897,7 +895,9 @@ function guardianModeGuardianDefeated(b) {
   }
   const recovery = bossRushBalance(gm.difficulty).recovery;
   G.player.hp = Math.min(G.player.maxHp, G.player.hp + Math.ceil(G.player.maxHp * recovery));
-  showGuardianSanctuary(g);
+  gm.sessionState = 'sanctuary';
+  onGuardianExit('ENTER THE SANCTUARY', () => showGuardianSanctuary(g));
+  saveNow('rush-sanctuary');
 }
 function showGuardianPracticeResult(g, won, elapsed) {
   const gm = G.run.guardianMode,
@@ -990,6 +990,9 @@ function finishBossRush() {
   save.totalEssence += reward;
   save.guardianSession = null;
   saveNow();
+  onGuardianExit('LEAVE THE ARENA', () => showBossRushVictory(diff, elapsed, hits, reward, unlockedCore));
+}
+function showBossRushVictory(diff, elapsed, hits, reward, unlockedCore) {
   setState('paused');
   T('guardianResultKicker').textContent = 'ALL TEN BELLS FALL SILENT';
   T('guardianResultRank').textContent = guardianRank(hits, elapsed);

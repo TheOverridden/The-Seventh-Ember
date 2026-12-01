@@ -419,5 +419,5 @@ drawTorches = function (ctx) {
 };
 const bossRushDrawPortalChests = drawPortalChests;
 drawPortalChests = function (ctx) {
-  if (!G.world?.bossRushArena) bossRushDrawPortalChests(ctx);
+  if (!G.world?.bossRushArena || G.portal?.active) bossRushDrawPortalChests(ctx);
 };

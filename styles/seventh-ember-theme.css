@@ -256,13 +256,11 @@ body.ui-reborn .sbox .k {
 }
 body.ui-reborn #settings,
 body.ui-reborn #howto,
-body.ui-reborn #chapterClear,
 body.ui-reborn #confirmRun {
   overflow: auto;
 }
 body.ui-reborn #settings .panel,
 body.ui-reborn #howto .panel,
-body.ui-reborn .chapter-clear-panel,
 body.ui-reborn #confirmRun .panel {
   max-height: calc(100dvh - 24px);
   overflow: auto;

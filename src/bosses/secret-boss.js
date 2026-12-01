@@ -308,16 +308,17 @@ guardianModeGuardianDefeated = function (b) {
   if (G.run?.mode === 'rush' && b?.bossKey === 'keeper' && gm && !gm.secret && gm.defeated === 9) {
     cleanupGuardianArena();
     gm.defeated = 10;
-    burst(b.x, b.y, 42, '#ffd487', 300, 0.85, 3, true);
+    gm.secret = true;
+    gm.fightStart = G.run.t;
     sfx('victory');
-    startUncountedGuardian();
+    onGuardianExit('ENTER THE PASSAGE', startUncountedGuardian);
+    saveNow('rush-passage');
     return;
   }
   if (G.run?.mode === 'rush' && b?.bossKey === 'uncounted' && gm?.secret) {
     cleanupGuardianArena();
     gm.secretDefeated = true;
     gm.defeated = 11;
-    burst(b.x, b.y, 60, '#b9fff1', 340, 1.1, 3, true);
     sfx('victory');
     finishBossRush();
     return;

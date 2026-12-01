@@ -637,7 +637,6 @@ function resetEverything() {
     'skills',
     'howto',
 
-    'chapterClear',
   ])
     hide(id);
   T('conversation').hidden = true;

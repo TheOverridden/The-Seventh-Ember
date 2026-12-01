@@ -311,7 +311,6 @@ function controllerBack(scope) {
       dead: 'btnDeadMainMenu',
       win: 'btnWinEnd',
 
-      chapterClear: 'chapterExplore',
       confirmRun: 'btnCancelRun',
       burdenLedger: 'burdenLedgerClose',
       secretRoom: 'secretLeave',

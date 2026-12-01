@@ -176,6 +176,7 @@ finishDialogue = function () {
   if (replay || !inStoryDescent()) return;
   if (GUARDIAN_SCENES.has(id) && id?.endsWith('After')) {
     descentGuardianComplete();
+    if (id === 'keeperAfter' && G.floor === 50 && G.world?.lateCleared) beginEnding();
     saveNow('story-guardian');
   } else if (id === 'walks' || id?.startsWith('ds-')) {
     const chapter = descentChapter();

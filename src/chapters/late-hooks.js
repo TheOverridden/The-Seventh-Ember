@@ -30,16 +30,6 @@ hollowBeforeUpdate = function (dt) {
     }
   }
   if (G.world?.region !== 'late') return beforeLateHollowUpdate(dt);
-  const w = G.world;
-  if (w.lateCleared && G.run.lateClearShown !== G.floor) {
-    const scene = LATE_BOSS_SCENES[lateRegion(G.floor).bossKey][1];
-    if (!storyData().seen[scene]) beginDialogue(scene);
-    else {
-      G.run.lateClearShown = G.floor;
-      showChapterClear();
-    }
-    return true;
-  }
   if (G.boss?.lateBoss && !G.boss.introduced && playerInLateArena()) {
     activateLateBoss(G.boss);
     if (G.state !== 'playing') return true;
@@ -169,18 +159,4 @@ resumeRun = function () {
   }
 };
 
-function wireLate() {
-  T('chapterContinue').addEventListener(
-    'click',
-    (e) => {
-      if (G.floor === 50 && G.state === 'chapter') {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        hide('chapterClear');
-        setState('playing');
-        victory();
-      }
-    },
-    true
-  );
-}
+function wireLate() {}

@@ -642,14 +642,6 @@ drawLateHazard = function (ctx, h) {
   ctx.restore();
 };
 
-const keeperDefeatArt = new WeakMap();
-const keeperFinishBoss = killBoss;
-killBoss = function (b) {
-  if (b.bossKey === 'keeper' && G.floor === 50 && G.run && !G.run.infinite && !isGuardianMode())
-    keeperDefeatArt.set(G.world, { x: b.x, y: b.y, begin: G.tAll, angle: keeperBodyPose(b).ring });
-  return keeperFinishBoss(b);
-};
-
 function drawKeeperArenaInset(ctx, released) {
   const { cx, cy, left, right, top, bottom } = arenaBounds(),
     rx = Math.min(cx - left, right - cx) - 17,
@@ -698,66 +690,9 @@ function drawKeeperArenaInset(ctx, released) {
   ctx.restore();
 }
 
-function drawKeeperCooling(ctx, fall) {
-  const seconds = save.motion ? 2 : Math.max(0, G.tAll - fall.begin),
-    spread = smoothBoss(Math.min(1, seconds / 1.45));
-  ctx.save();
-  ctx.translate(Math.round(fall.x), Math.round(fall.y));
-  ctx.fillStyle = '#160f18a0';
-  ctx.beginPath();
-  ctx.ellipse(0, 31, 40 + spread * 10, 15, 0, 0, TAU);
-  ctx.fill();
-  for (let i = 0; i < 8; i++) {
-    const a = fall.angle + (i * TAU) / 8,
-      distance = 22 + spread * (28 + (i % 3) * 8);
-    ctx.save();
-    ctx.rotate(a + spread * 0.06 * (i % 2 ? 1 : -1));
-    ctx.translate(distance, spread * 7);
-    keeperPlate(ctx, '#382832', [
-      [-4, -9],
-      [9, -5],
-      [17, 0],
-      [12, 8],
-      [-5, 6],
-      [-10, 0],
-    ]);
-    keeperPlate(ctx, '#795745', [
-      [-4, -9],
-      [9, -5],
-      [17, 0],
-      [10, 0],
-      [2, -5],
-      [-5, -5],
-    ]);
-    ctx.fillStyle = spread > 0.8 ? '#916342' : '#dfa363';
-    ctx.fillRect(0, -2, 6, 2);
-    ctx.restore();
-  }
-  ctx.globalAlpha = 0.75;
-  ctx.scale(0.7, 0.7);
-  drawKeeperFace(ctx, { fold: 1, core: -3, idle: [0] }, 0, false, false);
-  ctx.restore();
-
-  if (seconds >= 1.6) return;
-  ctx.save();
-  ctx.translate(fall.x, fall.y);
-  for (let i = 0; i < 28; i++) {
-    const a = (i * 2.39996) % TAU,
-      v = 19 + (i % 9) * 9,
-      x = Math.round(Math.cos(a) * seconds * v),
-      y = Math.round(Math.sin(a) * seconds * v - seconds * 21);
-    ctx.globalAlpha = (1 - seconds / 1.6) * 0.84;
-    ctx.fillStyle = i % 3 ? '#f1a454' : '#ffeaca';
-    ctx.fillRect(x, y, i % 6 ? 2 : 4, i % 6 ? 2 : 4);
-  }
-  ctx.restore();
-}
-
 const keeperDrawWorld = drawLateWorld;
 drawLateWorld = function (ctx) {
-  const heart = G.floor === 50 && G.world?.region === 'late' && !isGuardianMode(),
-    fall = heart && keeperDefeatArt.get(G.world);
-  if (heart) drawKeeperArenaInset(ctx, fall || G.world.lateCleared);
+  if (G.floor === 50 && G.world?.region === 'late' && !isGuardianMode())
+    drawKeeperArenaInset(ctx, G.world.lateCleared);
   keeperDrawWorld(ctx);
-  if (fall && G.state !== 'ending') drawKeeperCooling(ctx, fall);
 };

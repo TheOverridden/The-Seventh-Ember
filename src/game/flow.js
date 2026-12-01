@@ -3,7 +3,10 @@ const needXP = (l) =>
 function setState(s) {
   G.state = s;
   if (s !== 'playing' && s !== 'dying') clearCombatOverlays();
-  if (s !== 'playing') clearInput();
+  if (s !== 'playing') {
+    T('guardianFarewell').hidden = true;
+    clearInput();
+  }
   document.body.classList.toggle('play', s === 'playing' || s === 'dying');
   T('hud').classList.toggle('on', s !== 'menu');
 }
@@ -234,7 +237,7 @@ function gainXP(v) {
     save.bestLevel = Math.max(save.bestLevel, run.level);
     G.pendingLevels++;
   }
-  if (G.pendingLevels > 0 && G.state === 'playing' && !G.collectingGuardianRewards)
+  if (G.pendingLevels > 0 && G.state === 'playing' && !G.collectingGuardianRewards && !guardianDraftDeferred())
     triggerLevelup();
 }
 function triggerLevelup(treasure = false) {
@@ -423,7 +426,7 @@ function update(dt) {
     run = G.run;
   if (G.descending) return;
   if (combatTick(dt)) return;
-  run.t += dt;
+  if (!isGuardianMode() || !guardianExitAction()) run.t += dt;
   G.t += dt;
   if (G.victoryPending > 0) {
     G.victoryPending -= dt;

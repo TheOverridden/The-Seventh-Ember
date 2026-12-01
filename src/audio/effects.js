@@ -154,6 +154,36 @@ function masteredSound(name) {
     thump(154, 68, 0.085, 0.05);
     return true;
   }
+  if (name === 'fallIron' || name === 'fallFurnace') {
+    const heavy = name === 'fallFurnace';
+    thump(heavy ? 83 : 140, heavy ? 32 : 57, heavy ? .47 : .22, .08);
+    air(.13, .038, heavy ? 850 : 2100, 260, .8, .015, 'lowpass');
+    warmFxTone(heavy ? 107 : 310, .52, .035, .016, 1100);
+    warmFxTone(heavy ? 151 : 483, .34, .023, .13, 1350);
+    return true;
+  }
+  if (name === 'fallRoots' || name === 'fallPaper') {
+    const leaves = name === 'fallRoots';
+    air(.19, .055, leaves ? 1100 : 2400, 510, 1, 0);
+    air(.33, .033, leaves ? 870 : 2050, 390, .8, .17);
+    thump(leaves ? 132 : 187, 65, .16, leaves ? .04 : .022, .19);
+    return true;
+  }
+  if (name === 'fallWater') {
+    warmFxTone(174.6, .92, .046, 0, 660);
+    warmFxTone(345, .48, .021, .014, 540);
+    air(.58, .052, 1160, 95, .85, .15, 'lowpass');
+    thump(138, 54, .35, .038, .3);
+    return true;
+  }
+  if (name === 'fallGlass' || name === 'fallChoir') {
+    const glass = name === 'fallGlass';
+    warmFxTone(glass ? 587 : 294, glass ? .49 : 1.1, .034, 0, 1350);
+    warmFxTone(glass ? 784 : 440, .68, .024, .115, 1450);
+    warmFxTone(glass ? 392 : 220, .86, .029, .285, 780);
+    air(.42, .017, 1650, 420, .7, .2);
+    return true;
+  }
   if (name === 'die' || name === 'feelBreak' || name === 'break') {
     air(0.34, 0.052, 790, 105, 0.7, 0, 'lowpass');
     thump(145, 39, 0.31, 0.066);

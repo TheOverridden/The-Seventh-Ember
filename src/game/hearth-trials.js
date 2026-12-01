@@ -683,8 +683,10 @@ function updateHearthTrial(dt) {
   const p = G.player,
     q = hearthTrial;
   if (q.result || q.paused) return;
-  q.elapsed += dt;
-  G.run.t += dt;
+  if (!q.guardianAwards) {
+    q.elapsed += dt;
+    G.run.t += dt;
+  }
   G.t += dt;
   p.hitCd = Math.max(0, p.hitCd - dt);
   p.dashCdT = Math.max(0, p.dashCdT - dt);
@@ -758,6 +760,12 @@ function updateHearthTrial(dt) {
     p.meleeWindT = Math.max(0, p.meleeWindT - dt);
     if (!p.meleeWindT) strikeMelee();
   }
+  if (q.guardianAwards && interactQueued && G.portal?.active &&
+      d2(p.x, p.y, G.portal.x, G.portal.y) < 80 ** 2) {
+    interactQueued = false;
+    descend();
+    return;
+  }
   interactQueued = false;
   for (const rune of q.id === 'constellation' ? q.runes : [])
     if (!rune.recovered && d2(p.x, p.y, rune.x, rune.y) < 34 ** 2) {
@@ -770,7 +778,7 @@ function updateHearthTrial(dt) {
   if (q.id === 'stitch' || q.id === 'constellation') tickHearthTrialStitch(dt);
   tickHearthTrialEvents(dt);
   if (q.result) return;
-  tickHearthTrialWaves(dt);
+  if (!q.guardianAwards) tickHearthTrialWaves(dt);
   if (q.result) return;
   tickHearthTrialEnemies(dt);
   if (q.result) return;
@@ -880,6 +888,11 @@ function syncHearthTrialHUD() {
   const q = hearthTrial,
     p = G.player;
   if (!q || !p) return;
+  if (q.guardianAwards) {
+    const near = G.portal?.active && d2(p.x, p.y, G.portal.x, G.portal.y) < 80 ** 2;
+    T('prompt').classList.toggle('on', !!near);
+    if (near) setTxt('promptTxt', 'RETURN TO THE HEARTH');
+  }
   setTxt('trialTier', q.spec.tiers[q.tier].name);
   setTxt('trialTitle', q.spec.name);
   setTxt('trialTime', modeTime(q.elapsed));
@@ -896,7 +909,7 @@ function syncHearthTrialHUD() {
                 Math.ceil(100 * Math.max(0, G.boss.hp / G.boss.max)) +
                 '% · PHASE ' +
                 (G.boss.cruciblePhase || 1)
-              : 'THE CRUCIBLE APPROACHES'
+              : q.guardianAwards ? 'THE CRUCIBLE HAS FALLEN' : 'THE CRUCIBLE APPROACHES'
             : q.id === 'twinFlames'
               ? 'FLAMES ' +
                 q.flames.map((f) => Math.ceil((f.hp * 100) / f.max) + '%').join(' / ') +
@@ -921,7 +934,7 @@ function syncHearthTrialHUD() {
       : q.id === 'guardian'
         ? G.boss
           ? 100 * (1 - G.boss.hp / G.boss.max)
-          : 0
+          : q.guardianAwards ? 100 : 0
         : 100 * (Math.max(0, q.wave - 1) / q.waves)) + '%';
   const hints = {
     stitch: 'Bolt places pins at your aim. Spread three pins apart. Flare collapses the threads.',
@@ -933,7 +946,7 @@ function syncHearthTrialHUD() {
     guardian: 'Thrown hammers return. Strike the open furnace core; Dash crosses its sweeps.',
     ...Object.fromEntries(Object.entries(HEARTH_TRIAL_RULES).map(([id, rule]) => [id, rule.hint])),
   };
-  setTxt('trialHint', hints[q.id]);
+  setTxt('trialHint', q.guardianAwards ? (G.portal?.active ? 'Return through the portal.' : '') : hints[q.id]);
   T('hpfill').style.width = Math.max(0, (100 * p.hp) / p.maxHp) + '%';
   setTxt('hptext', Math.max(0, Math.ceil(p.hp)) + ' / ' + p.maxHp);
   T('dashmeter').style.setProperty(
@@ -1069,7 +1082,7 @@ function finishHearthTrial(cleared, reason = '') {
   clearInput();
   setState('trialResult');
   if (cleared) {
-    q.result.awards = hearthAwardTrial(q.id, q.tier, q.elapsed, q.hits) || [];
+    q.result.awards = q.guardianAwards || hearthAwardTrial(q.id, q.tier, q.elapsed, q.hits) || [];
     sfx('victory');
   } else sfx('death');
   saveNow('trial-result');
@@ -1307,7 +1320,9 @@ render = function () {
   ctx.save();
   ctx.translate(-Math.round(G.cam.x), -Math.round(G.cam.y));
   drawHearthTrialArena(ctx);
+  if (G.portal?.active) drawPortalChests(ctx);
   drawHearthTrialEvents(ctx);
+  drawGuardianDeaths(ctx);
   drawHearthGuardianHazards(ctx);
   for (const hazard of G.world.lateHazards) drawLateHazard(ctx, hazard);
   for (const e of G.enemies) {
@@ -1491,12 +1506,21 @@ const hearthTrialKill = killEnemy;
 killEnemy = function (e) {
   if (!isHearthTrial()) return hearthTrialKill(e);
   if (e.dead) return;
+  if (e === G.boss && e.crucible) recordGuardianFall(e);
   e.dead = true;
   hearthTrial.kills++;
   G.run.kills++;
   burst(e.x, e.y, 15, e.col, 180, 0.5, 3, true);
   sfx('die');
   if (e === G.boss) {
+    if (e.crucible) {
+      const q = hearthTrial;
+      q.guardianHazards = [];
+      G.portal = { x: TILE * 14.5, y: TILE * 6.5, active: false };
+      q.guardianAwards = hearthAwardTrial(q.id, q.tier, q.elapsed, q.hits) || [];
+      onGuardianExit('RETURN TO THE HEARTH', () => finishHearthTrial(true));
+      saveNow('crucible-defeated');
+    }
     G.boss = null;
     G.bossActive = false;
     T('bossbar').classList.remove('on');

@@ -650,6 +650,29 @@ kbd {
   letter-spacing: 0.1em;
 }
 
+#guardianFarewell {
+  position: fixed;
+  z-index: 8;
+  bottom: clamp(78px, 13vh, 144px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(38rem, 76vw);
+  padding: 6px 18px 9px;
+  background: linear-gradient(90deg, transparent, #100f13e8 12%, #100f13e8 88%, transparent);
+  text-align: center;
+  color: #fff1d7;
+  line-height: 1.4;
+  pointer-events: none;
+}
+#guardianFarewell strong {
+  display: block;
+  color: #e5bf86;
+  font-size: .74rem;
+  letter-spacing: .07em;
+}
+body:not(.play) #guardianFarewell, #guardianFarewell[hidden] { display: none; }
+
 .ov {
   position: fixed;
   inset: 0;
@@ -4535,39 +4558,6 @@ body.conversing #fieldNote {
   clip-path: inset(50%);
   white-space: nowrap;
 }
-.chapter-clear-panel {
-  width: 650px;
-  text-align: center;
-}
-.chapter-seal {
-  height: 65px;
-  width: 65px;
-  display: grid;
-  place-items: center;
-  border: 1px solid #d0aa6355;
-  color: #e9c782;
-  margin: 0 auto 23px;
-  font: 34px Georgia;
-  transform: rotate(-5deg);
-  box-shadow:
-    0 0 0 7px #c4a76108,
-    0 0 40px #b89b3920;
-}
-.chapter-clear-panel h2 {
-  font: 38px Georgia;
-  color: #f1d9ad;
-  margin: 13px 0;
-}
-.chapter-clear-panel p {
-  font: 13px/1.85 system-ui;
-  color: #a9bacb;
-  margin: 15px 0 24px;
-}
-.chapter-quote {
-  font: italic 18px Georgia;
-  color: #bfc6ca;
-  padding: 0 0 25px;
-}
 .text-button {
   background: none;
   border: 0;
@@ -4578,16 +4568,6 @@ body.conversing #fieldNote {
 }
 .text-button:hover {
   color: #ebd4a9;
-}
-#chapterClear {
-  z-index: 52;
-  background: #060b16ba;
-}
-.chapter-clear-panel .statsgrid {
-  grid-template-columns: repeat(4, 1fr);
-}
-.chapter-clear-panel .btn {
-  font-size: 10px;
 }
 @keyframes conversationEnter {
   from {
@@ -4631,21 +4611,6 @@ body.conversing #fieldNote {
   }
   .dialogue-heading {
     margin-bottom: 10px;
-  }
-  .chapter-clear-panel {
-    padding: 24px;
-  }
-  .chapter-seal {
-    display: none;
-  }
-  .chapter-clear-panel h2 {
-    font-size: 30px;
-  }
-  .chapter-clear-panel p {
-    margin: 12px 0 20px;
-  }
-  .chapter-quote {
-    padding-bottom: 20px;
   }
 }
 @media (max-width: 700px) {
@@ -4714,9 +4679,6 @@ body.conversing #fieldNote {
     bottom: 145px;
     max-width: 90vw;
     width: max-content;
-  }
-  .chapter-clear-panel h2 {
-    font-size: 28px;
   }
 }
 
@@ -7561,13 +7523,11 @@ body.ui-reborn .sbox .k {
 }
 body.ui-reborn #settings,
 body.ui-reborn #howto,
-body.ui-reborn #chapterClear,
 body.ui-reborn #confirmRun {
   overflow: auto;
 }
 body.ui-reborn #settings .panel,
 body.ui-reborn #howto .panel,
-body.ui-reborn .chapter-clear-panel,
 body.ui-reborn #confirmRun .panel {
   max-height: calc(100dvh - 24px);
   overflow: auto;
@@ -11697,7 +11657,7 @@ body.touch .build-hud-arrow {
 .hearth-trial #topL .xpwrap,
 .hearth-trial #lvlrow,
 .hearth-trial #quickControls,
-.hearth-trial #touchEnter,
+.hearth-trial:not(:has(#prompt.on)) #touchEnter,
 .hearth-trial #vowHud {
   display: none !important;
 }

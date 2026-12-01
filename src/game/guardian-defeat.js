@@ -1,0 +1,242 @@
+const guardianFalls = new WeakMap();
+const fallenGuardians = new WeakSet();
+const fallDurations = {
+  warden: 2.15,
+  matriarch: 2.45,
+  bellkeeper: 2.5,
+  colossus: 2.35,
+  astronomer: 2.45,
+  scribe: 2.45,
+  regents: 2.25,
+  seraph: 2.65,
+  tyrant: 2.65,
+  keeper: 3.05,
+  uncounted: 2.8,
+  trialGuardian: 2.6,
+};
+
+const fallSound = {
+  warden: ['fallIron', 0.43],
+  matriarch: ['fallRoots', 0.38],
+  bellkeeper: ['fallWater', 0.43],
+  colossus: ['fallFurnace', 0.42],
+  astronomer: ['fallGlass', 0.39],
+  scribe: ['fallPaper', 0.34],
+  regents: ['fallIron', 0.42],
+  seraph: ['fallChoir', 0.56],
+  tyrant: ['fallFurnace', 0.55],
+  keeper: ['fallGlass', 0.42],
+  uncounted: ['fallChoir', 0.56],
+  trialGuardian: ['fallIron', 0.49],
+};
+
+function recordGuardianFall(b) {
+  const id = b.warden ? 'warden' : b.matriarch ? 'matriarch' : b.bossKey || b.type;
+  if (!Object.hasOwn(fallDurations, id) || !G.world) return;
+  let scene = guardianFalls.get(G.world);
+  if (!scene) {
+    scene = { falls: [], exit: null, lines: null };
+    guardianFalls.set(G.world, scene);
+  }
+  const fall = {
+    id,
+    x: b.x,
+    y: b.y,
+    size: b.r,
+    boss: b,
+    floor: G.floor,
+    time: G.tAll,
+    elapsed: 0,
+    duration: fallDurations[id],
+  };
+  captureGuardianDeathEarly(fall);
+  if (typeof captureGuardianDeathMiddle === 'function') captureGuardianDeathMiddle(fall);
+  if (b.crucible) {
+    const step = save.motion ? 0 : b.crucible.step;
+    fall.cruciblePose = hearthGuardianPose(
+      b,
+      step,
+      hearthGuardianExposed(b),
+      Math.sin(step * 3.2) * 2
+    );
+  }
+  scene.falls.push(fall);
+  const other = id === 'regents' && G.enemies.some((e) => e !== b && !e.dead && e.bossKey === id);
+  if (other) {
+    G.ebul = G.ebul.filter((shot) => shot.ownerUid !== b.uid);
+    G.world.lateHazards = G.world.lateHazards.filter((hazard) => hazard.ownerUid !== b.uid);
+    return;
+  }
+  scene.last = fall;
+  if (G.portal) G.portal.active = false;
+  G.ebul.length = 0;
+  if (G.world.lateHazards)
+    G.world.lateHazards = G.world.lateHazards.filter(
+      (h) => !h.boss && !h.ownerUid && !h.midGuardianHazard
+    );
+  if (!isGuardianMode() && !isHearthTrial()) {
+    G.run.guardianClearedFloor = G.floor;
+    descentGuardianComplete();
+    const farewell = id + 'After';
+    if (
+      !G.run.infinite &&
+      id !== 'keeper' &&
+      HOLLOW_SCENES[farewell] &&
+      !storyData().seen[farewell]
+    ) {
+      scene.farewell = farewell;
+      scene.lines = storyLines(farewell);
+      scene.lineIndex = -1;
+      scene.lineTime = 0;
+    }
+  }
+}
+
+function guardianExitAction() {
+  return guardianFalls.get(G.world)?.exit;
+}
+
+function onGuardianExit(label, leave) {
+  const scene = guardianFalls.get(G.world);
+  if (!scene?.last) return leave();
+  scene.exit = { label, leave };
+}
+
+function guardianPortalLabel() {
+  const action = guardianExitAction();
+  if (action) return action.label;
+  if (G.floor === 50 && !G.run?.infinite) return 'OPEN THE RELEASE';
+  if (DS_DEMO && G.floor === 10) return 'LEAVE THE GARDENS';
+  return 'DESCEND TO FLOOR ' + (G.floor + 1);
+}
+
+function guardianDraftDeferred() {
+  return G.run?.guardianClearedFloor === G.floor && G.run.guardianPortalChosen !== G.floor;
+}
+
+function claimGuardianPortalBlessings() {
+  if (!G.pendingLevels || G.run?.guardianClearedFloor !== G.floor) return false;
+  G.run.guardianPortalChosen = G.floor;
+  triggerLevelup();
+  saveNow('guardian-blessings');
+  return true;
+}
+
+function tickGuardianDeaths(dt) {
+  const scene = guardianFalls.get(G.world);
+  const subtitle = T('guardianFarewell');
+  if (!scene || G.dead || G.descending) {
+    if (subtitle && !subtitle.hidden) subtitle.hidden = true;
+    return;
+  }
+  for (const fall of scene.falls) {
+    if (fall.elapsed >= fall.duration) continue;
+    const old = fall.elapsed,
+      [sound, beat] = fallSound[fall.id];
+    fall.elapsed = Math.min(fall.duration, old + dt);
+    if (old < fall.duration * beat && fall.elapsed >= fall.duration * beat) sfx(sound);
+  }
+  if (!scene.last || scene.last.elapsed < scene.last.duration) return;
+  if (!scene.opened) {
+    scene.opened = true;
+    if (G.portal) {
+      G.portal.active = true;
+      sfx('portal');
+    }
+    if (!isGuardianMode() && !isHearthTrial()) saveNow('guardian-portal');
+  }
+  if (!scene.lines || !subtitle) return;
+  const distance = d2(scene.last.x, scene.last.y, G.player.x, G.player.y);
+  if (distance > 550 * 550 || scene.lineIndex >= scene.lines.length) {
+    subtitle.hidden = true;
+    return;
+  }
+  scene.lineTime -= dt;
+  if (scene.lineTime <= 0) {
+    const line = scene.lines[++scene.lineIndex];
+    if (!line) {
+      subtitle.hidden = true;
+      storyData().seen[scene.farewell] = true;
+      saveNow('guardian-farewell');
+      return;
+    }
+    subtitle.firstElementChild.textContent = line.speaker;
+    subtitle.lastElementChild.textContent = line.text;
+    scene.lineTime = Math.max(2.8, 1.05 + line.text.length / 17);
+  }
+  subtitle.hidden = false;
+}
+
+function drawGuardianDeaths(ctx) {
+  const scene = guardianFalls.get(G.world);
+  if (!scene) return;
+  for (const fall of scene.falls) {
+    if (fall.elapsed >= fall.duration || !combatVisualVisible(fall.x, fall.y, 180)) continue;
+    ctx.save();
+    ctx.translate(Math.round(fall.x), Math.round(fall.y));
+    drawGuardianFallFrame(ctx, fall, fall.elapsed / fall.duration);
+    ctx.restore();
+  }
+}
+function drawGuardianFallFrame(ctx, fall, t) {
+  if (save.motion) return drawQuietGuardianFall(ctx, fall, t, drawAnimatedGuardianFallFrame);
+  return drawAnimatedGuardianFallFrame(ctx, fall, t);
+}
+
+function drawAnimatedGuardianFallFrame(ctx, fall, t) {
+  ctx.imageSmoothingEnabled = false;
+  if (
+    !drawGuardianDeathEarly(ctx, fall, t) &&
+    !(typeof drawGuardianDeathMiddle === 'function' && drawGuardianDeathMiddle(ctx, fall, t)) &&
+    typeof drawGuardianDeathCrown === 'function'
+  )
+    drawGuardianDeathCrown(ctx, fall, t);
+}
+
+const resolveFallenGuardian = killBoss;
+killBoss = function (b) {
+  if (isHearthTrial()) return resolveFallenGuardian(b);
+  if (fallenGuardians.has(b)) return;
+  fallenGuardians.add(b);
+  recordGuardianFall(b);
+  const out = resolveFallenGuardian(b);
+  if (guardianFalls.get(G.world)?.last?.boss === b && !isGuardianMode()) {
+    if (G.portal) G.portal.active = false;
+    saveNow('guardian-defeated');
+  }
+  return out;
+};
+
+const enterGuardianPortal = descend;
+descend = function () {
+  const scene = guardianFalls.get(G.world);
+  if (scene?.last) {
+    if (!scene.opened || !G.portal?.active || G.state !== 'playing' || G.dead) return;
+    if (scene.exit) {
+      const action = scene.exit;
+      scene.exit = null;
+      G.portal.active = false;
+      guardianFalls.delete(G.world);
+      return action.leave();
+    }
+  }
+  if (G.state === 'playing' && claimGuardianPortalBlessings()) return;
+  return enterGuardianPortal();
+};
+
+function restoreGuardianPortal(r) {
+  if (!r || r.bossUid || !r.portal || !r.run || r.run.mode || !bossFloorAt(r.floor)) return;
+  if (r.run.guardianClearedFloor !== r.floor && !r.world?.wardCleared && !r.world?.lateCleared)
+    return;
+  r.run.guardianClearedFloor = r.floor;
+  r.portal.active = !r.ending;
+  if (r.chapter) delete r.chapter;
+  const scene = r.dialogue?.id;
+  if (scene && GUARDIAN_SCENES.has(scene) && scene.endsWith('After') && scene !== 'keeperAfter')
+    r.dialogue = null;
+}
+const restoreAfterGuardian = resumeRun;
+resumeRun = function () {
+  restoreGuardianPortal(save.resume);
+  return restoreAfterGuardian();
+};

@@ -29,7 +29,7 @@ function collectGuardianRewards() {
   } finally {
     G.collectingGuardianRewards = false;
   }
-  if (G.pendingLevels > 0 && G.state === 'playing') triggerLevelup();
+  if (G.pendingLevels > 0 && G.state === 'playing' && !guardianDraftDeferred()) triggerLevelup();
   if (collected) {
     updateHUD(0);
     saveNow('guardian-rewards');
@@ -37,7 +37,11 @@ function collectGuardianRewards() {
   return collected;
 }
 function finishGuardianRewardChoices() {
-  if (G.run?.guardianEndingPending && !G.pendingLevels && G.state === 'playing') beginEnding();
+  if (G.pendingLevels || G.state !== 'playing' || !G.run) return;
+  if (G.run.guardianPortalChosen === G.floor) {
+    delete G.run.guardianPortalChosen;
+    descend();
+  } else if (G.run.guardianEndingPending) beginEnding();
 }
 const rewardsChooseCard = chooseCard;
 chooseCard = function (i) {

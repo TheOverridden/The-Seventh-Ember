@@ -867,7 +867,7 @@
 .hearth-trial #topL .xpwrap,
 .hearth-trial #lvlrow,
 .hearth-trial #quickControls,
-.hearth-trial #touchEnter,
+.hearth-trial:not(:has(#prompt.on)) #touchEnter,
 .hearth-trial #vowHud {
   display: none !important;
 }
