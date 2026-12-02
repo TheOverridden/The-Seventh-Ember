@@ -135,13 +135,17 @@ const UNRECORDED_PIXEL_BODY = document.createElement('canvas');
 UNRECORDED_PIXEL_BODY.width = 144;
 UNRECORDED_PIXEL_BODY.height = 144;
 
-function drawUnrecordedBodyParts(ctx, b, frame) {
+function drawUnrecordedBodyParts(
+  ctx,
+  b,
+  frame,
+  pose = UNRECORDED_MASK_FRAMES[frame],
+  t = save.motion ? 0 : G.tAll
+) {
   const s = b.bs,
     phase = s.secretPhase || 0,
     q = s.counterweight,
-    t = save.motion ? 0 : G.tAll,
-    [gap, brow, leftTilt, rightTilt, jaw, coreY, coreW, coreH, ringTilt] =
-      UNRECORDED_MASK_FRAMES[frame],
+    [gap, brow, leftTilt, rightTilt, jaw, coreY, coreW, coreH, ringTilt] = pose,
     px = (x, y, w, h, color) => {
       ctx.fillStyle = color;
       ctx.fillRect(Math.round(x), Math.round(y), w, h);

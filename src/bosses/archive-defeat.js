@@ -414,28 +414,24 @@ function archiveStampPath(c, points, color, progress, thickness = 1) {
 }
 
 function drawArchiveGuardianFall(c, fall, t, paint) {
-  const cut = (a, b) => clamp((t - a) / (b - a), 0, 1);
+  const elapsed = t * fall.duration;
+  const action = Math.min(1, elapsed / fall.bodyDuration);
+  if (elapsed <= fall.bodyDuration) return paint(c, fall, action);
+  const stamp = clamp((elapsed - fall.bodyDuration) / (fall.duration - fall.bodyDuration), 0, 1);
+  const cut = (a, b) => clamp((stamp - a) / (b - a), 0, 1);
   const smooth = (a, b) => {
     const u = cut(a, b);
     return u * u * (3 - 2 * u);
   };
   const id = fall.id === 'regents' ? fall.boss.twinRole : fall.id;
   const mark = guardianArchiveSeals[id];
-  if (!mark) return paint(c, fall, t);
+  if (!mark) return paint(c, fall, 1);
+  const capture = smooth(0.21, 0.65);
+  if (capture < 1) paint(c, fall, 1);
 
-  const capture = smooth(0.42, 0.69);
-  if (capture < 1) {
-    c.save();
-    c.globalAlpha *= 1 - capture;
-    const fold = smooth(0.51, 0.69);
-    c.translate(0, -14 * fold);
-    c.scale(1 - fold * 0.34, 1 - fold * 0.42);
-    paint(c, fall, Math.min(1, t / 0.62));
-    c.restore();
-  }
-  const frame = smooth(0.29, 0.54);
+  const frame = smooth(0.02, 0.33);
   if (!frame) return;
-  const locked = smooth(0.8, 0.98);
+  const locked = smooth(0.65, 0.98);
   const panelY = -17 + locked * 34;
   const panelW = Math.round(188 - locked * 39);
   const panelH = Math.round(118 - locked * 25);
@@ -461,7 +457,7 @@ function drawArchiveGuardianFall(c, fall, t, paint) {
       c.fillRect(Math.round(mirror[1][0]) - 1, Math.round(mirror[1][1]) - 1, 3, 3);
     }
   }
-  const trace = smooth(0.38, 0.72);
+  const trace = smooth(0.13, 0.62);
   if (trace && capture < 1) {
     c.save();
     c.translate(0, panelY);
@@ -500,13 +496,13 @@ function drawArchiveGuardianFall(c, fall, t, paint) {
     c.scale(0.53 - 0.1 * locked, 0.53 - 0.1 * locked);
     c.fillStyle = '#2a2124cf';
     c.fillRect(-26, -25, 52, 50);
-    const print = smooth(0.52, 0.85);
+    const print = smooth(0.36, 0.76);
     mark.lines.forEach((part, i) =>
       archiveStampPath(c, part, mark.relief, clamp(print * 1.27 - i * 0.09, 0, 1), 1.5)
     );
     c.restore();
 
-    const scan = cut(0.54, 0.81);
+    const scan = cut(0.28, 0.69);
     if (scan > 0 && scan < 1) {
       const y = Math.round(top + (bottom - top) * scan);
       c.fillStyle = '#ead7a955';

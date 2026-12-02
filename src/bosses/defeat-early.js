@@ -53,19 +53,98 @@ const earlyGuardianDefeats = (() => {
     });
   }
 
-  function armor(b) {
-    const pose = wardenPoseFrame(b),
-      sprite = SPR['wardenBody_' + pose.pose];
-    const frame = Math.max(0, Math.min(sprite.frames.length - 1, pose.frame));
-    const [, drop] = WARDEN_POSES[pose.pose][frame];
-    const pieces = splitFrame(sprite, frame, 5, (x, y) => {
-      if (y < 20 + drop && Math.abs(x - 26) < 8.5) return 4;
-      if (y < 35 + drop && y >= 16 + drop && Math.abs(x - 26) > 10) return x < 26 ? 1 : 2;
-      return y >= 35 + drop ? 0 : 3;
+  function wardenKneelingFrames(stance, facing) {
+    const [lean, drop, leftStep, rightStep, reach, lift] = stance;
+    const backStep = facing > 0 ? leftStep : -rightStep;
+    const leadStep = facing > 0 ? rightStep : -leftStep;
+    const poses = Array.from({ length: 23 }, (_, frame) => {
+      const t = frame / 22;
+      const lower = ease(beat(t, 0, 0.66));
+      const bow = ease(beat(t, 0.49, 1));
+      const plant = ease(beat(t, 0, 0.42));
+      const hipX = mix(0.5 * facing * lean, 1.7, lower);
+      const hipY = mix(30 + drop, 35.2, lower);
+      const angle = 0.11 * lower + 0.15 * bow;
+      const shoulder = [hipX + 11 + 14 * Math.sin(angle), hipY - 10.5];
+      return {
+        hipX,
+        hipY,
+        sine: Math.sin(angle),
+        cosine: Math.cos(angle),
+        lower,
+        front: [
+          [hipX + 5.2, hipY - 1],
+          [mix(6 + leadStep * 0.45, 19.5, lower), mix(35 + drop * 0.4, 28.6, lower)],
+          [mix(6 + leadStep, 19.7, plant), 39.1],
+        ],
+        back: [
+          [hipX - 5, hipY - 1],
+          [mix(-6 + backStep * 0.45, -7.2, lower), mix(35 + drop * 0.4, 38.8, lower)],
+          [mix(-6 + backStep, -20.8, plant), mix(39.2, 37.9, lower)],
+        ],
+        bracing: [
+          [mix(14 + facing * lean, shoulder[0], lower), mix(19 + drop, shoulder[1], lower)],
+          [
+            mix(15 + facing * (lean + reach * 0.35), 21, plant),
+            mix(25 + drop + lift * 0.4, 26, plant),
+          ],
+          [mix(12 + facing * (lean + reach), 24.5, plant), mix(31 + drop + lift, 25.7, plant)],
+        ],
+        resting: [
+          [hipX - 13, hipY - 10.6],
+          [mix(-15, -15.2, lower), hipY - 4.8],
+          [mix(-12, -8.5, lower), hipY - 2.5],
+        ],
+      };
     });
-    const s = b.wb,
-      thrown = s.mode === 'reaping' && Number.isFinite(s.castX);
+    const sprite = pxGen(76, 52, poses.length, (i, j, frame) => {
+      const x = (i - 37.5) * facing;
+      const y = j - 3;
+      const { hipX, hipY, sine, cosine, lower, front, back, bracing, resting } = poses[frame];
+      const leg = (joints, near) => {
+        const [, [kx, ky], [fx, fy]] = joints;
+        const cap = Math.abs(x - kx) + Math.abs(y - ky) * 1.25;
+        if (cap < 3.7 && lower > 0.3) {
+          if (y > ky + 1) return near ? '#405361' : '#344453';
+          return near ? '#bac5bb' : '#899c9c';
+        }
+        if (Math.abs(y - fy - 1.3) < 1.5 && x > fx - 3.7 && x < fx + 5.4)
+          return y > fy + 1.6 ? '#121b27' : near ? '#647883' : '#3a4657';
+        if (y > 41.5) return null;
+        return wardenArmorLimb(x, y, joints, near ? 3.7 : 3.3, ky);
+      };
+      const hand = wardenArmorLimb(x, y, bracing, 2.6, bracing[1][1]);
+      if (hand) return hand;
+      const offhand = wardenArmorLimb(x, y, resting, 2.6, resting[1][1]);
+      if (offhand) return offhand;
+      const bx = Math.round((x - hipX) * cosine + (y - hipY) * sine - 0.5) + 0.5;
+      const by = Math.round(30 - (x - hipX) * sine + (y - hipY) * cosine);
+      if (by >= 0 && by <= 33 && Math.abs(bx) < 20) {
+        const plate = wardenArmorPixel(bx, by);
+        if (plate) return plate;
+      }
+      const shin = leg(front, true) || leg(back, false);
+      if (shin) return shin;
+      const cape = x - hipX + lower * Math.max(0, y - 19) * 0.25;
+      const hem = 10 + (y - 17) * 0.21;
+      if (y >= 17 && y <= 40 && Math.abs(cape) < hem) {
+        if (Math.abs(cape) > hem - 1.4 || y > 37 + (Math.abs(cape) % 3)) return '#121725';
+        return Math.floor(cape + y) % 7 === 0 ? '#513c68' : '#252b42';
+      }
+      return null;
+    });
+    return sprite.frames;
+  }
+
+  function armor(b) {
+    const pose = wardenPoseFrame(b);
+    const sprite = SPR['wardenBody_' + pose.pose];
+    const frame = Math.max(0, Math.min(sprite.frames.length - 1, pose.frame));
+    const s = b.wb;
+    const thrown = s.mode === 'reaping' && Number.isFinite(s.castX);
     const weapon = thrown ? wardenReturningGlaivePoint(b, Math.min(1.46, s.castAge || 0)) : null;
+    const angle = thrown ? s.a + (s.castAge || 0) * Math.PI * 3.3 : (s.visualA ?? s.a ?? 0);
+    const facing = Math.cos(s.a || 0) < 0 ? -1 : 1;
     const shieldA = (s.a || 0) + (s.mode === 'windup' && s.kind === 'lunge' ? 0.08 : 0.64);
     const shieldR = s.mode === 'recover' ? 31 : s.mode === 'windup' && s.kind === 'lunge' ? 43 : 36;
     const shield = s.second
@@ -76,94 +155,54 @@ const earlyGuardianDefeats = (() => {
           rotation: save.motion ? 0 : G.tAll * 0.08,
         };
     return {
-      pieces,
+      upright: sprite.frames[frame],
+      stance: WARDEN_POSES[pose.pose][frame],
+      kneeling: null,
       shield,
       thrown,
       weapon,
-      angle: thrown ? s.a + (s.castAge || 0) * Math.PI * 3.3 : (s.visualA ?? s.a ?? 0),
+      angle,
+      facing,
     };
   }
 
   function warden(c, d, t) {
     let art = artwork.get(d);
     if (!art) artwork.set(d, (art = armor(d.boss)));
-    const kneel = ease(beat(t, 0.11, 0.52));
-    const salute = ease(beat(t, 0.04, 0.26)),
-      hand = ease(beat(t, 0.46, 0.78));
-    const angle = art.angle,
-      facing = Math.cos(angle) >= 0 ? 1 : -1;
-    const level = facing > 0 ? Math.PI / 2 - 0.2 : Math.PI / 2 + 0.2;
-    const turn = Math.atan2(Math.sin(level - angle), Math.cos(level - angle));
+    const bend = beat(t, 0.075, 0.77);
+    const plant = ease(beat(t, 0.025, 0.46));
+    const { angle, facing } = art;
+    const upright = -Math.PI / 2 - facing * 0.07;
+    const turn = Math.atan2(Math.sin(upright - angle), Math.cos(upright - angle));
     c.save();
-    shadow(c, 0, 32, 36 + 9 * kneel, 9);
+    shadow(c, -facing * 2, 34, 37 + 7 * bend, 7);
     c.imageSmoothingEnabled = false;
     c.save();
-    const tossX = art.thrown ? art.weapon.x - d.x : 0,
-      tossY = art.thrown ? art.weapon.y - d.y : -5;
-    c.translate(mix(tossX, facing * 36, salute), mix(tossY, -22 + hand * hand * 5, salute));
-    c.rotate(angle + turn * salute);
-    if (art.thrown) {
-      c.scale(0.44, 0.44);
-      c.translate(-80, 0);
-    }
-    drawWardenGlaive(c, 0, 0, 0, c.globalAlpha);
+    const startScale = art.thrown ? 0.44 : 1;
+    const startOffset = art.thrown ? -60 * startScale : 20;
+    const startX = (art.thrown ? art.weapon.x - d.x : 0) + Math.cos(angle) * startOffset;
+    const startY = (art.thrown ? art.weapon.y - d.y : -5) + Math.sin(angle) * startOffset;
+    c.translate(mix(startX, facing * 55, plant), mix(startY, 36, plant));
+    c.rotate(angle + turn * plant);
+    const scale = mix(startScale, 0.65, plant);
+    c.scale(scale, scale);
+    drawWardenGlaive(c, -20, 0, 0, c.globalAlpha);
     c.restore();
     if (art.shield && SPR.wardenShield) {
-      const u = ease(beat(t, 0.015, 0.42)),
-        shield = SPR.wardenShield;
+      const lean = ease(beat(t, 0.08, 0.57));
+      const shield = SPR.wardenShield;
       c.save();
-      c.translate(art.shield.x - 6 * u, mix(art.shield.y, 27, u));
-      c.rotate(art.shield.rotation + u * 0.83);
-      c.scale(1, 1 - 0.45 * u);
+      c.translate(mix(art.shield.x, -facing * 47, lean), mix(art.shield.y, 26, lean));
+      c.rotate(art.shield.rotation - facing * 0.32 * lean);
       c.drawImage(shield.frames[0], -shield.W, -shield.H, shield.W * 2, shield.H * 2);
       c.restore();
     }
-    const shoulders = beat(t, 0.4, 0.63),
-      helmet = beat(t, 0.52, 0.76);
-    for (let i = 0; i < art.pieces.length; i++) {
-      const side = i === 1 ? -1 : 1,
-        u = i === 4 ? helmet : shoulders;
-      let x = 0,
-        y = 0,
-        rotation = 0,
-        scale = 1,
-        pivotY = 33;
-      if (i === 0) scale = 1 - 0.34 * kneel;
-      if (i === 1 || i === 2) {
-        pivotY = -14;
-        x = side * (5 + i) * ease(u);
-        y = 15 * kneel + 5 * ease(u);
-        rotation = side * (0.06 * kneel + u * 0.26);
-      }
-      if (i === 3) {
-        pivotY = 17;
-        y = 11 * kneel + 5 * ease(u);
-        rotation = 0.16 * kneel + 0.29 * ease(u);
-      }
-      if (i === 4) {
-        pivotY = -35;
-        x = facing * 15 * ease(u);
-        y = 12 * kneel + 15 * ease(u);
-        rotation = facing * (0.18 * kneel + 0.52 * ease(u));
-      }
-      const pivotX = i === 1 || i === 2 ? side * 27 : 0;
-      c.save();
-      c.translate(pivotX + x, pivotY + y);
-      c.rotate(rotation);
-      c.scale(1, scale);
-      c.drawImage(art.pieces[i], -57.2 - pivotX, -61.9 - pivotY, 114.4, 107.8);
-      c.restore();
-    }
-    const spark = beat(t, 0.69, 0.93);
-    if (spark > 0 && spark < 1) {
-      const lift = ease(spark),
-        y = 3 - lift * 94,
-        x = 8 * Math.sin(lift * Math.PI);
-      c.globalAlpha *= Math.min(1, spark * 7) * (1 - beat(spark, 0.73, 1));
-      for (let i = 1; i < 5; i++)
-        box(c, x + Math.sin(i + lift * 5) * 3, y + i * 4, 2, 3, '#c29b64');
-      star(c, x, y, 9 - lift * 3, '#b0824c');
-      star(c, x, y, 5.7, '#fff1b4');
+    if (bend === 0) {
+      c.drawImage(art.upright, -57.2, -61.9, 114.4, 107.8);
+    } else {
+      art.kneeling ||= wardenKneelingFrames(art.stance, facing);
+      const frame = Math.round(bend * (art.kneeling.length - 1));
+      c.drawImage(art.kneeling[frame], -83.6, -61.9, 167.2, 114.4);
     }
     c.restore();
   }
@@ -270,91 +309,83 @@ const earlyGuardianDefeats = (() => {
   }
 
   function matriarch(c, d, t) {
-    let art = artwork.get(d);
-    if (!art) artwork.set(d, (art = flower(d.boss)));
-    const decay = ease(beat(t, 0.1, 0.62)),
-      fade = 1 - ease(beat(t, 0.55, 0.75)),
-      width = 129,
-      height = 103.2;
-    c.save();
-    c.imageSmoothingEnabled = false;
-    c.globalAlpha *= fade;
-    c.beginPath();
-    c.rect(-120, -140, 240, 176);
-    c.clip();
-    shadow(c, 0, 26, 38 + decay * 9, 11);
+    const art = artwork.get(d) || capture(d);
+    const close = ease(beat(t, 0.12, 0.61)),
+      grass = ease(beat(t, 0.42, 0.89));
+    const width = 129,
+      height = 103.2,
+      originX = -width / 2,
+      originY = -height / 2 - 9;
+    const breathe = Math.sin(Math.PI * beat(t, 0.025, 0.22));
+    shadow(c, 0, 27, 40, 10);
     for (let i = 0; i < 6; i++) {
-      const side = i < 3 ? -1 : 1,
-        u = ease(beat(t, 0.13 + ((i * 5) % 6) * 0.065, 0.64 + ((i * 5) % 6) * 0.043));
-      const pivotX = side * (19 + (i % 3) * 4),
-        pivotY = -2 + (i % 3) * 9;
+      const side = i < 3 ? -1 : 1;
+      const bow = ease(beat(t, 0.2 + i * 0.045, 0.61 + i * 0.047));
       c.save();
-      c.translate(pivotX, pivotY);
-      c.rotate(side * u * 0.3);
-      c.scale(1 - u * 0.81, 1 - u * 0.7);
-      c.drawImage(art.roots[i], -width / 2 - pivotX, -height / 2 - 9 - pivotY, width, height);
+      c.translate(side * 24, 12);
+      c.rotate(side * 0.18 * bow);
+      c.scale(1 - 0.51 * bow, 1);
+      c.drawImage(art.roots[i], originX - side * 24, originY - 12, width, height);
       c.restore();
     }
     for (let i = 0; i < 2; i++) {
       const [angle, length, bend] = art.arms[i],
-        u = ease(beat(t, 0.015 + i * 0.1, 0.6 + i * 0.09));
-      const a = (d.boss.ms.a || 0) + angle;
-      const rest = Math.cos(a) < 0 ? Math.PI - 0.35 : 0.35;
-      drawRootArm(
-        c,
-        art.origin,
-        a + Math.atan2(Math.sin(rest - a), Math.cos(rest - a)) * u,
-        mix(length, 26, u),
-        c.globalAlpha * 0.78 * (1 - u),
-        bend * (1 - u) + u * 12
-      );
+        fold = ease(beat(t, 0.23 + i * 0.14, 0.61 + i * 0.13));
+      const a = (d.boss.ms.a || 0) + angle,
+        end = Math.cos(a) < 0 ? Math.PI - 0.18 : 0.18;
+      const arc = Math.atan2(Math.sin(end - a), Math.cos(end - a));
+      drawRootArm(c, art.origin, a + arc * fold, mix(length, 20, fold), 0.8, mix(bend, 6, fold));
     }
+    c.drawImage(art.pieces[0], originX, originY, width, height);
     c.save();
-    c.translate(0, 29);
-    c.scale(1 - decay * 0.47, 1 - decay * 0.91);
-    c.drawImage(art.pieces[0], -width / 2, -height / 2 - 38, width, height);
-    c.restore();
-    c.save();
-    c.translate(4 * decay, art.faceY + 57 * decay);
-    c.rotate(0.62 * decay);
-    c.scale(1 - 0.27 * decay, 1 - 0.5 * decay);
-    c.drawImage(art.pieces[1], -width / 2, -height / 2 - 9 - art.faceY, width, height);
+    c.translate(0, art.faceY);
+    c.scale(1 - 0.27 * close, 1 + 0.14 * breathe);
+    c.drawImage(art.pieces[1], originX, originY - art.faceY, width, height);
     c.restore();
     for (let i = 0; i < 7; i++) {
-      const a = (i * Math.PI * 2) / 7,
-        delay = 0.09 + ((i * 3) % 7) * 0.055,
-        u = beat(t, delay, delay + 0.47);
-      const side = Math.cos(a),
-        horizontal = side * (17 + ((i * 13) % 24)) * ease(u);
-      const px = Math.cos(a) * 17,
-        py = art.faceY + Math.sin(a) * 17;
-      const ground = 22 + (i % 3) * 6;
-      const arc = Math.sin(Math.PI * u),
-        y = mix(py, ground, u * u) - arc * (8 + (i % 3) * 4);
+      const a = (i * TAU) / 7,
+        px = Math.cos(a) * 17,
+        py = Math.sin(a) * 17;
+      const tuck = ease(beat(t, 0.11 + (i % 4) * 0.045, 0.55 + (i % 4) * 0.05));
       c.save();
-      c.translate(px + horizontal + Math.sin(u * Math.PI * 2 + i) * arc * 4, y);
-      c.rotate((side < 0 ? -1 : 1) * u * (1.2 + (i % 3) * 0.46));
-      c.scale(1, 1 - u * 0.37);
-      c.drawImage(art.pieces[2 + i], -width / 2 - px, -height / 2 - 9 - py, width, height);
+      c.translate(px * (1 - 0.67 * tuck), art.faceY + py * (1 - 0.5 * tuck) - 2 * breathe);
+      c.rotate(Math.sin(a) * 0.58 * tuck);
+      c.scale(1 - 0.24 * tuck, 1 - 0.07 * tuck);
+      c.drawImage(art.pieces[2 + i], originX - px, originY - art.faceY - py, width, height);
       c.restore();
     }
-    const drift = beat(t, 0.19, 0.95);
-    if (drift > 0 && drift < 1) {
-      c.globalAlpha *= Math.sin(drift * Math.PI) * 0.8;
-      for (let i = 0; i < 12; i++) {
-        const side = Math.sin(i * 5.7),
-          x = side * (5 + drift * 37) + Math.sin(i + drift * 5) * 4;
-        box(
-          c,
-          x,
-          art.faceY - drift * (14 + ((i * 13) % 48)) + (i % 5) * 3,
-          2,
-          i % 3 ? 2 : 3,
-          i % 3 ? '#d8c792' : '#f1d6c7'
-        );
-      }
+    if (close > 0.23) {
+      const q = ease(beat(close, 0.23, 0.88));
+      const top = Math.round(art.faceY - 32 * q);
+      c.save();
+      c.globalAlpha *= q;
+      c.fillStyle = '#314831';
+      c.beginPath();
+      c.moveTo(-18, art.faceY + 12);
+      c.lineTo(-14, top + 11);
+      c.lineTo(-4, top);
+      c.lineTo(8, top + 1);
+      c.lineTo(17, top + 14);
+      c.lineTo(14, art.faceY + 12);
+      c.lineTo(0, art.faceY + 24);
+      c.closePath();
+      c.fill();
+      box(c, -9, top + 8, 4, 18, '#70874e');
+      box(c, 0, top + 4, 6, 13, '#b88185');
+      box(c, 4, top + 7, 4, 5, '#e3aaa6');
+      box(c, -1, top + 18, 2, 15, '#a5a263');
+      box(c, 5, top + 22, 3, 9, '#475e40');
+      c.restore();
     }
-    c.restore();
+    if (grass)
+      for (let i = 0; i < 8; i++) {
+        const y = 34 + (i % 3) * 4,
+          x = (i % 2 ? 1 : -1) * (18 + 6 * i),
+          sprout = ease(beat(grass, i * 0.04, 0.51 + i * 0.05));
+        if (!sprout) continue;
+        box(c, x - 1, y - 12 * sprout, 2, 12 * sprout, '#7d8f53');
+        box(c, x - 2, y - 13 * sprout, 5, 3, '#d48d9e');
+      }
   }
 
   function waterRing(c, x, y, t, width, color) {
@@ -375,154 +406,106 @@ const earlyGuardianDefeats = (() => {
   function bellkeeper(c, d, t) {
     const state = artwork.get(d) || capture(d),
       b = state.body,
-      original = state.water;
-    const elapsed = ease(beat(t, 0.08, 0.56));
-    const submerged = original.drop + (130 - original.drop) * elapsed * elapsed;
-    const level = original.drop > 0 ? 18 : mix(104, 18, ease(beat(t, 0, 0.26)));
-    c.save();
-    waterRing(c, 0, 18, beat(t, 0, 0.68), 81, '#497a85');
-    if (t < 0.81) {
-      const surface = BELLKEEPER_PIXEL_BODY,
-        art = surface.getContext('2d');
+      start = state.water;
+    const side = Math.cos(b.bs.a || 0) < 0 ? -1 : 1;
+    const turn = ease(beat(t, 0.06, 0.34)),
+      swim = ease(beat(t, 0.25, 0.86)),
+      dive = ease(beat(t, 0.35, 0.88));
+    const x = side * swim * 102,
+      y = start.drop + 78 * dive + Math.sin(swim * Math.PI) * -18;
+    const waterline = mix(start.drop > 0 ? 18 : 97, 18, ease(beat(t, 0.21, 0.59)));
+    const depth = start.stage === 'rise' ? 1 - start.u : start.stage === 'dive' ? start.u : 0;
+    const surface = BELLKEEPER_PIXEL_BODY,
+      art = surface.getContext('2d');
+    if (t < 0.92) {
       art.setTransform(1, 0, 0, 1, 0, 0);
       art.clearRect(0, 0, surface.width, surface.height);
       art.save();
       art.translate(72, 72);
       art.scale(0.7, 0.7);
-      const depth =
-        original.stage === 'rise' ? 1 - original.u : original.stage === 'dive' ? original.u : 0;
-      bellkeeperBodyParts(art, b, { stage: 'dive', u: mix(depth, 1, elapsed) });
+      const clock = b.bs.mid.clock;
+      b.bs.mid.clock = clock + swim * 1.1;
+      bellkeeperBodyParts(art, b, {
+        stage: 'dive',
+        u: mix(depth, Math.min(1, 0.3 + dive * 0.7), turn),
+      });
+      b.bs.mid.clock = clock;
       art.restore();
       c.save();
       c.beginPath();
-      c.rect(-145, -150, 290, 150 + level);
+      c.rect(-220, -144, 440, 144 + waterline);
       c.clip();
-      c.translate((Math.cos(b.bs.a || 0) < 0 ? -1 : 1) * 38 * elapsed, submerged);
-      c.rotate((Math.cos(b.bs.a || 0) < 0 ? -1 : 1) * 0.24 * elapsed);
-      c.imageSmoothingEnabled = false;
+      c.translate(Math.round(x), Math.round(y));
+      c.rotate(side * (0.2 * dive - 0.2 * Math.sin(turn * Math.PI)));
       c.drawImage(surface, -144 / 1.4, -144 / 1.4, 144 / 0.7, 144 / 0.7);
       c.restore();
     }
-    for (let i = 0; i < 4; i++)
-      waterRing(
-        c,
-        Math.cos(i * 2.3) * 15,
-        19 + (i % 2) * 3,
-        beat(t, 0.16 + i * 0.091, 0.62 + i * 0.112),
-        37 + i * 11,
-        i % 2 ? '#9bc8c9' : '#527e89'
-      );
-    for (let i = 0; i < 14; i++) {
-      const u = beat(t, 0.15 + (i % 7) * 0.059, 0.4 + (i % 7) * 0.073);
-      if (u <= 0 || u >= 1) continue;
-      const side = Math.sin(i * 7.72),
-        x = side * (11 + 42 * u);
-      const y = 19 + Math.cos(i * 3.3) * 6 - Math.sin(u * Math.PI) * (6 + ((i * 11) % 24));
-      box(c, x, y, 2 + (i % 2), 2 + (i % 3), u < 0.6 ? '#bee2df' : '#6c9da8');
+    for (let i = 0; i < 8; i++) {
+      const u = beat(t, 0.24 + i * 0.062, 0.66 + i * 0.043);
+      waterRing(c, side * (12 + i * 12), 18 + i * 3, u, 22 + i * 3, i % 2 ? '#b3d5cf' : '#638f9a');
     }
-    const bell = beat(t, 0.36, 0.81),
-      bellAngle = b.bs.a || 0;
-    if (bell > 0 && bell < 1 && original.drop < 16) {
-      const side = Math.cos(bellAngle) < 0 ? -1 : 1;
-      const hookX = Math.cos(bellAngle) * 13 + Math.sin(bellAngle) * 20;
-      const hookY = Math.sin(bellAngle) * 13 - Math.cos(bellAngle) * 20;
-      const openingDrop = (130 - original.drop) * Math.pow(ease(beat(0.36, 0.11, 0.76)), 2);
-      const bob = Math.sin(Math.PI * bell);
-      const x = hookX + side * 17 * bell,
-        y = mix(hookY + openingDrop, 22, ease(bell)) - bob * 7;
+    for (let i = 0; i < 10; i++) {
+      const age = beat(t, 0.43 + i * 0.025, 0.74 + i * 0.022);
+      if (age <= 0 || age >= 1) continue;
+      const px = side * (26 + i * 7 - 6 * age),
+        py = 24 + (i % 4) - age * 15;
       c.save();
-      c.beginPath();
-      c.rect(-130, -100, 260, 124);
-      c.clip();
-      c.translate(x, y + beat(bell, 0.72, 1) * 12);
-      c.rotate(bellAngle * (1 - bell) + side * bob * 0.55);
-      c.globalAlpha *= Math.min(1, bell * 10);
-      box(c, -1, -5, 2, 5, '#856a39');
-      box(c, -4, -1, 8, 6, '#a17d42');
-      box(c, -6, 4, 12, 3, '#e5c47f');
-      box(c, -2, 7, 4, 3, '#886032');
-      box(c, -3, 0, 2, 4, '#ffe6a0');
+      c.globalAlpha *= Math.sin(age * Math.PI);
+      box(c, px, py, 2 + (i % 3), 2, '#a7cdcb');
       c.restore();
     }
-    waterRing(c, 10, 23, beat(t, 0.64, 0.99), 62, '#c4b48a');
-    c.restore();
   }
 
   function colossus(c, d, t) {
-    const b = d.boss;
-    let start = artwork.get(d);
-    if (!start) artwork.set(d, (start = colossusBodyPose(b)));
-    const vent = ease(beat(t, 0.02, 0.3)),
-      fall = 0.3 * ease(beat(t, 0.34, 0.69));
-    const settle = Math.sin(Math.PI * beat(t, 0.6, 0.68)),
-      cool = ease(beat(t, 0.38, 0.78));
-    const surface = COLOSSUS_PIXEL_BODY,
-      art = surface.getContext('2d');
-    const pose = {
-      ...start,
-      left: [mix(start.left[0], -3, fall), mix(start.left[1], 0, fall)],
-      right: [mix(start.right[0], 4, fall), mix(start.right[1], 0, fall)],
-      brace: mix(start.brace, 18, fall),
-      head: mix(start.head, 9, fall),
-      doors: mix(mix(start.doors, 13, vent), 0, ease(beat(t, 0.5, 0.72))),
-      elbowLeft: mix(start.elbowLeft, 13, vent),
-      elbowRight: mix(start.elbowRight, 22, ease(beat(t, 0.16, 0.53))),
-      wristLeft: mix(start.wristLeft, 46, fall),
-      wristRight: mix(start.wristRight, 46, ease(beat(t, 0.38, 0.64))),
+    const b = d.boss,
+      initial = artwork.get(d) || capture(d);
+    const brace = ease(beat(t, 0.03, 0.24)),
+      purge = ease(beat(t, 0.23, 0.43));
+    const lock = ease(beat(t, 0.51, 0.72)),
+      gauge = ease(beat(t, 0.71, 0.94));
+    const position = {
+      ...initial,
+      left: [mix(initial.left[0], -5, brace), mix(initial.left[1], 0, brace)],
+      right: [mix(initial.right[0], 5, brace), mix(initial.right[1], 0, brace)],
+      brace: mix(initial.brace, 2, brace),
+      head: mix(initial.head, -4, brace),
+      doors: mix(mix(initial.doors, 14, purge), 0, lock),
+      elbowLeft: mix(initial.elbowLeft, 4, brace),
+      elbowRight: mix(initial.elbowRight, 7 + 12 * purge - 9 * lock, brace),
+      wristLeft: mix(initial.wristLeft, 37, brace),
+      wristRight: mix(initial.wristRight, 34 + 10 * lock, brace),
     };
-    art.setTransform(1, 0, 0, 1, 0, 0);
-    art.clearRect(0, 0, surface.width, surface.height);
-    art.save();
-    art.translate(72, 72);
-    art.scale(0.7, 0.7);
-    colossusBodyParts(art, b, pose);
-    if (cool > 0) {
-      const top = -8 + pose.brace,
-        head = -51 + pose.head + pose.brace;
-      art.globalAlpha = cool;
-      box(art, -11, top, 22, 22, '#231b21');
-      for (let i = 0; i < 3; i++)
-        box(art, -8 + i * 6, top + 16 + (i % 2) * 2, 4, 3, cool < 0.65 ? '#a34d32' : '#62382d');
-      box(art, -8, head + 9, 16, 4, '#44312c');
-      box(art, -4, head + 10, 7, 1, '#8e5b3a');
+    const surface = COLOSSUS_PIXEL_BODY,
+      ink = surface.getContext('2d');
+    ink.setTransform(1, 0, 0, 1, 0, 0);
+    ink.clearRect(0, 0, surface.width, surface.height);
+    ink.save();
+    ink.translate(72, 72);
+    ink.scale(0.7, 0.7);
+    colossusBodyParts(ink, b, position);
+    if (lock) {
+      ink.save();
+      ink.globalAlpha *= lock;
+      box(ink, -13, 0 + position.brace, 26, 18, '#2b2428');
+      box(ink, -13, 1 + position.brace, 26, 2, '#9f7050');
+      box(ink, -1, 2 + position.brace, 2, 15, '#16151d');
+      box(ink, -7, 8 + position.brace, 14, 5, '#483941');
+      for (let i = 0; i < 4; i++)
+        box(ink, -6 + i * 4, 9 + position.brace, 2, 2, gauge * 4 + i >= 4 ? '#745541' : '#eea55d');
+      ink.restore();
     }
-    art.restore();
-    c.save();
-    c.globalAlpha *= 1 - ease(beat(t, 0.45, 0.92)) * 0.17;
-    shadow(c, 0, 55, 43 + fall * 6, 9);
-    c.save();
-    c.translate(0, 59);
-    c.transform(1, fall * 0.03, fall * 0.1, 1 - 0.24 * fall + 0.025 * settle, 0, 0);
-    c.translate(0, -59);
-    c.imageSmoothingEnabled = false;
+    ink.restore();
+    shadow(c, 0, 53, 45, 9);
     c.drawImage(surface, -144 / 1.4, -144 / 1.4, 144 / 0.7, 144 / 0.7);
-    for (let i = 0; i < 12; i++) {
-      const u = beat(t, 0.065 + (i % 6) * 0.031, 0.32 + (i % 6) * 0.054);
-      if (u <= 0 || u >= 1) continue;
-      const side = i < 6 ? -1 : 1,
-        x = side * (22 + 11 * u) + Math.sin(i * 3.1 + u * 5) * 5;
-      const y = -55 + pose.brace - u * (21 + ((i * 7) % 27));
-      c.save();
-      c.globalAlpha *= Math.sin(Math.PI * u) * 0.67;
-      const w = 3 + Math.round(u * 7);
-      box(c, x - w / 2, y, w, 4 + (i % 3), i % 2 ? '#9f988a' : '#766b65');
-      box(c, x - 1, y - 2, 3, 2, '#c1b4a0');
-      c.restore();
+    if (lock > 0) {
+      for (const side of [-1, 1]) {
+        const x = side * 48,
+          y = 34;
+        box(c, x - 4, y, 8, 13 * lock, '#372c29');
+        box(c, x - 3, y + 1, 2, 10 * lock, '#9c7555');
+        box(c, x - 7, y + 13 * lock, 14, 4, '#a07153');
+      }
     }
-    c.restore();
-    for (let i = 0; i < 16; i++) {
-      const launch = 0.23 + (i % 4) * 0.035,
-        u = beat(t, launch, 0.68 + (i % 4) * 0.055);
-      if (u <= 0 || u >= 1) continue;
-      const side = i % 2 ? -1 : 1,
-        x = side * (4 + u * (16 + ((i * 13) % 53)));
-      const y = 2 + u * u * (49 + (i % 4) * 4) - Math.sin(Math.PI * u) * (10 + ((i * 7) % 25));
-      const rebound =
-        Math.sin(Math.PI * beat(t, 0.68 + (i % 4) * 0.055, 0.78 + (i % 4) * 0.05)) * (3 + (i % 4));
-      box(c, x, y - rebound, 3 + (i % 4), 3 + (i % 3), u < 0.69 ? '#bf622f' : '#63382d');
-      box(c, x + 1, y - rebound, 2, 1, u < 0.7 ? '#ffe6a3' : '#bc7044');
-    }
-    c.restore();
   }
   function capture(d) {
     const b = d.boss;
@@ -556,27 +539,39 @@ function drawGuardianDeathEarly(c, d, t) {
 const quietGuardianFrames = new WeakMap();
 
 function drawQuietGuardianFall(c, d, t, paint) {
-  let poses = quietGuardianFrames.get(d);
-  if (!poses) {
-    poses = [0, 0.66, 1].map((time) => {
-      const tile = document.createElement('canvas');
-      tile.width = tile.height = 288;
-      const ink = tile.getContext('2d');
-      ink.translate(144, 144);
-      paint(ink, d, time);
-      return tile;
-    });
-    quietGuardianFrames.set(d, poses);
+  let record = quietGuardianFrames.get(d);
+  if (!record) {
+    const action = d.archive ? d.bodyDuration / d.duration : 1;
+    const times = d.archive
+      ? [0, 0.31 * action, 0.58 * action, 0.82 * action, action, 1]
+      : [0, 0.31, 0.58, 0.82, 1];
+    record = { times, poses: [] };
+    quietGuardianFrames.set(d, record);
   }
-  const second = t > 0.66;
-  const blend = second ? (t - 0.66) / 0.34 : t / 0.66;
-  const ease = blend * blend * (3 - 2 * blend);
+  const { times, poses } = record;
+  const right = times.findIndex((time) => time > t);
+  const index = right < 0 ? times.length - 1 : Math.max(0, right - 1);
+  function image(i) {
+    if (!poses[i]) {
+      const tile = document.createElement('canvas');
+      tile.width = tile.height = 416;
+      const ink = tile.getContext('2d');
+      ink.translate(208, 208);
+      paint(ink, d, times[i]);
+      poses[i] = tile;
+    }
+    return poses[i];
+  }
+  const speed = right < 0 ? 0 : clamp((t - times[right] + 0.069) / 0.069, 0, 1);
+  const fade = speed * speed * (3 - 2 * speed);
   const alpha = c.globalAlpha;
   c.save();
   c.imageSmoothingEnabled = false;
-  c.globalAlpha = alpha * (1 - ease);
-  c.drawImage(poses[second ? 1 : 0], -144, -144);
-  c.globalAlpha = alpha * ease;
-  c.drawImage(poses[second ? 2 : 1], -144, -144);
+  c.globalAlpha = alpha * (1 - fade);
+  c.drawImage(image(index), -208, -208);
+  if (fade > 0) {
+    c.globalAlpha = alpha * fade;
+    c.drawImage(image(right), -208, -208);
+  }
   c.restore();
 }

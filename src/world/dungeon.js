@@ -598,8 +598,10 @@ function killEnemy(e) {
   const run = G.run;
   run.kills++;
   save.totalKills++;
-  burst(e.x, e.y, 14, e.col, 210, 0.5, 2.6, true);
-  burst(e.x, e.y, 6, '#ffffff', 120, 0.3, 1.8, false);
+  if (!e.isBoss) {
+    burst(e.x, e.y, 14, e.col, 210, 0.5, 2.6, true);
+    burst(e.x, e.y, 6, '#ffffff', 120, 0.3, 1.8, false);
+  }
   G.cam.shake = Math.min(0.5, G.cam.shake + 0.12);
   const orbN = e.xp >= 8 ? 3 : e.xp >= 4 ? 2 : 1;
   for (let i = 0; i < orbN; i++)

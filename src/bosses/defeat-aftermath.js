@@ -28,12 +28,12 @@ const guardianAftermath = (() => {
   }
 
   function warden(c, d, t) {
-    const line = ease(t, 0.64, 0.82);
+    const line = ease(t, 0.45, 0.61);
     if (!line) return;
-    const x = Math.cos(d.boss.wb.a || 0) < 0 ? -36 : 36;
-    const impact = Math.sin(Math.PI * step(t, 0.65, 0.89));
+    const x = Math.cos(d.boss.wb.a || 0) < 0 ? -55 : 55;
+    const impact = Math.sin(Math.PI * step(t, 0.46, 0.66));
     c.save();
-    c.translate(x, 42);
+    c.translate(x, 36);
     const center = [-x * 0.45, 3];
     edge(c, '#302a26', [center, [7, -2], [23, 2], [37, 1]], 3);
     edge(c, '#9b7650', [center, [7 * line, -2], [23 * line, 2]]);
@@ -241,10 +241,10 @@ const guardianAftermath = (() => {
     [64, 22],
   ];
   function scribe(c, d, t) {
-    const dry = ease(t, 0.22, 0.79);
-    if (!dry) return;
-    const unroll = ease(t, 0.24, 0.59);
-    const fold = ease(t, 0.69, 0.94);
+    const dry = ease(t, 0.32, 0.73);
+    if (t <= 0.12) return;
+    const unroll = ease(t, 0.12, 0.38);
+    const fold = ease(t, 0.72, 0.98);
     const w = 80 * unroll * (1 - fold * 0.68),
       y = 33;
     const paper = [
@@ -282,20 +282,6 @@ const guardianAftermath = (() => {
         ],
         2
       );
-      if (u < 1) {
-        const tip = (x + (x2 - x) * u) * scale,
-          ty = y1 + (y2 - y1) * u;
-        facet(c, '#e6cfab', [
-          [tip, ty],
-          [tip - 2, ty - 13],
-          [tip + 8, ty - 24],
-          [tip + 6, ty - 11],
-        ]);
-        edge(c, '#9f826d', [
-          [tip, ty],
-          [tip + 5, ty - 18],
-        ]);
-      }
     }
     if (fold > 0.4) {
       const cover = ease(fold, 0.4, 1),
@@ -313,59 +299,6 @@ const guardianAftermath = (() => {
         [27, 36 - h],
       ]);
       pixel(c, -2, 39 - h, 7, 2, '#d2a673');
-    }
-  }
-
-  function regents(c, d, t) {
-    const blade = d.boss.twinRole === 'blade';
-    if (blade) {
-      const beat = ease(t, 0.42, 0.76);
-      if (!beat) return;
-      c.save();
-      c.translate(-24 - 16 * beat, 38);
-      c.rotate(-0.53 * beat);
-      const y = -54 * beat;
-      facet(c, '#6f4249', [
-        [-5, 4],
-        [-5, y + 10],
-        [0, y],
-        [5, y + 10],
-        [5, 4],
-      ]);
-      facet(c, '#dda19a', [
-        [-2, 2],
-        [-2, y + 10],
-        [0, y + 3],
-        [3, y + 10],
-        [3, 2],
-      ]);
-      pixel(c, -9, y - 4, 18, 4, '#b07b64');
-      pixel(c, -2, y - 13, 4, 12, '#8c5a59');
-      c.restore();
-      return;
-    }
-    for (const start of [0.24, 0.42, 0.58]) {
-      const u = step(t, start, start + 0.36);
-      if (!u || u === 1) continue;
-      c.save();
-      c.globalAlpha *= Math.sin(u * Math.PI);
-      for (const side of [-1, 1]) {
-        const x = side * (12 + u * 83);
-        edge(
-          c,
-          '#927bbb',
-          [
-            [x, -4],
-            [x + side * 9, 4],
-            [x + side * 13, 13],
-            [x + side * 9, 23],
-            [x, 31],
-          ],
-          2
-        );
-        pixel(c, x + side * 7, 13, 3, 3, '#eacaa2');
-      }
-      c.restore();
     }
   }
 
@@ -421,49 +354,6 @@ const guardianAftermath = (() => {
       [-4, 13],
     ]);
     c.restore();
-  }
-
-  function tyrant(c, d, t) {
-    const crush = ease(t, 0.34, 0.72);
-    if (!crush) return;
-    for (let i = 0; i < 5; i++) {
-      const u = ease(crush, i * 0.12, 0.5 + i * 0.12),
-        x = i * 20 - 38,
-        y = 43 + Math.abs(2 - i) * 3;
-      if (!u) continue;
-      facet(c, '#272226', [
-        [x - 12, y],
-        [x - 8, y - 3],
-        [x + 6, y - 2],
-        [x + 14, y + 2],
-        [x + 6, y + 5 + 7 * u],
-        [x - 12, y + 4],
-      ]);
-      edge(
-        c,
-        '#725141',
-        [
-          [x - 9, y + 2],
-          [x, y + 1],
-          [x + 5, y + 5],
-          [x + 9, y + 4 + 4 * u],
-        ],
-        2
-      );
-    }
-    const shake = Math.sin(Math.PI * step(t, 0.48, 0.74));
-    if (shake)
-      for (const side of [-1, 1])
-        edge(
-          c,
-          '#847064',
-          [
-            [side * 32, 55],
-            [side * (44 + shake * 17), 51],
-            [side * (56 + shake * 45), 48],
-          ],
-          2
-        );
   }
 
   function keeper(c, d, t) {
@@ -527,48 +417,8 @@ const guardianAftermath = (() => {
     c.restore();
   }
 
-  function uncounted(c, d, t) {
-    const close = ease(t, 0.39, 0.9);
-    if (!close || close === 1) return;
-    const w = 105 * Math.sin(close * Math.PI);
-    const h = 44 * Math.pow(1 - close, 0.7);
-    facet(c, '#12141f', [
-      [0, -h],
-      [w, -4],
-      [w * 0.66, 4],
-      [0, h],
-      [-w, 8],
-      [-w * 0.7, 0],
-    ]);
-    edge(
-      c,
-      '#c4a1cf',
-      [
-        [0, -h],
-        [w, -4],
-        [w * 0.66, 4],
-      ],
-      2
-    );
-    edge(
-      c,
-      '#719ba2',
-      [
-        [0, h],
-        [-w, 8],
-        [-w * 0.7, 0],
-      ],
-      2
-    );
-    for (let i = 0; i < 19; i++) {
-      const x = ((i - 9) * w) / 10,
-        yy = Math.sin(i * 7.2) * h * 0.65;
-      pixel(c, x, yy, i % 3 ? 3 : 9, 1, i % 4 ? '#635879' : '#e6bbb8');
-    }
-  }
-
   function crucible(c, d, t) {
-    const stone = ease(t, 0.24, 0.59);
+    const stone = ease(t, 0.12, 0.38);
     if (!stone) return;
     const weld = ease(t, 0.51, 0.92);
     const y = 49;
@@ -630,11 +480,8 @@ const guardianAftermath = (() => {
     colossus,
     astronomer,
     scribe,
-    regents,
     seraph,
-    tyrant,
     keeper,
-    uncounted,
     trialGuardian: crucible,
   };
 })();

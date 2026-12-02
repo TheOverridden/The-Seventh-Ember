@@ -1510,8 +1510,10 @@ killEnemy = function (e) {
   e.dead = true;
   hearthTrial.kills++;
   G.run.kills++;
-  burst(e.x, e.y, 15, e.col, 180, 0.5, 3, true);
-  sfx('die');
+  if (!e.crucible) {
+    burst(e.x, e.y, 15, e.col, 180, 0.5, 3, true);
+    sfx('die');
+  }
   if (e === G.boss) {
     if (e.crucible) {
       const q = hearthTrial;

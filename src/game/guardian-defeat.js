@@ -4,8 +4,8 @@ const guardianFallCuts = {
   warden: [
     2.55,
     [
-      [0.24, 'fallLatch'],
-      [0.73, 'fallIron'],
+      [0.46, 'fallLatch'],
+      [0.55, 'fallIron'],
     ],
   ],
   matriarch: [
@@ -34,7 +34,7 @@ const guardianFallCuts = {
   astronomer: [
     2.75,
     [
-      [0.31, 'fallGlass'],
+      [0.44, 'fallConstellation'],
       [0.74, 'fallConstellation'],
     ],
   ],
@@ -65,15 +65,16 @@ const guardianFallCuts = {
     2.2,
     [
       [0.19, 'fallIron'],
-      [0.5, 'fallStone'],
-      [0.7, 'fallFurnace'],
+      [0.38, 'fallStone'],
+      [0.59, 'fallStone'],
+      [0.79, 'fallStone'],
     ],
   ],
   keeper: [
     3.6,
     [
       [0.19, 'fallLatch'],
-      [0.45, 'fallGlass'],
+      [0.45, 'fallLatch'],
       [0.77, 'fallConstellation'],
     ],
   ],
@@ -97,7 +98,7 @@ const bladeRegentCut = [
   2.12,
   [
     [0.27, 'fallGust'],
-    [0.67, 'fallIron'],
+    [0.72, 'fallPaper'],
   ],
 ];
 
@@ -113,6 +114,7 @@ function recordGuardianFall(b) {
   const [duration, cues] =
     id === 'regents' && b.twinRole === 'blade' ? bladeRegentCut : guardianFallCuts[id];
   const archive = G.run?.mode === 'practice';
+  const total = duration + (archive ? 1.04 : 0);
   if (archive) countGuardianContact(G.run.guardianMode);
   let scene = guardianFalls.get(G.world);
   if (!scene) {
@@ -131,8 +133,14 @@ function recordGuardianFall(b) {
     archive,
     hitless: false,
     guardian: archive ? GUARDIAN_ROSTER[G.run.guardianMode.index] : null,
-    duration: archive ? Math.max(2.9, duration + 0.22) : duration,
-    cues: archive ? archiveFallCues : cues,
+    bodyDuration: duration,
+    duration: total,
+    cues: archive
+      ? [
+          ...cues.map(([time, sound]) => [(time * duration) / total, sound]),
+          ...archiveFallCues.map(([time, sound]) => [(duration + 1.04 * time) / total, sound]),
+        ]
+      : cues,
     exitAngle: G.portal ? Math.atan2(G.portal.y - b.y, G.portal.x - b.x) : 0,
   };
   captureGuardianDeathEarly(fall);

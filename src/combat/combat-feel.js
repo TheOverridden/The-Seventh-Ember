@@ -35,7 +35,8 @@ function combatFeelCast(kind, x, y, a, power = 1) {
   if (COMBAT_FEEL.casts.length > 34) COMBAT_FEEL.casts.shift();
 }
 function combatFeelImpact(e, damage, a, crit, kind, killed) {
-  const max = killed ? 0.46 : kind === 'melee' ? 0.24 : 0.18,
+  const defeated = killed && !e.isBoss;
+  const max = defeated ? 0.46 : kind === 'melee' ? 0.24 : 0.18,
     col = combatFeelColor(kind, crit),
     r = Math.max(8, e.r || 10),
     x = e.x - Math.cos(a) * r * 0.42,
@@ -46,7 +47,7 @@ function combatFeelImpact(e, damage, a, crit, kind, killed) {
     a,
     crit,
     kind,
-    killed,
+    killed: defeated,
     col,
     r,
     damage,
@@ -55,7 +56,7 @@ function combatFeelImpact(e, damage, a, crit, kind, killed) {
     seed: ++COMBAT_FEEL.serial,
   });
   if (COMBAT_FEEL.impacts.length > 90) COMBAT_FEEL.impacts.shift();
-  if (killed) {
+  if (defeated) {
     COMBAT_FEEL.deaths.push({
       x: e.x,
       y: e.y,
