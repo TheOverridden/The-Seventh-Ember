@@ -283,7 +283,7 @@ function installGuardianModes() {
   const result = document.createElement('div');
   result.id = 'guardianModeResult';
   result.className = 'ov guardian-overlay';
-  result.innerHTML = `<div class="guardian-shell result-shell"><span class="guardian-kicker" id="guardianResultKicker"></span><div class="result-rank" id="guardianResultRank">A</div><h2 id="guardianResultTitle"></h2><p id="guardianResultText"></p><div id="guardianResultStats" class="guardian-result-stats"></div><div class="guardian-result-actions"><button class="btn primary" id="guardianResultPrimary"></button><button class="btn" id="guardianResultNext">NEXT GUARDIAN</button><button class="btn" id="guardianResultArchive">GUARDIAN ARCHIVE</button><button class="btn subtle" id="guardianResultMenu">RETURN TO TITLE</button></div></div>`;
+  result.innerHTML = `<div class="guardian-shell result-shell"><span class="guardian-kicker" id="guardianResultKicker"></span><div class="result-rank" id="guardianResultRank">A</div><h2 id="guardianResultTitle"></h2><canvas id="guardianResultPainting" width="384" height="224" hidden></canvas><p id="guardianResultText"></p><div id="guardianResultStats" class="guardian-result-stats"></div><div class="guardian-result-actions"><button class="btn primary" id="guardianResultPrimary"></button><button class="btn" id="guardianResultNext">NEXT GUARDIAN</button><button class="btn" id="guardianResultArchive">GUARDIAN ARCHIVE</button><button class="btn subtle" id="guardianResultMenu">RETURN TO TITLE</button></div></div>`;
   document.body.appendChild(result);
   const style = document.createElement('style');
   style.textContent = `
@@ -293,7 +293,8 @@ function installGuardianModes() {
 .guardian-grid{display:grid;grid-template-columns:repeat(5,minmax(145px,1fr));gap:10px}.guardian-card{position:relative;min-height:224px;padding:0 0 12px;border:1px solid #718a9652;background:#0a1019;overflow:hidden;text-align:left;color:#dae2e0}.guardian-card canvas{display:block;width:100%;height:112px;image-rendering:pixelated;background:radial-gradient(circle at 50% 58%,var(--guardian-glow),#080d15 65%);border-bottom:1px solid #718a9635}.guardian-card .guardian-floor{position:absolute;top:8px;left:8px;padding:3px 6px;background:#050910d9;border:1px solid #9fb0b445;color:#b8c8cc;font:7px system-ui;letter-spacing:.12em}.guardian-card h3{font:12px/1.25 Georgia;color:#efd8a7;margin:11px 11px 4px}.guardian-card p{font:8px/1.35 system-ui;color:#8299a5;margin:0 11px 9px;min-height:22px}.guardian-card .guardian-record{display:block;font:7px system-ui;letter-spacing:.06em;color:#b6a57d;margin:0 11px 9px;min-height:18px}.guardian-card button{width:calc(100% - 22px);margin:0 11px;min-height:31px;border:1px solid #b99d685c;background:#151a24;color:#ebd4a6;font:8px system-ui;letter-spacing:.1em;cursor:pointer}.guardian-card button:hover:not(:disabled){background:#252636;border-color:#eed092}.guardian-card.locked canvas{filter:grayscale(1) brightness(.22)}.guardian-card.locked h3,.guardian-card.locked p{color:#57656b}.guardian-card button:disabled{opacity:.45;cursor:not-allowed}
 .rush-shell{max-width:900px}.rush-lock{padding:10px 14px;margin:0 0 14px;border:1px solid #a1786850;background:#26161b9c;color:#d7aaa2;font:9px/1.5 system-ui;letter-spacing:.08em}.rush-lock:empty{display:none}.rush-continue{display:block;width:min(420px,100%);margin:4px auto 18px;box-shadow:0 0 26px #e0b85d2e}.rush-continue[hidden]{display:none!important}.rush-rules{display:flex;justify-content:center;gap:13px;flex-wrap:wrap;margin:18px 0}.rush-rules span{min-width:150px;padding:10px;border:1px solid #78909a42;background:#09111a;text-align:center;color:#8298a3;font:7px system-ui;letter-spacing:.12em}.rush-rules b{display:block;color:#efd49b;font:24px Georgia;margin-bottom:4px}.rush-choices{display:grid;grid-template-columns:1fr 1fr;gap:14px}.rush-choices article{padding:22px;border:1px solid #8da0a844;background:linear-gradient(145deg,#17202b,#090e17);position:relative}.rush-choices article>i{position:absolute;right:18px;top:11px;color:#ddbf8050;font:46px Georgia}.rush-choices h3{font:20px Georgia;color:#eed49e;margin:2px 0 10px}.rush-choices p{color:#94a7af;font:10px/1.55 system-ui;min-height:49px}.rush-choices article>div{color:#c2af83;font:8px/1.5 system-ui;letter-spacing:.07em;min-height:28px;margin:12px 0}.rush-choices .btn{width:100%}.rush-choices .nightfall{background:linear-gradient(145deg,#1c1627,#080b15);border-color:#947ab65c}.rush-choices .nightfall h3{color:#d8c5f0}.guardian-shell footer{text-align:center;color:#748995;font:8px/1.5 system-ui;margin-top:18px}
 .sanctuary-shell,.result-shell{max-width:760px;text-align:center;margin:auto}.sanctuary-shell{padding-top:34px}.sanctuary-flame{width:90px;height:86px;margin:0 auto 10px;position:relative}.sanctuary-flame b{position:absolute;left:31px;top:27px;color:#fff1b1;font:30px Georgia;text-shadow:0 0 18px #ffb04d}.sanctuary-flame i{position:absolute;left:42px;top:39px;width:7px;height:7px;background:#9bdce4;transform:rotate(45deg);animation:sanctuaryOrbit 4s linear infinite}.sanctuary-flame i:nth-child(2){animation-delay:-1.33s}.sanctuary-flame i:nth-child(3){animation-delay:-2.66s}@keyframes sanctuaryOrbit{from{transform:rotate(0) translateX(36px) rotate(45deg)}to{transform:rotate(360deg) translateX(36px) rotate(405deg)}}.sanctuary-shell h2{margin:8px 0 10px}.sanctuary-shell>p{margin:0 auto 18px}.boon-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}.boon-card{min-height:175px;padding:18px 13px;border:1px solid #8ca2aa52;background:linear-gradient(150deg,#172330,#090f18);color:#dce4e3;cursor:pointer;transition:.15s transform,.15s border-color,.15s background}.boon-card:hover,.boon-card:focus{transform:translateY(-4px);border-color:#efd08aa5;background:#222733;outline:none}.boon-card i{display:block;color:#f0ca7d;font:28px Georgia;margin-bottom:12px}.boon-card b{display:block;color:#f0daa9;font:13px/1.25 Georgia;margin-bottom:9px}.boon-card small{font:9px/1.5 system-ui;color:#91a6af}.result-rank{width:94px;height:94px;margin:6px auto 14px;display:grid;place-items:center;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:linear-gradient(135deg,#40331f,#0b121b 68%);color:#ffe1a2;font:52px Georgia;box-shadow:0 0 38px #dfa84a26,inset 0 0 0 2px #e8c57b,inset 0 0 24px #d49c3518}.result-shell h2{margin:24px 0 10px}.result-shell>p{margin:0 auto 20px}.guardian-result-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:20px 0}.guardian-result-stats span{padding:13px 7px;border:1px solid #748a9445;background:#08101a;color:#849aa4;font:7px system-ui;letter-spacing:.1em}.guardian-result-stats b{display:block;color:#f1d79f;font:22px Georgia;margin-bottom:5px}.guardian-result-actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}.guardian-result-actions .btn{min-height:44px}
-#guardianResultNext[hidden],#guardianResultArchive[hidden],#guardianModeHud[hidden]{display:none!important}body.guardian-mode #quickControls{opacity:.58}@media(max-width:900px){.guardian-grid{grid-template-columns:repeat(3,1fr)}}@media(max-width:620px){.guardian-mode-row{grid-template-columns:1fr}.guardian-shell{padding:18px 13px}.guardian-grid{grid-template-columns:repeat(2,minmax(135px,1fr));gap:7px}.guardian-card{min-height:210px}.guardian-card canvas{height:98px}.rush-choices{grid-template-columns:1fr}.boon-grid{grid-template-columns:1fr}.boon-card{min-height:118px}.guardian-result-stats{grid-template-columns:repeat(2,1fr)}.guardian-difficulty{flex-direction:column}}
+#guardianResultPainting{display:block;width:min(100%,380px,44vh);height:auto;margin:4px auto 13px;image-rendering:pixelated;border:1px solid #9b795972;background:#101218}#guardianResultPainting[data-hitless="true"]{border-color:#dfb978;box-shadow:0 0 22px #d8a46738}.result-shell:has(#guardianResultPainting:not([hidden])) .result-rank{height:47px;width:47px;font-size:27px;margin-bottom:4px}.result-shell:has(#guardianResultPainting:not([hidden])) h2{margin:7px 0 10px}.result-shell:has(#guardianResultPainting:not([hidden])) .guardian-result-stats{margin:10px 0 13px}.guardian-card canvas{object-fit:cover}@media(max-height:630px){.result-shell:has(#guardianResultPainting:not([hidden])){padding:14px 19px}.result-shell:has(#guardianResultPainting:not([hidden])) h2{font-size:clamp(20px,5vw,31px)}.result-shell:has(#guardianResultPainting:not([hidden]))>p{margin-bottom:10px}.result-shell:has(#guardianResultPainting:not([hidden])) .guardian-result-stats span{padding:7px 5px}}.guardian-hitless{position:absolute;right:7px;top:8px;padding:3px 6px;border:1px solid #d8ad73a3;color:#ffe3ab;background:#261a16dc;letter-spacing:.12em;font:8px system-ui}
+#guardianResultPainting[hidden],#guardianResultNext[hidden],#guardianResultArchive[hidden],#guardianModeHud[hidden]{display:none!important}body.guardian-mode #quickControls{opacity:.58}@media(max-width:900px){.guardian-grid{grid-template-columns:repeat(3,1fr)}}@media(max-width:620px){.guardian-mode-row{grid-template-columns:1fr}.guardian-shell{padding:18px 13px}.guardian-grid{grid-template-columns:repeat(2,minmax(135px,1fr));gap:7px}.guardian-card{min-height:210px}.guardian-card canvas{height:98px}.rush-choices{grid-template-columns:1fr}.boon-grid{grid-template-columns:1fr}.boon-card{min-height:118px}.guardian-result-stats{grid-template-columns:repeat(2,1fr)}.guardian-difficulty{flex-direction:column}}
 `;
   document.head.appendChild(style);
   on(T('btnGuardianArchive'), 'click', openGuardianArchive);
@@ -377,84 +378,95 @@ function renderGuardianArchive() {
     on(button, 'click', () => openGuardianPracticeBuild(g.key, guardianPracticeDifficulty));
     card.append(cv, floor, h, p, record, button);
     grid.appendChild(card);
-    drawGuardianArchivePortrait(cv, g, !open);
+    const hitless = rec.wins > 0 && rec.bestHits === 0;
+    drawGuardianArchivePortrait(cv, g, !open, hitless);
+    if (open && hitless) {
+      const stamp = document.createElement('span');
+      stamp.className = 'guardian-hitless';
+      stamp.textContent = 'HITLESS';
+      card.appendChild(stamp);
+    }
   }
 }
-function drawGuardianArchivePortrait(cv, g, locked = false) {
-  const x = cv.getContext('2d'),
-    t = save.motion ? 2 : G.tAll || 2;
-  x.clearRect(0, 0, cv.width, cv.height);
-  x.imageSmoothingEnabled = false;
-  x.fillStyle = '#070c14';
-  x.fillRect(0, 0, cv.width, cv.height);
-  x.globalAlpha = locked ? 0.18 : 1;
-  for (let i = 0; i < 22; i++) {
-    x.fillStyle = i % 3 ? g.color + '22' : '#ffffff18';
-    x.fillRect((i * 73) % cv.width, (i * 41) % cv.height, i % 5 ? 1 : 2, 1);
+function drawGuardianArchivePortrait(cv, g, locked = false, hitless) {
+  const c = cv.getContext('2d');
+  if (hitless === undefined) {
+    const records = save.guardianRecords?.[g.key];
+    hitless = [records?.standard, records?.ascendant].some(r => r?.wins > 0 && r.bestHits === 0);
   }
-  if (g.key === 'warden' || g.key === 'matriarch') {
-    const spr = SPR[g.type],
-      frame = spr?.frames[Math.floor(t * (spr?.fps || 1)) % (spr?.frames?.length || 1)];
-    if (frame) {
-      const sc = Math.min(98 / spr.W, 92 / spr.H);
-      x.drawImage(
-        frame,
-        cv.width / 2 - (spr.W * sc) / 2,
-        cv.height / 2 - (spr.H * sc) / 2,
-        spr.W * sc,
-        spr.H * sc
-      );
-    }
-  } else {
-    x.save();
-    x.translate(cv.width / 2, 61);
-    const c = LATE_BOSSES[g.type] || Object.values(LATE_BOSSES).find((q) => q.key === g.key),
-      fake = {
-        x: 0,
-        y: 0,
-        r: c.r,
-        col: c.col,
-        bossKey: g.key,
-        twinRole: 'blade',
-        introduced: true,
-        bs: {
-          mode: 'wait',
-          kind: '',
-          t: 1,
-          duration: 1,
-          phase: 0,
-          second: false,
-          mid: { phase: 0, clock: t },
-          duet: { clock: t, mode: 'duet', kind: 'crossing' },
-        },
-      };
-    if (g.key === 'regents') {
-      x.scale(0.48, 0.48);
-      fake.x = -48;
-      drawLateBossBody(x, fake);
-      fake.x = 48;
-      fake.twinRole = 'bell';
-      drawLateBossBody(x, fake);
-    } else {
-      x.scale(0.57, 0.57);
-      drawLateBossBody(x, fake);
-    }
-    x.restore();
-  }
-  x.globalAlpha = 1;
+  c.clearRect(0, 0, cv.width, cv.height);
+  c.imageSmoothingEnabled = false;
   if (locked) {
-    x.fillStyle = '#07101ac7';
-    x.fillRect(0, 0, cv.width, cv.height);
-    x.strokeStyle = '#60717a66';
-    x.beginPath();
-    x.moveTo(84, 58);
-    x.lineTo(105, 36);
-    x.lineTo(126, 58);
-    x.lineTo(105, 79);
-    x.closePath();
-    x.stroke();
+    c.fillStyle = '#10141b';
+    c.fillRect(0, 0, cv.width, cv.height);
+    c.save();
+    c.translate(cv.width / 2, cv.height / 2);
+    c.rotate(Math.PI / 4);
+    c.strokeStyle = '#55616a';
+    c.strokeRect(-15,-15,30,30);
+    c.strokeRect(-11,-11,22,22);
+    c.restore();
+    return;
   }
+  const art = archiveGuardianPainting(g, hitless);
+  c.drawImage(art, 0, 0, cv.width, cv.height);
 }
+
+function drawArchiveGuardianSubject(c, g, role) {
+  if (g.key === 'warden' || g.key === 'matriarch') {
+    const spr = SPR[g.type];
+    if (!spr?.frames[0]) return;
+    const warden = g.key === 'warden';
+    const h = warden ? 79 : 77, w = spr.W * h / spr.H;
+    if (warden) {
+      c.save();
+      c.translate(66,88);
+      c.scale(.53,.53);
+      drawWardenGlaive(c,0,0,-1.79);
+      c.restore();
+    } else {
+      for (const side of [-1,1]) {
+        c.save();
+        c.translate(96,76);
+        c.scale(side*.73,.61);
+        drawRootArm(c,{x:0,y:0},.21,70,1,20);
+        drawRootArm(c,{x:0,y:0},.55,55,.86,-2);
+        c.restore();
+      }
+    }
+    c.drawImage(spr.frames[0], Math.round((192-w)/2), warden ? 19 : 11, Math.round(w), h);
+    return;
+  }
+  const type = LATE_BOSSES[g.type] || Object.values(LATE_BOSSES).find(q => q.key === g.key);
+  if (!type) return;
+  const figure = {
+    x: 0, y: 0, r: type.r, col: type.col, bossKey: g.key, twinRole: role || 'blade',
+    introduced: true,
+    bs: { mode:'wait', kind:'', a:-0.4, t:1, duration:1, phase:0, second:false,
+      mid:{phase:0,clock:2}, duet:{clock:2,mode:'duet',kind:'crossing'} },
+  };
+  if (g.key === 'regents' && !role) {
+    c.save();
+    c.translate(96,61);
+    c.scale(0.72,0.72);
+    figure.x=-38;
+    drawLateBossBody(c,figure);
+    figure.x=38;
+    figure.twinRole='bell';
+    drawLateBossBody(c,figure);
+    c.restore();
+    return;
+  }
+  const placement = { bellkeeper:[106,60,.83],colossus:[96,58,.74],astronomer:[96,54,.74],
+    scribe:[96,60,.76],regents:[96,62,.95],seraph:[96,53,.82],tyrant:[96,58,.70],keeper:[96,54,.65] };
+  const [x,y,scale] = placement[g.key];
+  c.save();
+  c.translate(x,y);
+  c.scale(scale,scale);
+  drawLateBossBody(c,figure);
+  c.restore();
+}
+
 function closeBossRush() {
   hide('bossRushPanel');
   show('menu');
@@ -903,11 +915,17 @@ function showGuardianPracticeResult(g, won, elapsed) {
   const gm = G.run.guardianMode,
     next = GUARDIAN_ROSTER[gm.index + 1];
   setState('paused');
-  T('guardianResultKicker').textContent = won ? 'PRACTICE RECORD COMPLETE' : 'THE RECORD CLOSES';
+  const hitless = won && gm.hits === 0;
+  T('guardianResultKicker').textContent = hitless ? 'HITLESS RECORD' : won ? 'PRACTICE RECORD COMPLETE' : 'THE RECORD CLOSES';
   T('guardianResultRank').textContent = won ? guardianRank(G.run.guardianMode.hits, elapsed) : 'F';
   T('guardianResultTitle').textContent = won ? g.name + ' FALLS' : 'THE EMBER GOES DARK';
+  const painting = T('guardianResultPainting');
+  painting.hidden = !won;
+  painting.dataset.hitless = String(hitless);
+  painting.setAttribute('aria-label', (hitless ? 'Hitless painting of ' : 'Archive painting of ') + g.name);
+  if (won) drawGuardianArchivePortrait(painting, g, false, hitless);
   T('guardianResultText').textContent = won
-    ? 'Practice record saved. No essence was awarded.'
+    ? hitless ? 'Hitless painting saved to the Archive.' : 'Practice record saved.'
     : 'The record remains available. Learn the law of the room and enter again.';
   T('guardianResultStats').innerHTML =
     `<span><b>${modeTime(elapsed)}</b>TIME</span><span><b>${G.run.guardianMode.hits}</b>HITS TAKEN</span><span><b>${g.floor}</b>FLOOR</span><span><b>${G.run.guardianMode.difficulty === 'ascendant' ? 'ASC.' : 'TRUE'}</b>FORM</span>`;
@@ -993,6 +1011,7 @@ function finishBossRush() {
   onGuardianExit('LEAVE THE ARENA', () => showBossRushVictory(diff, elapsed, hits, reward, unlockedCore));
 }
 function showBossRushVictory(diff, elapsed, hits, reward, unlockedCore) {
+  T('guardianResultPainting').hidden = true;
   setState('paused');
   T('guardianResultKicker').textContent = 'ALL TEN BELLS FALL SILENT';
   T('guardianResultRank').textContent = guardianRank(hits, elapsed);
@@ -1017,6 +1036,7 @@ function showBossRushVictory(diff, elapsed, hits, reward, unlockedCore) {
   sfx('mythic');
 }
 function showGuardianModeFailure(text, resuming = false) {
+  T('guardianResultPainting').hidden = true;
   if (!isGuardianMode()) return;
   const token = ++guardianModeToken,
     mode = G.run.mode,
@@ -1116,7 +1136,7 @@ validateSave = function (raw) {
         clean.guardianRecords[g.key][d] = {
           wins: Math.floor(num(r.wins)),
           bestTime: num(r.bestTime),
-          bestHits: r.bestHits === null ? null : Math.floor(num(r.bestHits)),
+          bestHits: Number.isFinite(r.bestHits) && r.bestHits >= 0 ? Math.floor(num(r.bestHits)) : null,
         };
       }
     }
@@ -1166,17 +1186,28 @@ initCombat = function () {
   applyBossRushReload();
   return out;
 };
+const guardianContact = new WeakMap();
+function countGuardianContact(gm) {
+  const contact = guardianContact.get(gm);
+  const p = G.player;
+  if (!contact || contact.counted || !(p.hp < contact.hp || p.hitCd > contact.cooldown + 0.05))
+    return;
+  contact.counted = true;
+  gm.hits++;
+}
 const guardianHurtPlayer = hurtPlayer;
 hurtPlayer = function (dmg, sx, sy) {
   const gm = isGuardianMode() ? G.run.guardianMode : null,
-    p = G.player,
-    beforeHp = p?.hp,
-    beforeCd = p?.hitCd || 0,
-    eligible = !!(gm && p && !G.dead && G.state === 'playing' && p.hitCd <= 0 && p.dashT <= 0);
-  const out = guardianHurtPlayer(dmg, sx, sy);
-  if (eligible && G.run?.guardianMode === gm && (p.hp < beforeHp || p.hitCd > beforeCd + 0.05))
-    gm.hits++;
-  return out;
+    p = G.player;
+  if (!gm || !p || G.dead || G.state !== 'playing' || p.hitCd > 0 || p.dashT > 0)
+    return guardianHurtPlayer(dmg, sx, sy);
+  guardianContact.set(gm, { hp: p.hp, cooldown: p.hitCd, counted: false });
+  try {
+    return guardianHurtPlayer(dmg, sx, sy);
+  } finally {
+    if (G.run?.guardianMode === gm) countGuardianContact(gm);
+    guardianContact.delete(gm);
+  }
 };
 const guardianKillBoss = killBoss;
 killBoss = function (b) {

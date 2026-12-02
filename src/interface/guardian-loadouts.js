@@ -503,7 +503,8 @@ function openGuardianPracticeBuild(key, difficulty = 'standard', from = 'guardia
     difficulty === 'ascendant' ? 'ASCENDANT · +35% HEALTH · +15% DAMAGE' : 'TRUE FORM';
   T('archiveBuildSearch').value = '';
   archiveBuildStatus('Choose a ready build or customize its blessings.');
-  drawGuardianArchivePortrait(T('archiveBuildPortrait'), g);
+  const record = archiveRecord(key, difficulty);
+  drawGuardianArchivePortrait(T('archiveBuildPortrait'), g, false, record.wins > 0 && record.bestHits === 0);
   renderArchivePracticeBuild();
   T('archiveBuildStart').focus({ preventScroll: true });
 }
@@ -580,7 +581,9 @@ showGuardianPracticeResult = function (g, won, elapsed) {
     archivePracticeName(G.run.guardianMode.practiceBuild) +
     ' · ' +
     (won
-      ? 'Practice clear saved. No Essence was awarded.'
+      ? G.run.guardianMode.hits === 0
+        ? 'Hitless painting saved to the Archive.'
+        : 'Practice clear saved.'
       : 'Adjust your blessings or try the same build again.');
 };
 const archiveBuildBlocking = anyBlockingOverlay;

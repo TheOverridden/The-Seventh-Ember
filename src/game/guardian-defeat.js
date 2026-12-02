@@ -113,6 +113,7 @@ function recordGuardianFall(b) {
   const [duration, cues] =
     id === 'regents' && b.twinRole === 'blade' ? bladeRegentCut : guardianFallCuts[id];
   const archive = G.run?.mode === 'practice';
+  if (archive) countGuardianContact(G.run.guardianMode);
   let scene = guardianFalls.get(G.world);
   if (!scene) {
     scene = { falls: [], exit: null, lines: null };
@@ -128,6 +129,8 @@ function recordGuardianFall(b) {
     time: G.tAll,
     elapsed: 0,
     archive,
+    hitless: false,
+    guardian: archive ? GUARDIAN_ROSTER[G.run.guardianMode.index] : null,
     duration: archive ? Math.max(2.9, duration + 0.22) : duration,
     cues: archive ? archiveFallCues : cues,
     exitAngle: G.portal ? Math.atan2(G.portal.y - b.y, G.portal.x - b.x) : 0,
@@ -151,6 +154,13 @@ function recordGuardianFall(b) {
     return;
   }
   scene.last = fall;
+  if (archive && G.run.guardianMode.hits === 0) {
+    for (const record of scene.falls) {
+      record.hitless = true;
+      delete record.remains;
+      quietGuardianFrames.delete(record);
+    }
+  }
   if (G.portal) G.portal.active = false;
   G.ebul.length = 0;
   if (G.world.lateHazards)
@@ -224,7 +234,7 @@ function tickGuardianDeaths(dt) {
     scene.opened = true;
     if (G.portal) {
       G.portal.active = true;
-      sfx('portal');
+      sfx(scene.last.hitless ? 'fallConstellation' : 'portal');
     }
     if (!isGuardianMode() && !isHearthTrial()) saveNow('guardian-portal');
   }

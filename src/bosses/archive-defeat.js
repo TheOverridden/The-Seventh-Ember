@@ -397,8 +397,6 @@ const guardianArchiveSeals = {
   },
 };
 
-const guardianEtchings = new WeakMap();
-
 function archiveStampPath(c, points, color, progress, thickness = 1) {
   if (progress <= 0) return;
   const end = (points.length - 1) * progress;
@@ -413,33 +411,6 @@ function archiveStampPath(c, points, color, progress, thickness = 1) {
     c.lineTo(a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k);
   }
   c.stroke();
-}
-
-function guardianEtching(fall, paint) {
-  let picture = guardianEtchings.get(fall);
-  if (picture) return picture;
-  picture = document.createElement('canvas');
-  picture.width = 112;
-  picture.height = 96;
-  const ink = picture.getContext('2d', { willReadFrequently: true });
-  ink.translate(56, 51);
-  ink.scale(0.59, 0.59);
-  paint(ink, fall, 0);
-  const data = ink.getImageData(0, 0, 112, 96);
-  for (let y = 0; y < 96; y++) {
-    for (let x = 0; x < 112; x++) {
-      const i = 4 * (y * 112 + x);
-      if (!data.data[i + 3]) continue;
-      const gray = (data.data[i] * 3 + data.data[i + 1] * 5 + data.data[i + 2] * 2) / 10;
-      const hatch = (x + y) % 4 === 0 ? 14 : 0;
-      data.data[i] = 61 + gray * 0.79 - hatch;
-      data.data[i + 1] = 48 + gray * 0.72 - hatch;
-      data.data[i + 2] = 43 + gray * 0.54 - hatch;
-    }
-  }
-  ink.putImageData(data, 0, 0);
-  guardianEtchings.set(fall, picture);
-  return picture;
 }
 
 function drawArchiveGuardianFall(c, fall, t, paint) {
@@ -466,8 +437,8 @@ function drawArchiveGuardianFall(c, fall, t, paint) {
   if (!frame) return;
   const locked = smooth(0.8, 0.98);
   const panelY = -17 + locked * 34;
-  const panelW = Math.round(122 - locked * 18);
-  const panelH = Math.round(90 - locked * 18);
+  const panelW = Math.round(188 - locked * 39);
+  const panelH = Math.round(118 - locked * 25);
   const hx = panelW / 2,
     hy = panelH / 2;
   const left = -hx - 24 * (1 - frame),
@@ -510,22 +481,25 @@ function drawArchiveGuardianFall(c, fall, t, paint) {
     c.fillRect(Math.round(-hx), Math.round(panelY - hy), panelW, panelH);
     c.fillStyle = '#18151b';
     c.fillRect(Math.round(-hx + 4), Math.round(panelY - hy + 4), panelW - 8, panelH - 8);
-    c.fillStyle = mark.tone;
+    c.fillStyle = fall.hitless ? '#f9d69b' : mark.tone;
     c.fillRect(Math.round(-hx + 3), Math.round(panelY - hy + 2), panelW - 6, 2);
     c.fillRect(Math.round(-hx + 4), Math.round(panelY + hy - 7), panelW - 8, 1);
     c.fillStyle = '#74604a';
     c.fillRect(Math.round(-hx + 5), Math.round(panelY + hy - 5), panelW - 10, 2);
-    const image = guardianEtching(fall, paint);
+    const role = fall.id === 'regents' ? fall.boss.twinRole : '';
+    const image = archiveGuardianPainting(fall.guardian, fall.hitless, role);
     c.save();
     c.beginPath();
     c.rect(-hx + 5, panelY - hy + 6, panelW - 10, panelH - 14);
     c.clip();
-    c.globalAlpha *= 0.95;
-    c.drawImage(image, -hx - 3, panelY - hy - 4, panelW * 0.78, panelH + 7);
+    c.imageSmoothingEnabled = false;
+    c.drawImage(image, -hx + 4, panelY - hy + 4, panelW - 8, panelH - 8);
     c.restore();
     c.save();
-    c.translate(Math.round(hx * 0.48), Math.round(panelY - 1));
-    c.scale(0.86 - 0.27 * locked, 0.86 - 0.27 * locked);
+    c.translate(Math.round(hx - 20), Math.round(panelY + hy - 19));
+    c.scale(0.53 - 0.1 * locked, 0.53 - 0.1 * locked);
+    c.fillStyle = '#2a2124cf';
+    c.fillRect(-26, -25, 52, 50);
     const print = smooth(0.52, 0.85);
     mark.lines.forEach((part, i) =>
       archiveStampPath(c, part, mark.relief, clamp(print * 1.27 - i * 0.09, 0, 1), 1.5)
