@@ -879,7 +879,6 @@ function guardianModeGuardianDefeated(b) {
   const elapsed = Math.max(0.1, G.run.t - gm.fightStart);
   gm.lastTime = elapsed;
   gm.defeated++;
-  sfx('victory');
   if (mode === 'practice') {
     const rec = archiveRecord(g.key, gm.difficulty);
     rec.wins++;
@@ -889,6 +888,7 @@ function guardianModeGuardianDefeated(b) {
     onGuardianExit('RETURN TO THE ARCHIVE', () => showGuardianPracticeResult(g, true, elapsed));
     return;
   }
+  sfx('victory');
   if (gm.defeated >= GUARDIAN_ROSTER.length) {
     finishBossRush();
     return;

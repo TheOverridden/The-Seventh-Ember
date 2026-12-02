@@ -101,11 +101,18 @@ const bladeRegentCut = [
   ],
 ];
 
+const archiveFallCues = [
+  [0.3, 'archiveStencil'],
+  [0.56, 'fallQuill'],
+  [0.87, 'archiveImprint'],
+];
+
 function recordGuardianFall(b) {
   const id = b.warden ? 'warden' : b.matriarch ? 'matriarch' : b.bossKey || b.type;
   if (!Object.hasOwn(guardianFallCuts, id) || !G.world) return;
   const [duration, cues] =
     id === 'regents' && b.twinRole === 'blade' ? bladeRegentCut : guardianFallCuts[id];
+  const archive = G.run?.mode === 'practice';
   let scene = guardianFalls.get(G.world);
   if (!scene) {
     scene = { falls: [], exit: null, lines: null };
@@ -120,8 +127,9 @@ function recordGuardianFall(b) {
     floor: G.floor,
     time: G.tAll,
     elapsed: 0,
-    duration,
-    cues,
+    archive,
+    duration: archive ? Math.max(2.9, duration + 0.22) : duration,
+    cues: archive ? archiveFallCues : cues,
     exitAngle: G.portal ? Math.atan2(G.portal.y - b.y, G.portal.x - b.x) : 0,
   };
   captureGuardianDeathEarly(fall);
@@ -272,6 +280,11 @@ function drawGuardianFallFrame(ctx, fall, t) {
 }
 
 function drawAnimatedGuardianFallFrame(ctx, fall, t) {
+  if (fall.archive) return drawArchiveGuardianFall(ctx, fall, t, drawGuardianBodyFall);
+  return drawGuardianBodyFall(ctx, fall, t);
+}
+
+function drawGuardianBodyFall(ctx, fall, t) {
   ctx.imageSmoothingEnabled = false;
   if (
     !drawGuardianDeathEarly(ctx, fall, t) &&

@@ -154,6 +154,14 @@ function masteredSound(name) {
     thump(154, 68, 0.085, 0.05);
     return true;
   }
+  if (name === 'archiveStencil' || name === 'archiveImprint') {
+    const imprint = name === 'archiveImprint';
+    thump(imprint ? 146 : 134, imprint ? 56 : 83, imprint ? 0.24 : 0.11, 0.054, 0);
+    air(imprint ? 0.24 : 0.3, 0.025, imprint ? 980 : 420, imprint ? 320 : 1340, 0.78, 0);
+    warmFxTone(imprint ? 297 : 523, imprint ? 0.58 : 0.24, 0.034, 0.055, 1300);
+    if (imprint) warmFxTone(446, 0.78, 0.019, 0.12, 860);
+    return true;
+  }
   if (name === 'fallLatch' || name === 'fallStone' || name === 'fallForge') {
     const forge = name === 'fallForge',
       stone = name === 'fallStone';
