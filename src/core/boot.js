@@ -1,23 +1,23 @@
 function finishBoot() {
-  const root = document.documentElement,
-    screen = T('bootScreen');
-  const reveal = () =>
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => {
-        root.classList.remove('booting');
-        root.classList.add('boot-ready');
-        if (!screen) return;
-        const remove = () => screen.remove();
-        screen.addEventListener('transitionend', remove, { once: true });
-        setTimeout(remove, 1200);
-      })
-    );
-  setTimeout(reveal, Math.max(0, 650 - performance.now()));
+  const root = document.documentElement;
+  const screen = T('bootScreen');
+  const reveal = () => {
+    root.classList.remove('booting');
+    root.classList.add('boot-ready');
+    if (!screen) return;
+    const remove = () => screen.remove();
+    screen.addEventListener('transitionend', remove, { once: true });
+    setTimeout(remove, 650);
+  };
+  requestAnimationFrame(() => requestAnimationFrame(reveal));
 }
 
 try {
   installGuardianModes();
   init();
-} finally {
   finishBoot();
+} catch (error) {
+  const message = document.querySelector('#bootScreen .boot-status');
+  if (message) message.textContent = 'COULD NOT START. RELOAD TO TRY AGAIN.';
+  throw error;
 }

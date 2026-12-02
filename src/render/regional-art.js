@@ -793,20 +793,21 @@ function paintLateProp(ctx, key, kind, x, y, scale, seed) {
       ctx.fillStyle = p.hot;
       ctx.fillRect(18, -16 + bob, 4, 4);
     } else if (kind === 3) {
-      for (const s of [-1, 1]) {
-        ctx.fillStyle = p.dark;
-        ctx.fillRect(s * 13 - 3, -39, 6, 51);
-        ctx.fillStyle = p.edge;
-        ctx.fillRect(s * 13 - 1, -36, 3, 44);
-        ctx.strokeStyle = p.light;
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.arc(s * 13, -42, 11, 0, TAU);
-        ctx.stroke();
+      lateBox(ctx, -20, 6, 40, 11, p.dark, p.mid, p.edge);
+      ctx.fillStyle = p.dark;
+      ctx.fillRect(-12, -23, 24, 30);
+      ctx.fillStyle = p.mid;
+      ctx.fillRect(-9, -24, 18, 31);
+      ctx.fillStyle = p.edge;
+      ctx.fillRect(-11, -7, 22, 4);
+      comboPolygon(ctx, [[-28,-32],[-17,-39],[0,-33],[17,-39],[28,-32],[22,-19],[0,-25],[-22,-19]], '#272732', p.edge);
+      comboPolygon(ctx, [[-25,-32],[-17,-36],[0,-31],[0,-27],[-20,-23]], '#b0ae9a');
+      comboPolygon(ctx, [[0,-31],[17,-36],[25,-32],[20,-23],[0,-27]], '#d2cbb4');
+      for (let i = 0; i < 3; i++) {
+        ctx.fillStyle = '#70666a';
+        ctx.fillRect(-18 + i, -33 + i * 3, 9, 1);
+        ctx.fillRect(8, -32 + i * 3, 9 - i, 1);
       }
-      ctx.fillStyle = p.hot;
-      ctx.fillRect(-2, -49, 4, 59);
-      lateBox(ctx, -25, 8, 50, 10, p.dark, p.mid, p.edge);
     } else {
       ctx.fillStyle = p.dark;
       ctx.fillRect(-29, -36, 7, 53);

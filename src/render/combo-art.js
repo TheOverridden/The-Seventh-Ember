@@ -1028,6 +1028,30 @@ function drawCinderwheelFlame(ctx, x, y, a, scale = 1) {
   ctx.fillRect(3, -2, 3, 3);
   ctx.restore();
 }
+function shadeComboSigil(canvas, family) {
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width;
+  const image = ctx.getImageData(0, 0, w, w);
+  const data = image.data;
+  const old = new Uint8ClampedArray(data);
+  const warm = ['meteor', 'blade', 'stone'].includes(family);
+  for (let y = 1; y < w - 1; y++) {
+    for (let x = 1; x < w - 1; x++) {
+      const i = (y * w + x) * 4;
+      if (old[i + 3] < 170) continue;
+      const exposed = old[i - w * 4 + 3] < 85;
+      const facing = old[i + 7] < 85;
+      const fleck = (x * 11 + y * 17) % 31 === 0;
+      const tone = exposed ? 19 : facing ? -13 : fleck ? 11 : 0;
+      data[i] += tone + (tone > 0 && warm ? 5 : 0);
+      data[i + 1] += tone;
+      data[i + 2] += tone + (tone > 0 && !warm ? 5 : 0);
+    }
+  }
+  ctx.putImageData(image, 0, 0);
+  return canvas;
+}
+
 function buildComboSigil(family, id) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 38;
@@ -1230,7 +1254,7 @@ function buildComboSigil(family, id) {
 }
 function drawComboEmblem(ctx, family, x, y, size = 38, id) {
   const key = family + ':' + (id || '');
-  if (!comboSigilCache.has(key)) comboSigilCache.set(key, buildComboSigil(family, id));
+  if (!comboSigilCache.has(key)) comboSigilCache.set(key, shadeComboSigil(buildComboSigil(family, id), family));
   ctx.save();
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(
@@ -1404,6 +1428,103 @@ drawBullets = function (ctx) {
   }
   ctx.restore();
 };
+function comboFaultArt(c, f, u, pressure) {
+  c.rotate(f.a);
+  const reach = Math.min(1, u) * f.reach;
+  const molten = blessingComboActive('magmaFault');
+  const step = pressure > 0.58 ? 23 : 15;
+  c.beginPath();
+  c.moveTo(0, 0);
+  for (let x = 4, i = 0; x < reach; x += step, i++)
+    c.lineTo(Math.round(x), Math.round(Math.sin(i * 1.8) * 6));
+  c.lineTo(reach, Math.sin(reach / step * 1.8) * 6);
+  c.strokeStyle = '#17141a';
+  c.lineWidth = 10;
+  c.lineJoin = 'bevel';
+  c.stroke();
+  c.strokeStyle = molten ? '#e8754b' : '#8d795c';
+  c.lineWidth = molten ? 3 : 2;
+  c.stroke();
+  for (let x = 4, i = 0; x < reach; x += step, i++) {
+    const width = Math.min(step + 2, reach - x);
+    const side = i % 2 ? -1 : 1;
+    const y = Math.round(Math.sin(i * 1.8) * 6);
+    const h = Math.max(3, 14 - (reach - x) * 0.055);
+    comboPolygon(c, [[x-4,y], [x+width*.42,y+side*(h+4)], [x+width+4,y+side*7], [x+width,y-4]], '#221b23');
+    comboPolygon(c, [[x,y], [x+width*.45,y+side*h], [x+width,y+side*5], [x+width-3,y-1]], molten ? '#a45d46' : '#9e8a6d');
+    comboPolygon(c, [[x,y-1], [x+width*.48,y+side*(h-3)], [x+width,y+side*4], [x+width-3,y-2]], molten ? '#ffc383' : '#d4b88a');
+    c.fillStyle = molten ? '#a23d31' : '#342933';
+    c.fillRect(Math.round(x+width*.47),y-1, Math.max(2,Math.round(width*.35)), 3);
+    if (reach - x < 54) {
+      c.fillStyle = molten ? '#ffdf92' : '#e9cfa6';
+      c.fillRect(Math.round(x+width*.37), Math.round(y-side*h*(0.8+u)), 3, 2);
+    }
+  }
+}
+
+function comboWaveArt(c, f, age, pressure, alpha) {
+  const back = age > 0.85;
+  const radius = f.radius * clamp(back ? 2 - age / 0.85 : age / 0.85, 0, 1);
+  if (radius < 3) return;
+  const ice = blessingComboActive('permafrost');
+  const colors = ice ? ['#3d6887','#81bbd8','#e9faff'] : ['#335b62','#509f9b','#cdeed5'];
+  const flow = save.motion ? 0 : age * (back ? -2.3 : 2.6);
+  const count = pressure > 0.55 ? 13 : 24;
+  c.save();
+  c.globalAlpha = alpha * 0.28;
+  c.strokeStyle = colors[ice ? 0 : 1];
+  c.lineWidth = 5;
+  c.beginPath();
+  c.arc(0, 0, Math.max(2, radius - 7), 0, TAU);
+  c.stroke();
+  c.restore();
+  for (let i = 0; i < count; i++) {
+    const a = (i * TAU) / count;
+    const span = (radius * Math.PI) / count;
+    const crest = 4 + 4 * Math.sin(i * 1.4 + flow * 3) ** 2;
+    c.save();
+    c.rotate(a);
+    c.translate(radius, 0);
+    c.globalAlpha = alpha * 0.64;
+    comboPolygon(c, [[-crest,-span],[-2,-span-1],[crest,0],[1,span+1],[-crest,span*.7],[-crest*1.8,-3]], colors[0]);
+    c.globalAlpha = alpha * 0.88;
+    comboPolygon(c, [[-2,-span],[3,-span*.64],[crest,0],[1,span],[-3,span*.55],[2,1]], colors[1]);
+    comboPolygon(c, ice ? [[1,-span],[crest+5,-3],[crest/2,span*.4],[3,1]] :
+      [[0,-span*.65],[5,-span*.29],[crest,0],[4,span*.35],[3,0]], colors[2]);
+    if (i % 3 === 0) {
+      c.fillStyle = colors[2];
+      c.fillRect(Math.round(crest + 5), Math.round(span / 2), 2, 2);
+    }
+    c.restore();
+  }
+}
+
+function comboMeteorRock(c, r, u) {
+  const rock = [[-r,-r*.21],[-r*.66,-r*.76],[r*.06,-r],[r*.73,-r*.64],[r,r*.06],[r*.64,r*.73],[-r*.22,r*.87],[-r*.81,r*.44]];
+  comboPolygon(c,rock,'#762f31','#e99a59');
+  comboPolygon(c,[rock[0],rock[1],rock[2],[r*.35,-r*.25],[-r*.12,r*.18]],'#cc653d');
+  comboPolygon(c,[rock[4],rock[5],rock[6],[-r*.1,r*.23],[r*.42,r*.12]],'#3b2a30');
+  const seams = [[rock[1],[-r*.22,-r*.14],[r*.1,-r*.31],[r*.2,r*.19],rock[5]],
+    [rock[4],[r*.42,r*.05],[r*.21,r*.2],[-r*.34,r*.22],rock[7]]];
+  c.lineJoin = 'miter';
+  for (const branch of seams) {
+    c.beginPath();
+    for (const [i,[x,y]] of branch.entries()) i ? c.lineTo(x,y) : c.moveTo(x,y);
+    c.strokeStyle = '#ff8e4b';
+    c.lineWidth = r > 18 ? 4 : 2;
+    c.stroke();
+    c.strokeStyle = '#ffe1a0';
+    c.lineWidth = 1;
+    c.stroke();
+  }
+  c.fillStyle = '#ffd58b';
+  for (let i=0;i<7;i++) {
+    const a = i*2.399 + u;
+    const spread = (r + 3 + (i%3) * 6);
+    c.fillRect(Math.round(Math.cos(a)*spread),Math.round(Math.sin(a)*spread - 8),i%2+1,2);
+  }
+}
+
 function comboDrawField(ctx, f) {
   const age = f.age,
     u = clamp(age / f.max, 0, 1),
@@ -1432,28 +1553,23 @@ function comboDrawField(ctx, f) {
       ctx.fillStyle = '#fff2c5';
       ctx.fillRect(-4, -4, 8, 8);
     } else {
-      comboPolygon(
-        ctx,
-        [
-          [-12, 9],
-          [-8, 2],
-          [-6, -23],
-          [0, -34],
-          [6, -23],
-          [8, 2],
-          [12, 9],
-        ],
-        '#574c65',
-        '#cabce3'
-      );
-      ctx.fillStyle = '#211b2b';
-      ctx.fillRect(-4, -21, 8, 25);
-      ctx.fillStyle = '#fff1c5';
-      ctx.fillRect(-2, -23, 4, 22);
-      for (const y of [-12, -4, 4]) {
-        ctx.fillStyle = '#a28aba';
-        ctx.fillRect(-10, y, 20, 3);
+      const charged = save.motion ? 0.5 : 0.45 + 0.55 * Math.sin(age * 8) ** 2;
+      comboPolygon(ctx, [[-21,11],[-15,3],[15,3],[21,11],[13,15],[-13,15]], '#312b3b', '#816f8d');
+      comboPolygon(ctx, [[-9,8],[-7,-24],[-13,-31],[0,-42],[13,-31],[7,-24],[9,8]], '#574468', '#c4b6dd');
+      comboPolygon(ctx, [[0,-38],[9,-30],[3,-23],[3,4],[-3,4],[-3,-23],[-9,-30]], '#2c2241');
+      ctx.fillStyle = '#b8a4e0';
+      ctx.fillRect(-2,-29,4,32);
+      for (let i = 0; i < 4; i++) {
+        const y = -18 + i * 6;
+        comboPolygon(ctx,[[-11,y-2],[8,y+2],[12,y+5],[-8,y+2]], '#957db7', '#d2c4e2');
       }
+      ctx.save();
+      ctx.globalAlpha *= charged;
+      comboPolygon(ctx, [[-3,-33],[2,-37],[5,-31],[0,-27]], '#fcf2c5');
+      for (const side of [-1, 1]) {
+        comboPolygon(ctx, [[side*4,-35],[side*20,-40],[side*17,-29],[side*26,-23],[side*14,-24],[side*16,-34]], '#bdb0f4');
+      }
+      ctx.restore();
       if (blessingComboActive('stormglass'))
         for (const side of [-1, 1])
           comboPolygon(
@@ -1474,69 +1590,9 @@ function comboDrawField(ctx, f) {
     ctx.ellipse(0, 10, 24, 8, 0, 0, TAU);
     ctx.stroke();
   } else if (f.type === 'quake') {
-    ctx.rotate(f.a);
-    const reach = Math.min(1, u) * f.reach;
-    ctx.strokeStyle = '#161019';
-    ctx.lineWidth = 15;
-    ctx.lineJoin = 'miter';
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    for (let x = 20; x <= reach; x += 20) ctx.lineTo(x, ((x / 20) % 2 ? 1 : -1) * 9);
-    ctx.stroke();
-    ctx.strokeStyle = blessingComboActive('magmaFault') ? '#fca857' : '#c4af8c';
-    ctx.lineWidth = 4;
-    ctx.stroke();
-    for (let x = Math.max(20, reach - 60); x < reach; x += 16) {
-      const h = 12 + Math.sin(x) * 7;
-      comboPolygon(
-        ctx,
-        [
-          [x - 6, 8],
-          [x - 3, -h],
-          [x + 5, -h - 5],
-          [x + 10, 6],
-        ],
-        '#88735b',
-        '#d5bb8c'
-      );
-    }
+    comboFaultArt(ctx, f, u, pressure);
   } else if (f.type === 'wave') {
-    const back = age > 0.85,
-      r = f.radius * clamp(back ? 2 - age / 0.85 : age / 0.85, 0, 1),
-      ice = blessingComboActive('permafrost');
-    ctx.globalAlpha = 0.32 * glowAlpha;
-    ctx.strokeStyle = ice ? '#a8ddf4' : '#559696';
-    ctx.lineWidth = 14;
-    ctx.beginPath();
-    ctx.arc(0, 0, r, 0, TAU);
-    ctx.stroke();
-    ctx.globalAlpha = 0.85 * fieldAlpha;
-    const crests = pressure > 0.55 ? 12 : 24;
-    for (let i = 0; i < crests; i++) {
-      const a = (i * TAU) / crests;
-      ctx.save();
-      ctx.rotate(a);
-      ctx.translate(r, 0);
-      if (ice)
-        comboPolygon(
-          ctx,
-          [
-            [-8, -5],
-            [12, -2],
-            [-5, 5],
-          ],
-          '#daf5ff',
-          '#7ba4bb'
-        );
-      else {
-        ctx.fillStyle = '#e1efcb';
-        ctx.fillRect(-3, -4, 6, 8);
-        ctx.fillStyle = '#83c6c4';
-        ctx.fillRect(-9, -2, 4, 4);
-        ctx.fillRect(5, -2, 4, 4);
-      }
-      ctx.restore();
-    }
+    comboWaveArt(ctx, f, age, pressure, fieldAlpha);
   } else if (f.type === 'halo') {
     for (let i = 0; i < 3; i++) {
       const a = G.t * 2.8 + (i * TAU) / 3,
@@ -1564,39 +1620,13 @@ function comboDrawField(ctx, f) {
     const lift = (1 - u) * 210,
       dx = (1 - u) * 75;
     ctx.translate(-dx, -lift);
-    ctx.rotate(0.35);
-    ctx.fillStyle = '#ca683b55';
-    ctx.fillRect(-18, -80, 36, 75);
-    ctx.fillStyle = '#ed985785';
-    ctx.fillRect(-10, -50, 20, 42);
+    ctx.rotate(-0.36);
     const r = f.main ? 23 : 15;
-    comboPolygon(
-      ctx,
-      [
-        [-r, -7],
-        [-r * 0.65, -r],
-        [8, -r],
-        [r, 0],
-        [r * 0.55, r],
-        [-10, r],
-      ],
-      '#875341',
-      '#f5b065'
-    );
-    comboPolygon(
-      ctx,
-      [
-        [-11, -8],
-        [-4, -15],
-        [8, -12],
-        [11, 4],
-        [3, 10],
-        [-8, 7],
-      ],
-      '#ffe1a0'
-    );
-    ctx.fillStyle = '#fff6d3';
-    ctx.fillRect(-4, -6, 8, 10);
+    const flame = [[-r,-8],[-r*.47,-39],[-r*.64,-62],[0,-52],[r*.28,-85],[r*.31,-40],[r,-15],[r*.7,4],[-r*.7,5]];
+    comboPolygon(ctx,flame,'#b34f397d');
+    comboPolygon(ctx,flame.map(([x,y])=>[x*.66,y*.77]),'#f38b489e');
+    comboPolygon(ctx,flame.map(([x,y])=>[x*.35,y*.49]),'#f9c978b4');
+    comboMeteorRock(ctx,r,u);
   } else if (f.type === 'frost') {
     ctx.globalAlpha = Math.min(0.8, f.t) * fieldAlpha;
     ctx.fillStyle = '#9ccddd22';
@@ -1714,30 +1744,19 @@ function comboDrawEffect(ctx, f) {
         ctx.restore();
       }
       if (f.type === 'thermalShock') {
-        const h = r * 0.65;
-        comboPolygon(
-          ctx,
-          [
-            [-h * 0.6, h * 0.25],
-            [-h * 0.8, -h * 0.2],
-            [-h * 0.2, -h],
-            [0, -h * 0.35],
-            [h * 0.45, -h * 0.8],
-            [h * 0.65, h * 0.1],
-            [0, h * 0.55],
-          ],
-          '#ee9354',
-          '#ffd794'
-        );
-        comboPolygon(
-          ctx,
-          [
-            [-h * 0.2, h * 0.2],
-            [0, -h * 0.45],
-            [h * 0.3, h * 0.2],
-          ],
-          '#fff0bf'
-        );
+        const bands = pressure > 0.57 ? 6 : 10;
+        for (let i = 0; i < bands; i++) {
+          const a = (i * TAU) / bands;
+          ctx.save();
+          ctx.rotate(a + u * 0.16);
+          const split = r * (0.31 + 0.25 * u);
+          comboPolygon(ctx, [[0,0],[split,-8],[r*.9,-4],[split*1.36,1],[split,10]], '#ea88596b');
+          comboPolygon(ctx, [[split*.55,-2],[split*1.34,-6],[r*.96,0],[split*1.08,5]], '#ffe5b1');
+          comboPolygon(ctx, [[split*1.4,3],[r*1.04,0],[r*1.17,8],[split*1.2,9]], '#afd7df');
+          ctx.fillStyle = '#edf5e5';
+          ctx.fillRect(Math.round(r*1.1),-8,3,3);
+          ctx.restore();
+        }
       }
     } else if (f.type === 'meteorImpact' || f.type === 'collapsedSun' || f.type === 'soulLantern') {
       const fragments = pressure > 0.55 ? 6 : 10;
@@ -1758,8 +1777,22 @@ function comboDrawEffect(ctx, f) {
         );
         ctx.restore();
       }
+      if (f.type === 'meteorImpact') {
+        const heat = r * (0.36 + u * 0.4);
+        comboPolygon(ctx, [[-heat,-7],[-heat*.46,-heat*.39],[heat*.42,-heat*.34],[heat,3],[heat*.5,heat*.43],[-heat*.53,heat*.49]], '#6b3733b0');
+        const sparks = pressure > 0.55 ? 5 : 9;
+        for (let i = 0; i < sparks; i++) {
+          ctx.save();
+          ctx.rotate(i * 2.39 + 0.23);
+          const x = r * (0.35 + (i % 4) * 0.14 + u * 0.23);
+          comboPolygon(ctx, [[x*.2,0],[x*.64,-3],[x,0],[x*.73,5],[x*.4,2]], i % 2 ? '#ff9953' : '#ee744a');
+          ctx.fillStyle = '#fbe3ae';
+          ctx.fillRect(Math.round(x), 0, 3, 2);
+          ctx.restore();
+        }
+      }
       ctx.globalAlpha *= 0.4;
-      ctx.strokeStyle = '#ffdfaa';
+      ctx.strokeStyle = f.type === 'collapsedSun' ? '#d9b3f1' : '#ffdfaa';
       ctx.lineWidth = 7 * (1 - u) + 1;
       ctx.beginPath();
       ctx.arc(0, 0, r * 0.55, 0, TAU);

@@ -2,83 +2,6 @@ const BOSS_RUSH_ARENA_VERSION = 1;
 let bossRushArenaCanvas = null,
   bossRushArenaWorld = null;
 
-function prepareBossRushArena(bosses) {
-  const old = G.world,
-    source = old.exit,
-    fromX = source.cx * TILE + TILE / 2,
-    fromY = source.cy * TILE + TILE / 2,
-    W = 23,
-    H = 21,
-    room = { x: 3, y: 3, w: 17, h: 15, cx: 11, cy: 10 },
-    grid = new Uint8Array(W * H),
-    shade = new Uint8Array(W * H),
-    deco = new Uint8Array(W * H),
-    torches = [];
-  for (let y = room.y; y < room.y + room.h; y++)
-    for (let x = room.x; x < room.x + room.w; x++) {
-      const i = y * W + x;
-      grid[i] = 1;
-      shade[i] = (x * 13 + y * 7) % 4;
-    }
-  for (const side of [-1, 1])
-    for (const offset of [-5, -1, 3, 6])
-      torches.push({
-        x: (room.cx + side * 9) * TILE + TILE / 2,
-        y: (room.cy + offset) * TILE + TILE / 2,
-        s: (offset + 5) * 0.71 + (side + 1) * 0.5,
-      });
-  G.world = {
-    W,
-    H,
-    grid,
-    shade,
-    deco,
-    rooms: [room],
-    exit: room,
-    region: old.region,
-    lateKey: old.lateKey,
-    pi: 0,
-    pal: PALETTES[0],
-    torches,
-    props: [],
-    fixtures: [],
-    lateFixtures: [],
-    hollowDecor: [],
-    lateDecor: [],
-    hazards: [],
-    lateHazards: [],
-    arenaDoors: [],
-    lateDoors: [],
-    specialEncounters: [],
-    secretRoom: null,
-    restingFlame: null,
-    sealed: false,
-    wardCleared: false,
-    lateCleared: false,
-    reveal: new Uint8Array(W * H),
-    mmDirty: true,
-    layout: 'rush-chamber',
-    bossRushArena: BOSS_RUSH_ARENA_VERSION,
-  };
-  const toX = room.cx * TILE + TILE / 2,
-    toY = room.cy * TILE + TILE / 2;
-  for (const b of bosses) {
-    b.x += toX - fromX;
-    b.y += toY - fromY;
-    if (b.bs) {
-      b.bs.targetX = b.x;
-      b.bs.targetY = b.y;
-    }
-  }
-  if (G.portal) {
-    G.portal.x = toX;
-    G.portal.y = room.y * TILE + TILE / 2;
-    G.portal.active = false;
-  }
-  bossRushArenaCanvas = null;
-  bossRushArenaWorld = null;
-}
-
 function bossRushStone(ctx, x, y, w, h, seed, edge = false) {
   const shades = edge ? ['#24201f', '#292421', '#302924'] : ['#272625', '#2b2926', '#302c28'];
   ctx.fillStyle = shades[Math.abs(seed) % shades.length];
@@ -405,13 +328,13 @@ drawTorches = function (ctx) {
       o.y > G.cam.y + G.h + 45
     )
       continue;
-    glowImg('ember', o.x, o.y - 8, 39, 0.38 + Math.sin(t * 3 + o.s) * 0.04);
+    glowImg(G.world.archiveArena ? 'teal' : 'ember', o.x, o.y - 8, 39, 0.38 + Math.sin(t * 3 + o.s) * 0.04);
     drawSpr('flame', o.x, o.y - 8, 0.85, 0, 0.95, o.s);
     if (!save.motion) {
       const u = (t * 0.38 + o.s + 4) % 1;
       ctx.save();
       ctx.globalAlpha = (1 - u) * 0.7;
-      ctx.fillStyle = '#ffd684';
+      ctx.fillStyle = G.world.archiveArena ? '#bedbd0' : '#ffd684';
       ctx.fillRect(Math.round(o.x + Math.sin(t + o.s) * 4), Math.round(o.y - 20 - u * 17), 2, 2);
       ctx.restore();
     }

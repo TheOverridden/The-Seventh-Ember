@@ -63,7 +63,7 @@ const earlyGuardianDefeats = (() => {
       const bow = ease(beat(t, 0.49, 1));
       const plant = ease(beat(t, 0, 0.42));
       const hipX = mix(0.5 * facing * lean, 1.7, lower);
-      const hipY = mix(30 + drop, 35.2, lower);
+      const hipY = mix(30 + drop, 35.2, lower) + Math.sin(lower * Math.PI) * 0.45;
       const angle = 0.11 * lower + 0.15 * bow;
       const shoulder = [hipX + 11 + 14 * Math.sin(angle), hipY - 10.5];
       return {
@@ -119,6 +119,9 @@ const earlyGuardianDefeats = (() => {
       if (offhand) return offhand;
       const bx = Math.round((x - hipX) * cosine + (y - hipY) * sine - 0.5) + 0.5;
       const by = Math.round(30 - (x - hipX) * sine + (y - hipY) * cosine);
+      const plantedKnee = Math.abs(x - back[1][0]) + Math.abs(y - back[1][1]) * 1.9;
+      if (lower > 0.62 && plantedKnee < 4.3 && y > hipY + 1.9)
+        return y < back[1][1] ? '#90a2a1' : '#465a64';
       if (by >= 0 && by <= 33 && Math.abs(bx) < 20) {
         const plate = wardenArmorPixel(bx, by);
         if (plate) return plate;
@@ -196,6 +199,13 @@ const earlyGuardianDefeats = (() => {
       c.rotate(art.shield.rotation - facing * 0.32 * lean);
       c.drawImage(shield.frames[0], -shield.W, -shield.H, shield.W * 2, shield.H * 2);
       c.restore();
+    }
+    const contact = Math.sin(Math.PI * beat(t, 0.51, 0.68));
+    if (contact > 0) {
+      for (let i = 0; i < 4; i++) {
+        const px = -facing * (13 + i * 3 + contact * i * 4);
+        box(c, px, 36 - contact * (3 + (i % 3)), i % 2 ? 2 : 3, 1, '#ab9a7d');
+      }
     }
     if (bend === 0) {
       c.drawImage(art.upright, -57.2, -61.9, 114.4, 107.8);

@@ -37,12 +37,14 @@ var { captureGuardianDeathMiddle, drawGuardianDeathMiddle } = (() => {
       incline = ease(t, 0.22, 0.52),
       stop = ease(t, 0.69, 0.97);
     const p = s.pose;
-    const phase = align * (1 - stop * 0.26);
+    const phase = align;
     const pose = {
       ...p,
-      ring: p.ring.map(
-        (a, i) => a + Math.atan2(Math.sin((i - 1) * 0.15 - a), Math.cos((i - 1) * 0.15 - a)) * phase
-      ),
+      ring: p.ring.map((a, i) => {
+        const lock = ease(t, 0.06 + 0.095 * i, 0.32 + 0.092 * i);
+        const target = (i - 1) * 0.17 - stop * 0.3;
+        return a + Math.atan2(Math.sin(target - a), Math.cos(target - a)) * lock;
+      }),
       tilt: p.tilt.map((v, i) => lerp(v, 7 + i * 3, phase)),
       plates: lerp(p.plates, -9, align),
       iris: lerp(p.iris, 5, align),
@@ -51,8 +53,8 @@ var { captureGuardianDeathMiddle, drawGuardianDeathMiddle } = (() => {
       recoil: lerp(p.recoil, 0, align),
       open: lerp(p.open, 0, stop),
     };
-    const x = -20 * incline,
-      y = 28 * stop;
+    const x = -13 * incline,
+      y = 19 * stop;
     const beam = ease(t, 0.4, 0.54) * (1 - 0.58 * ease(t, 0.8, 0.98));
     if (beam > 0) {
       c.save();
@@ -116,7 +118,6 @@ var { captureGuardianDeathMiddle, drawGuardianDeathMiddle } = (() => {
     c.save();
     c.translate(Math.round(x), Math.round(y));
     c.rotate(-incline * 0.18);
-    c.scale(1 - stop * 0.23, 1 - stop * 0.31);
     astronomerBodyParts(c, b, pose);
     c.restore();
   }
@@ -129,16 +130,18 @@ var { captureGuardianDeathMiddle, drawGuardianDeathMiddle } = (() => {
     const nibX = lerp(-49, 57, write),
       nibY = 46 + Math.sin(write * 6 * Math.PI) * 3;
     const lean = lay * (1 - close * 0.56);
-    const bodyX = -25 * lean + 31 * close;
+    const bodyX = -23 * lean + 24 * close;
+    const dip = Math.sin(write * Math.PI * 7) * Math.sin(write * Math.PI);
+
     const pose = {
       ...p,
       fold: lerp(p.fold, 9 + 5 * close, lay),
       leaves: p.leaves.map((v, i) => lerp(v, Math.sin(i) * 2 + close * 3, lay)),
       spread: lerp(p.spread, 1, lay),
       shoulder: lerp(p.shoulder, 4, lay),
-      quill: lerp(p.quill, 0.48 + Math.sin(write * Math.PI * 4) * 0.19, lay),
+      quill: lerp(p.quill, 0.5 + dip * 0.23 + close * 0.37, lay),
       quillX: lerp(p.quillX, nibX - bodyX, lay),
-      quillY: lerp(p.quillY, nibY - 11, lay),
+      quillY: lerp(p.quillY, nibY - 11 + dip * 4 - close * 29, lay),
     };
     c.save();
     c.translate(Math.round(bodyX), Math.round(-3 * lay - 9 * close));

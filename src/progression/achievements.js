@@ -57,11 +57,6 @@ achievementSeries('combat', 'flareKills', [
   ['flare100', 'Keep Your Distance', 100, 'Defeat 100 enemies with Flare.'],
   ['flare1000', 'Within Reach', 1000, 'Defeat 1,000 enemies with Flare.'],
 ]);
-achievementSeries('combat', 'perfectReloads', [
-  ['perfect1', 'Just in Time', 1, 'Perform a Perfect Rekindle.'],
-  ['perfect25', 'Good Timing', 25, 'Perform 25 Perfect Rekindles.'],
-  ['perfect100', 'Without Missing a Beat', 100, 'Perform 100 Perfect Rekindles.'],
-]);
 achievementSeries('combat', 'cleanRooms', [
   ['cleanRoom1', 'Untouched', 1, 'Clear a combat room without losing health.'],
   ['cleanRoom25', 'Light on Your Feet', 25, 'Clear 25 combat rooms without losing health.'],
@@ -195,11 +190,11 @@ achievementSeries('endless', 'calamities', [
 ]);
 achievementSeries('archive', 'archiveWins', [
   ['archive1', 'Answer the Record', 1, 'Clear a Guardian in the Archive.'],
-  ['archive10', 'All Ten Records', 10, 'Clear every Guardian in the Archive.'],
+  ['archive10', 'All Ten Records', 10, 'Clear the ten campaign Guardians in the Archive.'],
 ]);
 achievementSeries('archive', 'ascendantWins', [
   ['ascendant1', 'The Higher Bell', 1, 'Clear an Ascendant Guardian record.'],
-  ['ascendant10', 'Nothing Left Unanswered', 10, 'Clear every Ascendant Guardian record.'],
+  ['ascendant10', 'Nothing Left Unanswered', 10, 'Clear the ten Ascendant campaign Guardian records.'],
 ]);
 achievementSeries('archive', 'rushStandard', [
   ['rush1', 'Ten Bells', 1, 'Complete the standard Boss Rush.'],
@@ -229,6 +224,7 @@ function cleanAchievements(raw) {
   const out = {
     version: 1,
     unlocked: {},
+    paid: {},
     stats: {},
     blessings: [],
     mastered: [],
@@ -238,6 +234,7 @@ function cleanAchievements(raw) {
   };
   if (!raw || typeof raw !== 'object') return out;
   for (const id of Object.keys(ACHIEVEMENT_BY_ID)) {
+    if (raw.paid?.[id] === true) out.paid[id] = true;
     const at = raw.unlocked?.[id];
     if (Number.isFinite(at) && at > 0) out.unlocked[id] = Math.min(Date.now(), Math.floor(at));
   }
@@ -262,6 +259,7 @@ function cleanAchievements(raw) {
 }
 function achievementData() {
   if (save.achievements?.version !== 1) save.achievements = cleanAchievements(save.achievements);
+  save.achievements.paid ||= {};
   return save.achievements;
 }
 function achievementMax(key, value) {
@@ -363,16 +361,35 @@ function achievementSync() {
   for (const g of a.guardians) stats['guardian:' + g] = 1;
   for (const [key, value] of Object.entries(stats)) achievementMax(key, value);
 }
+function achievementEssence(a) {
+  const victories = /victor|rush|guardian|endless/i.test(a.stat);
+  const steps = Math.max(0, Math.log10(a.target));
+  const challenge = {
+    firstDawn: 60, sigilsAll: 85, formsAll: 35, depth200: 100,
+    rush1: 80, nightfall1: 190, rushClean1: 250, lastGuest: 85,
+    archive10: 55, ascendant10: 110,
+  }[a.id] || 0;
+  return Math.round((a.secret ? 18 : 0) + (victories ? 14 : 5) + steps * (victories ? 35 : 17) + challenge);
+}
+
 function checkAchievements(silent = false) {
   achievementSync();
   const data = achievementData();
   let changed = false;
-  for (const a of ACHIEVEMENTS)
+  for (const a of ACHIEVEMENTS) {
     if (!data.unlocked[a.id] && (data.stats[a.stat] || 0) >= a.target) {
       data.unlocked[a.id] = Date.now();
       changed = true;
       if (!silent) achievementQueue.push(a.id);
     }
+    if (data.unlocked[a.id] && !data.paid[a.id]) {
+      data.paid[a.id] = true;
+      const extra = achievementEssence(a);
+      save.essence += extra;
+      save.totalEssence += extra;
+      changed = true;
+    }
+  }
   if (changed) {
     achievementRevision++;
     updateAchievementButtons();
@@ -455,7 +472,12 @@ function renderAchievements() {
       : hidden
         ? 'UNDISCOVERED'
         : progress.toLocaleString() + ' / ' + a.target.toLocaleString();
-    if (hidden) card.querySelector('.achievement-meter').hidden = true;
+    if (!hidden) {
+      const reward = document.createElement('span');
+      reward.className = 'achievement-essence';
+      reward.textContent = '+' + achievementEssence(a) + ' ESSENCE';
+      card.querySelector('.achievement-copy').append(reward);
+    } else card.querySelector('.achievement-meter').hidden = true;
     grid.appendChild(card);
   }
   T('achievementEmpty').hidden = !!list.length;
@@ -639,13 +661,6 @@ killBoss = function (b) {
   checkAchievements();
   return out;
 };
-const achievementReload = beginReload;
-beginReload = function () {
-  const before = G.run?.blessingExpansion?.perfectReloads || 0,
-    out = achievementReload();
-  if ((G.run?.blessingExpansion?.perfectReloads || 0) > before) achievementAdd('perfectReloads');
-  return out;
-};
 const achievementRoomTick = expansionRoomTick;
 expansionRoomTick = function (dt) {
   const before = expansionState(),
@@ -732,7 +747,7 @@ hollowTick = function (dt) {
     G.state !== 'dialogue'
   ) {
     const a = ACHIEVEMENT_BY_ID[achievementQueue.shift()];
-    toast('ACHIEVEMENT · ' + a.name, a.description);
+    toast('ACHIEVEMENT · ' + a.name, '+' + achievementEssence(a) + ' Essence');
     achievementToastClock = 5;
   }
 };

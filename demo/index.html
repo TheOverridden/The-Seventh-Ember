@@ -8,6 +8,11 @@
     />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>The Seventh Ember — Demo</title>
+    <style>
+      html.booting { background: #030509 }
+      html.booting body > :not(#bootScreen) { visibility: hidden }
+      html.booting #bootScreen { position: fixed; inset: 0; z-index: 10000; background: #030509 }
+    </style>
     <link
       rel="icon"
       type="image/x-icon"
@@ -22,7 +27,7 @@
       content="A free, replayable ten-floor demo of The Seventh Ember. Explore two regions, defeat two guardians, and build a lasting flame."
     />
     <meta name="application-name" content="The Seventh Ember" />
-    <link rel="stylesheet" href="demo.css?v=2026120204">
+    <link rel="stylesheet" href="demo.css?v=2026120205">
 
 
 
@@ -48,7 +53,7 @@
 
 
 
-  <script src="boot-art.js?v=2026120204"></script></head>
+  <script src="boot-art.js?v=2026120205"></script></head>
   <body>
     <div id="bootScreen" role="status" aria-label="Opening The Seventh Ember">
       <div class="boot-content">
@@ -679,5 +684,7 @@
 
 
 
-  <script src="game.js?v=2026120204"></script></body>
+
+
+  <script src="game.js?v=2026120205"></script></body>
 </html>

@@ -395,6 +395,15 @@ const guardianArchiveSeals = {
       ],
     ],
   },
+  trialGuardian: {
+    tone: '#d9a778', relief: '#ffdc9b',
+    lines: [[[-23,-10],[21,-10],[17,-3],[5,7],[5,16],[-8,16],[-8,7],[-20,1]], [[-18,20],[18,20]]],
+  },
+  uncounted: {
+    tone: '#98cbc9', relief: '#e3e1f5',
+    lines: [[[-19,3],[0,-21],[19,3],[0,23],[-19,3]], [[-28,-1],[-7,-9],[11,-7],[29,4],[7,10],[-10,7],[-28,-1]]],
+  },
+
 };
 
 function archiveStampPath(c, points, color, progress, thickness = 1) {
@@ -432,7 +441,10 @@ function drawArchiveGuardianFall(c, fall, t, paint) {
   const frame = smooth(0.02, 0.33);
   if (!frame) return;
   const locked = smooth(0.65, 0.98);
-  const panelY = -17 + locked * 34;
+  const dx = (fall.portraitX ?? fall.x) - fall.x;
+  const dy = (fall.portraitY ?? fall.y) - fall.y;
+  const travel = smooth(0.29, 0.89);
+  const panelY = -17 + locked * 11;
   const panelW = Math.round(188 - locked * 39);
   const panelH = Math.round(118 - locked * 25);
   const hx = panelW / 2,
@@ -442,6 +454,7 @@ function drawArchiveGuardianFall(c, fall, t, paint) {
   const right = -left,
     bottom = panelY * 2 - top;
   c.save();
+  c.translate(Math.round(dx * travel), Math.round(dy * travel));
   c.globalAlpha *= frame;
   const rails = [
     [left, top + 10],

@@ -80,6 +80,38 @@ const GUARDIAN_ROSTER = [
     color: '#f4c66f',
   },
 ];
+const ARCHIVE_RESERVES = [
+  { key: 'trialGuardian', floor: 20, name: 'THE CRUCIBLE', place: 'The Hearth Crucible', color: '#e7a673' },
+  { key: 'uncounted', floor: 50, name: 'THE UNCOUNTED', place: 'Beyond the last bell', color: '#93ded2' },
+];
+
+function archiveGuardians() {
+  return DS_DEMO ? GUARDIAN_ROSTER : [...GUARDIAN_ROSTER, ...ARCHIVE_RESERVES];
+}
+
+function archivePortraitRecord(g) {
+  const records = save.guardianRecords?.[g.key];
+  if (records?.nightfall?.wins)
+    return { nightfall: true, hitless: records.nightfall.bestHits === 0 };
+  const earned = [records?.standard, records?.ascendant].filter(r => r?.wins > 0);
+  return earned.length ? { nightfall: false, hitless: earned.some(r => r.bestHits === 0) } : null;
+}
+
+function saveGuardianRecord(g, difficulty, elapsed, hits) {
+  const rec = archiveRecord(g.key, difficulty);
+  rec.wins++;
+  rec.bestTime = !rec.bestTime ? elapsed : Math.min(rec.bestTime, elapsed);
+  rec.bestHits = rec.bestHits == null ? hits : Math.min(rec.bestHits, hits);
+}
+
+function recordNightfallPortrait(g) {
+  const gm = G.run.guardianMode;
+  if (G.run.mode === 'rush' && gm.difficulty === 'nightfall') {
+    const elapsed = Math.max(0.1, G.run.t - gm.fightStart);
+    saveGuardianRecord(g, 'nightfall', elapsed, Math.max(0, gm.hits - (gm.startHits || 0)));
+  }
+}
+
 const GUARDIAN_SCENES = new Set(
   GUARDIAN_ROSTER.flatMap((g) =>
     g.key === 'warden'
@@ -223,7 +255,8 @@ function guardianArchiveData() {
     save.bossRush = {
       clears: 0,
       nightfallUnlocked: false,
-      standard: { bestTime: 0, bestHits: null },
+      uncountedDefeated: false,
+    standard: { bestTime: 0, bestHits: null },
       nightfall: { bestTime: 0, bestHits: null },
     };
   for (const d of ['standard', 'nightfall'])
@@ -231,6 +264,8 @@ function guardianArchiveData() {
   return save;
 }
 function guardianUnlocked(g) {
+  if (g.key === 'trialGuardian') return !!hearthTrialRecord('guardian', 0)?.clears;
+  if (g.key === 'uncounted') return save.bossRush?.uncountedDefeated === true;
   return (save.bestFloor || 0) >= g.floor;
 }
 function archiveRecord(key, difficulty = 'standard') {
@@ -268,7 +303,7 @@ function installGuardianModes() {
   const archive = document.createElement('div');
   archive.id = 'guardianArchive';
   archive.className = 'ov guardian-overlay';
-  archive.innerHTML = `<div class="guardian-shell"><header><div><span class="guardian-kicker">THE ROOMS THAT REMEMBER</span><h2>GUARDIAN ARCHIVE</h2><p>Practice any guardian you have reached. Archive fights grant no essence and never alter your saved descent.</p></div><button class="guardian-x" id="guardianArchiveClose" aria-label="Close Guardian Archive">×</button></header><div class="guardian-difficulty" role="group" aria-label="Practice difficulty"><button data-practice-difficulty="standard" class="selected"><b>TRUE FORM</b><small>The full encounter · practice balance</small></button><button data-practice-difficulty="ascendant"><b>ASCENDANT</b><small>+35% health · +15% damage</small></button></div><div id="guardianArchiveProgress"></div><div id="guardianArchiveGrid" class="guardian-grid"></div></div>`;
+  archive.innerHTML = `<div class="guardian-shell"><header><div><span class="guardian-kicker">THE ROOMS THAT REMEMBER</span><h2>GUARDIAN ARCHIVE</h2><p>Replay discovered fights with a fixed loadout. Your descent is saved separately.</p></div><button class="guardian-x" id="guardianArchiveClose" aria-label="Close Guardian Archive">×</button></header><div class="guardian-difficulty" role="group" aria-label="Practice difficulty"><button data-practice-difficulty="standard" class="selected"><b>TRUE FORM</b><small>The full encounter · practice balance</small></button><button data-practice-difficulty="ascendant"><b>ASCENDANT</b><small>+27% health · +17% damage</small></button></div><div id="guardianArchiveProgress"></div><div id="guardianArchiveGrid" class="guardian-grid"></div></div>`;
   document.body.appendChild(archive);
   const rush = document.createElement('div');
   rush.id = 'bossRushPanel';
@@ -337,7 +372,8 @@ function renderGuardianArchive() {
     unlocked + ' / 10 GUARDIANS RECOVERED · PRACTICE RECORDS ARE SAVED';
   const grid = T('guardianArchiveGrid');
   grid.replaceChildren();
-  for (const g of GUARDIAN_ROSTER) {
+  for (const g of archiveGuardians()) {
+    const sealed = ARCHIVE_RESERVES.includes(g) && !guardianUnlocked(g);
     const open = guardianUnlocked(g),
       standard = archiveRecord(g.key, 'standard'),
       asc = archiveRecord(g.key, 'ascendant'),
@@ -345,17 +381,18 @@ function renderGuardianArchive() {
       ascLocked = guardianPracticeDifficulty === 'ascendant' && !standard.wins;
     const card = document.createElement('article');
     card.className = 'guardian-card' + (open ? '' : ' locked');
-    card.style.setProperty('--guardian-glow', g.color + '24');
+    card.classList.toggle('sealed-reserve', sealed);
+    card.style.setProperty('--guardian-glow', sealed ? '#24242d' : g.color + '24');
     const cv = document.createElement('canvas');
-    cv.width = 210;
-    cv.height = 112;
+    cv.width = 384;
+    cv.height = 224;
     const floor = document.createElement('span');
     floor.className = 'guardian-floor';
-    floor.textContent = open ? 'FLOOR ' + g.floor : 'UNRECOVERED';
+    floor.textContent = sealed ? 'SEALED' : ARCHIVE_RESERVES.includes(g) ? 'RECOVERED' : open ? 'FLOOR ' + g.floor : 'UNRECOVERED';
     const h = document.createElement('h3');
-    h.textContent = open ? g.name : 'UNKNOWN GUARDIAN';
+    h.textContent = open ? g.name : sealed ? 'SEALED RECORD' : 'UNKNOWN GUARDIAN';
     const p = document.createElement('p');
-    p.textContent = open ? g.place : 'Reach floor ' + g.floor + ' to recover this record.';
+    p.textContent = open ? g.place : sealed ? 'The chains have not opened.' : 'Reach floor ' + g.floor + ' to recover this record.';
     const record = document.createElement('span');
     record.className = 'guardian-record';
     record.textContent = !open
@@ -379,16 +416,48 @@ function renderGuardianArchive() {
     card.append(cv, floor, h, p, record, button);
     grid.appendChild(card);
     const hitless = rec.wins > 0 && rec.bestHits === 0;
-    drawGuardianArchivePortrait(cv, g, !open, hitless);
-    if (open && hitless) {
-      const stamp = document.createElement('span');
-      stamp.className = 'guardian-hitless';
-      stamp.textContent = 'HITLESS';
-      card.appendChild(stamp);
+    const nightfall = save.guardianRecords?.[g.key]?.nightfall;
+    const stamp = document.createElement('span');
+    stamp.className = 'guardian-hitless';
+    stamp.textContent = 'HITLESS';
+    stamp.hidden = !open || !hitless;
+    if (open) card.appendChild(stamp);
+    if (sealed) drawSealedArchiveCard(cv);
+    else drawGuardianArchivePortrait(cv, g, !open, hitless);
+    if (open && nightfall?.wins) {
+      const toggle = document.createElement('button');
+      toggle.className = 'archive-nightfall-toggle';
+      toggle.type = 'button';
+      toggle.textContent = 'VIEW NIGHTFALL PRINT';
+      toggle.setAttribute('aria-pressed', 'false');
+      on(toggle, 'click', () => {
+        const onNightfall = toggle.getAttribute('aria-pressed') !== 'true';
+        const flawless = onNightfall ? nightfall.bestHits === 0 : hitless;
+        toggle.setAttribute('aria-pressed', String(onNightfall));
+        toggle.textContent = onNightfall ? 'RETURN TO ARCHIVE PRINT' : 'VIEW NIGHTFALL PRINT';
+        card.dataset.nightfall = String(onNightfall);
+        stamp.hidden = !flawless;
+        drawGuardianArchivePortrait(cv, g, false, flawless, onNightfall);
+      });
+      card.append(toggle);
+    }
+    if (open && ARCHIVE_RESERVES.includes(g) && !save.guardianRecords[g.key]?.unsealed) {
+      save.guardianRecords[g.key].unsealed = true;
+      card.classList.add('archive-chain-break');
+      for (const side of ['left', 'right']) {
+        const chains = document.createElement('canvas');
+        chains.width = cv.width;
+        chains.height = cv.height;
+        chains.className = 'archive-chains archive-chain-' + side;
+        drawSealedArchiveCard(chains, true);
+        card.append(chains);
+        chains.addEventListener('animationend', () => chains.remove(), { once: true });
+      }
+      saveNow('archive-unseal');
     }
   }
 }
-function drawGuardianArchivePortrait(cv, g, locked = false, hitless) {
+function drawGuardianArchivePortrait(cv, g, locked = false, hitless, nightfall = false) {
   const c = cv.getContext('2d');
   if (hitless === undefined) {
     const records = save.guardianRecords?.[g.key];
@@ -408,7 +477,7 @@ function drawGuardianArchivePortrait(cv, g, locked = false, hitless) {
     c.restore();
     return;
   }
-  const art = archiveGuardianPainting(g, hitless);
+  const art = archiveGuardianPainting(g, hitless, '', nightfall);
   c.drawImage(art, 0, 0, cv.width, cv.height);
 }
 
@@ -775,10 +844,12 @@ function applyGuardianModeBoons() {
   p.critC += 0.07 * (q.crown || 0);
 }
 function startGuardianPractice(key, difficulty = 'standard') {
-  const g = GUARDIAN_ROSTER.find((q) => q.key === key);
+  const g = archiveGuardians().find((q) => q.key === key);
   if (!g || !guardianUnlocked(g)) return;
   if (difficulty === 'ascendant' && !archiveRecord(key, 'standard').wins) return;
+  if (g.key === 'trialGuardian') return startHearthTrial('guardian', difficulty === 'ascendant' ? 2 : 0, difficulty);
   createGuardianModeRun('practice', g.floor, difficulty);
+  G.run.guardianMode.practiceKey = g.key;
   startGuardianModeFight(g.floor);
 }
 function startBossRush(difficulty = 'standard', comboId = bossRushSelectedCombo()) {
@@ -791,9 +862,11 @@ function startBossRush(difficulty = 'standard', comboId = bossRushSelectedCombo(
 function startGuardianModeFight(floor, resuming = false) {
   if (!isGuardianMode()) return;
   const gm = G.run.guardianMode,
-    g = GUARDIAN_ROSTER.find((q) => q.floor === floor);
+    roster = G.run.mode === 'practice' ? archiveGuardians() : GUARDIAN_ROSTER,
+    g = roster.find((q) => gm.practiceKey ? q.key === gm.practiceKey : q.floor === floor);
   if (!g) return;
-  gm.index = GUARDIAN_ROSTER.indexOf(g);
+  gm.index = roster.indexOf(g);
+  gm.startHits = gm.hits;
   gm.lastFloor = floor;
   gm.fightStart = G.run.t;
   hide('guardianModeResult');
@@ -810,7 +883,15 @@ function startGuardianModeFight(floor, resuming = false) {
   if (G.world?.lateHazards) G.world.lateHazards = [];
   if (G.world?.hazards) G.world.hazards = [];
   const bosses = G.enemies.filter((e) => e.isBoss && !e.dead);
-  if (G.run.mode === 'rush') prepareBossRushArena(bosses);
+  if (g.key === 'uncounted') {
+    G.enemies = [];
+    G.boss = null;
+    prepareGuardianArena([], true);
+    gm.secret = true;
+    revealUncountedGuardian();
+    return;
+  }
+  prepareGuardianArena(bosses, G.run.mode === 'practice');
   G.boss = bosses[0] || G.boss;
   const mode = G.run.mode,
     diff = gm.difficulty,
@@ -874,7 +955,7 @@ function cleanupGuardianArena() {
 function guardianModeGuardianDefeated(b) {
   const gm = G.run.guardianMode,
     mode = G.run.mode,
-    g = GUARDIAN_ROSTER[gm.index],
+    g = (mode === 'practice' ? archiveGuardians() : GUARDIAN_ROSTER)[gm.index],
     other =
       b.bossKey === 'regents' &&
       G.enemies.find((e) => e !== b && !e.dead && e.bossKey === 'regents');
@@ -892,14 +973,12 @@ function guardianModeGuardianDefeated(b) {
   gm.lastTime = elapsed;
   gm.defeated++;
   if (mode === 'practice') {
-    const rec = archiveRecord(g.key, gm.difficulty);
-    rec.wins++;
-    rec.bestTime = !rec.bestTime ? elapsed : Math.min(rec.bestTime, elapsed);
-    rec.bestHits = rec.bestHits === null ? gm.hits : Math.min(rec.bestHits, gm.hits);
+    saveGuardianRecord(g, gm.difficulty, elapsed, gm.hits);
     saveNow();
     onGuardianExit('RETURN TO THE ARCHIVE', () => showGuardianPracticeResult(g, true, elapsed));
     return;
   }
+  recordNightfallPortrait(g);
   sfx('victory');
   if (gm.defeated >= GUARDIAN_ROSTER.length) {
     finishBossRush();
@@ -913,7 +992,7 @@ function guardianModeGuardianDefeated(b) {
 }
 function showGuardianPracticeResult(g, won, elapsed) {
   const gm = G.run.guardianMode,
-    next = GUARDIAN_ROSTER[gm.index + 1];
+    next = archiveGuardians()[gm.index + 1];
   setState('paused');
   const hitless = won && gm.hits === 0;
   T('guardianResultKicker').textContent = hitless ? 'HITLESS RECORD' : won ? 'PRACTICE RECORD COMPLETE' : 'THE RECORD CLOSES';
@@ -960,7 +1039,12 @@ function showGuardianSanctuary(g, resuming = false) {
   )) {
     const b = document.createElement('button');
     b.className = 'boon-card';
-    b.innerHTML = `<i>${boon.mark}</i><b>${boon.name}</b><small>${boon.desc}</small>`;
+    b.dataset.boon = boon.id;
+    const title = document.createElement('b');
+    const desc = document.createElement('small');
+    title.textContent = boon.name;
+    desc.textContent = boon.desc;
+    b.append(drawRushBoon(boon.id), title, desc);
     on(b, 'click', () => chooseGuardianBoon(boon.id));
     grid.appendChild(b);
   }
@@ -1041,7 +1125,7 @@ function showGuardianModeFailure(text, resuming = false) {
   const token = ++guardianModeToken,
     mode = G.run.mode,
     gm = G.run.guardianMode,
-    g = GUARDIAN_ROSTER[gm.index],
+    g = archiveGuardians()[gm.index],
     elapsed = G.run.t;
   G.dead = true;
   gm.sessionState = 'failed';
@@ -1085,12 +1169,12 @@ function guardianResultPrimaryAction() {
   const gm = G.run.guardianMode,
     action = T('guardianResultPrimary').dataset.action;
   if (action === 'rush') startBossRush(gm.difficulty, gm.rushComboId);
-  else startGuardianPractice(GUARDIAN_ROSTER[gm.index].key, gm.difficulty);
+  else startGuardianPractice(archiveGuardians()[gm.index].key, gm.difficulty);
 }
 function startNextGuardianPractice() {
   if (G.run?.mode !== 'practice') return;
   const gm = G.run.guardianMode,
-    next = GUARDIAN_ROSTER[gm.index + 1];
+    next = archiveGuardians()[gm.index + 1];
   if (next) startGuardianPractice(next.key, gm.difficulty);
 }
 function resetGuardianPauseLabels() {
@@ -1126,11 +1210,11 @@ validateSave = function (raw) {
     num = (v) => (Number.isFinite(v) && v >= 0 ? Math.min(1e9, v) : 0);
   clean.guardianRecords = {};
   if (raw?.guardianRecords && typeof raw.guardianRecords === 'object')
-    for (const g of GUARDIAN_ROSTER) {
+    for (const g of archiveGuardians()) {
       const src = raw.guardianRecords[g.key];
       if (!src || typeof src !== 'object') continue;
-      clean.guardianRecords[g.key] = {};
-      for (const d of ['standard', 'ascendant']) {
+      clean.guardianRecords[g.key] = src.unsealed === true ? { unsealed: true } : {};
+      for (const d of ['standard', 'ascendant', 'nightfall']) {
         const r = src[d];
         if (!r || typeof r !== 'object') continue;
         clean.guardianRecords[g.key][d] = {
@@ -1144,6 +1228,7 @@ validateSave = function (raw) {
   clean.bossRush = {
     clears: Math.floor(num(br.clears)),
     nightfallUnlocked: br.nightfallUnlocked === true,
+    uncountedDefeated: br.uncountedDefeated === true || num(raw?.achievements?.unlocked?.lastGuest) > 0,
     standard: {
       bestTime: num(br.standard?.bestTime),
       bestHits:
@@ -1159,6 +1244,14 @@ validateSave = function (raw) {
           : Math.floor(num(br.nightfall.bestHits)),
     },
   };
+  if (!DS_DEMO && clean.bossRush.nightfall.bestTime > 0) {
+    for (const g of GUARDIAN_ROSTER) {
+      const records = (clean.guardianRecords[g.key] ||= {});
+      if (!records.nightfall?.wins) {
+        records.nightfall = { wins: 1, bestTime: 0, bestHits: clean.bossRush.nightfall.bestHits === 0 ? 0 : null };
+      }
+    }
+  }
   clean.guardianSession = cleanGuardianSession(raw?.guardianSession);
   return clean;
 };
@@ -1285,7 +1378,7 @@ updateHUD = function (dt) {
     return;
   }
   const gm = G.run.guardianMode,
-    g = GUARDIAN_ROSTER[gm.index];
+    g = archiveGuardians()[gm.index];
   el.hidden = false;
   el.textContent =
     G.run.mode === 'rush'

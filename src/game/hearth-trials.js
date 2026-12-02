@@ -147,12 +147,15 @@ function hearthTrialPlayer(id) {
     cardWard: 0,
   };
 }
-function startHearthTrial(id, tier = 0) {
+function startHearthTrial(id, tier = 0, archiveDifficulty = null) {
   if (!isHearthTrial() && (G.descending || !['menu', 'paused', 'playing'].includes(G.state)))
     return false;
   const spec = HEARTH_TRIALS.find((trial) => trial.id === id);
   tier = clamp(Math.floor(tier), 0, 2);
-  if (!spec || !hearthTrialUnlocked(id, tier)) return false;
+  if (!spec || (archiveDifficulty
+    ? id !== 'guardian' || !hearthTrialRecord('guardian', 0)?.clears ||
+      (archiveDifficulty === 'ascendant' && !archiveRecord('trialGuardian', 'standard').wins)
+    : !hearthTrialUnlocked(id, tier))) return false;
   installHearthTrialUI();
   if (!isHearthTrial()) {
     if (G.state === 'playing') pauseGame(true);
@@ -199,6 +202,7 @@ function startHearthTrial(id, tier = 0) {
     id,
     tier,
     spec,
+    archiveDifficulty,
     elapsed: 0,
     hits: 0,
     wave: 0,
@@ -247,6 +251,7 @@ function startHearthTrial(id, tier = 0) {
     trial: { id, tier },
   };
   G.world = createHearthTrialRoom(id);
+  if (archiveDifficulty) G.world.archiveArena = true;
   G.player = hearthTrialPlayer(id);
   G.floor = 1;
   G.t = 0;
@@ -366,12 +371,18 @@ function startHearthTrial(id, tier = 0) {
       { x: TILE * 14.5, y: TILE * 16.5, recovered: false },
     ];
   initHearthTrialEvents();
+  if (archiveDifficulty) {
+    hearthTrial.wave = hearthTrial.waves;
+    spawnHearthTrialGuardian();
+    setTxt('trialResultKicker', 'THE GUARDIAN ARCHIVE');
+  }
   syncHearthTrialHUD();
   return true;
 }
 function leaveHearthTrial(openBoard = false) {
   if (!isHearthTrial()) return;
   const old = hearthTrialSession;
+  const archive = hearthTrial.archiveDifficulty;
   const display = {
     w: G.w,
     h: G.h,
@@ -419,7 +430,8 @@ function leaveHearthTrial(openBoard = false) {
   hearthTrialBoundary = true;
   try {
     saveNow('trial-return');
-    if (openBoard) hearthTrialOpenBoard();
+    if (archive) openGuardianArchive();
+    else if (openBoard) hearthTrialOpenBoard();
     else hearthOpen('room');
   } finally {
     hearthTrialBoundary = false;
@@ -427,7 +439,7 @@ function leaveHearthTrial(openBoard = false) {
 }
 function retryHearthTrial() {
   if (!isHearthTrial()) return;
-  startHearthTrial(hearthTrial.id, hearthTrial.tier);
+  startHearthTrial(hearthTrial.id, hearthTrial.tier, hearthTrial.archiveDifficulty);
 }
 const HEARTH_TRIAL_ENEMIES = {
   stitch: {
@@ -1052,14 +1064,16 @@ function syncHearthTrialHUD() {
 function showHearthTrialResult(paused = false) {
   const q = hearthTrial,
     cleared = q.result?.cleared;
-  setTxt('trialResultKicker', q.spec.tiers[q.tier].name + ' · ' + q.spec.name);
+  setTxt('trialResultKicker', q.archiveDifficulty ? 'THE GUARDIAN ARCHIVE · THE CRUCIBLE' : q.spec.tiers[q.tier].name + ' · ' + q.spec.name);
+  T('trialBoard').hidden = !!q.archiveDifficulty;
+  T('trialReturn').textContent = q.archiveDifficulty ? 'RETURN TO ARCHIVE' : 'RETURN TO HEARTH';
   setTxt('trialResultTitle', paused ? 'TRIAL PAUSED' : cleared ? 'TRIAL COMPLETE' : 'TRY AGAIN');
   setTxt(
     'trialResultText',
     paused
       ? 'Your descent is safe. Resume this room or return to the Hearth.'
       : cleared
-        ? 'The room is clear. Your reward is waiting in the Hearth.'
+        ? q.archiveDifficulty ? 'Portrait saved to the Archive.' : 'The room is clear. Your reward is waiting in the Hearth.'
         : q.result?.reason || 'The Ember went out. The next attempt starts fresh.'
   );
   setTxt('trialResultTime', modeTime(q.elapsed));
@@ -1082,7 +1096,7 @@ function finishHearthTrial(cleared, reason = '') {
   clearInput();
   setState('trialResult');
   if (cleared) {
-    q.result.awards = q.guardianAwards || hearthAwardTrial(q.id, q.tier, q.elapsed, q.hits) || [];
+    q.result.awards = q.guardianAwards || (q.archiveDifficulty ? [] : hearthAwardTrial(q.id, q.tier, q.elapsed, q.hits)) || [];
     sfx('victory');
   } else sfx('death');
   saveNow('trial-result');
@@ -1319,7 +1333,8 @@ render = function () {
   ctx.fillRect(0, 0, G.w, G.h);
   ctx.save();
   ctx.translate(-Math.round(G.cam.x), -Math.round(G.cam.y));
-  drawHearthTrialArena(ctx);
+  if (G.world.archiveArena) drawArchiveArena(ctx);
+  else drawHearthTrialArena(ctx);
   if (G.portal?.active) drawPortalChests(ctx);
   drawHearthTrialEvents(ctx);
   drawGuardianDeaths(ctx);
@@ -1518,9 +1533,14 @@ killEnemy = function (e) {
     if (e.crucible) {
       const q = hearthTrial;
       q.guardianHazards = [];
-      G.portal = { x: TILE * 14.5, y: TILE * 6.5, active: false };
-      q.guardianAwards = hearthAwardTrial(q.id, q.tier, q.elapsed, q.hits) || [];
-      onGuardianExit('RETURN TO THE HEARTH', () => finishHearthTrial(true));
+      G.portal = q.archiveDifficulty
+        ? { x: TILE * 22.5, y: TILE * 15.5, active: false }
+        : { x: TILE * 14.5, y: TILE * 6.5, active: false };
+      if (q.archiveDifficulty) {
+        saveGuardianRecord(ARCHIVE_RESERVES[0], q.archiveDifficulty, q.elapsed, q.hits);
+        q.guardianAwards = [{ label: q.hits === 0 ? 'Hitless Archive painting' : 'Archive painting' }];
+      } else q.guardianAwards = hearthAwardTrial(q.id, q.tier, q.elapsed, q.hits) || [];
+      onGuardianExit(q.archiveDifficulty ? 'RETURN TO THE ARCHIVE' : 'RETURN TO THE HEARTH', () => finishHearthTrial(true));
       saveNow('crucible-defeated');
     }
     G.boss = null;

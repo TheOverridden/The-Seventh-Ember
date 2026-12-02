@@ -296,22 +296,14 @@ body.ui-reborn .achievement-menu-btn small {
   color: #997d58;
   font: 600 8px system-ui;
 }
-.perfect-rekindle-ready #reloadProgress {
-  background: #ffe39b;
-  box-shadow: 0 0 14px #f3b442;
+.achievement-essence {
+  display: block;
+  margin-top: 6px;
+  color: #d8b980;
+  font-size: 0.64rem;
+  letter-spacing: 0.12em;
 }
-.perfect-rekindle-ready #btnReload {
-  border-color: #ffe0a0;
-  color: #fff1c9;
-  box-shadow: 0 0 12px #f6bf4d55;
-}
-body.touch:has(.perfect-rekindle-ready) #touchReload {
-  border-color: #ffe0a0;
-  box-shadow: 0 0 20px #ffd86c77;
-}
-.perfect-rekindle-ready #weaponStatus {
-  color: #ffe49f;
-}
+
 @media (max-width: 1000px) {
   #achievementGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

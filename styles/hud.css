@@ -374,3 +374,8 @@ kbd {
   letter-spacing: .07em;
 }
 body:not(.play) #guardianFarewell, #guardianFarewell[hidden] { display: none; }
+
+body.guardian-mode .xpwrap,
+body.guardian-mode #lvlrow {
+  display: none;
+}

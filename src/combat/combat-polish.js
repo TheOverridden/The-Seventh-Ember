@@ -160,9 +160,8 @@ killEnemy = function (e) {
   const boss = !!e.isBoss,
     result = combatPolishKillEnemy(e);
   if (e.dead) {
-    combatPolishDebris(e);
+    if (!boss) combatPolishDebris(e);
     combatPolishFreeze(boss ? 0.055 : e.elite ? 0.028 : 0.016, boss);
-    if (boss) combatPolishFlash(0.075, '#ffe0aa');
     combatPolishRumble(boss ? 42 : 18, boss ? 0.75 : 0.2, boss ? 0.55 : 0.25);
   }
   return result;

@@ -229,6 +229,7 @@ function addEss(v) {
   save.totalEssence += v;
 }
 function gainXP(v) {
+  if (isGuardianMode()) return;
   const run = G.run;
   run.xp += v * G.player.xpMul;
   while (run.xp >= needXP(run.level)) {
@@ -241,6 +242,7 @@ function gainXP(v) {
     triggerLevelup();
 }
 function triggerLevelup(treasure = false) {
+  if (isGuardianMode()) return;
   G.opts.freeChoice = treasure;
   setState('levelup');
   interactQueued = false;
@@ -256,6 +258,7 @@ function triggerLevelup(treasure = false) {
   show('levelup');
 }
 function openLevelup(free) {
+  if (isGuardianMode()) return;
   G.opts.freeChoice = free;
   setState('levelup');
   interactQueued = false;

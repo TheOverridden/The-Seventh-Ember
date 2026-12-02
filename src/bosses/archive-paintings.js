@@ -10,6 +10,9 @@ const archivePaintPalettes = {
   seraph: ['#171b2b', '#323857', '#546182', '#7482a0', '#aabfd8', '#f1e6c1'],
   tyrant: ['#1c1920', '#392e35', '#634949', '#8b6658', '#cf8e6d', '#f4cba0'],
   keeper: ['#201921', '#462e31', '#694846', '#926248', '#e0a366', '#ffe3a1'],
+  trialGuardian: ['#201b23', '#45312c', '#805040', '#a47c54', '#e49c66', '#ffdc9b'],
+  uncounted: ['#141d29', '#322b42', '#40676b', '#767594', '#a5d5cc', '#e5f4da'],
+
 };
 
 function archivePaintColor(a, b, t) {
@@ -786,21 +789,67 @@ const archiveSettings = {
   },
 };
 
-function archiveGuardianPainting(g, hitless = false, role = '') {
-  const key = g.key + ':' + Number(hitless) + ':' + role;
+function paintArchiveReserve(c, p, key, hitless) {
+  if (key === 'uncounted') {
+    for (let i = -1; i <= 1; i++)
+      p.line([[19, 92 + i * 7], [76, 26], [111, 21], [174, 8 + i * 8]], p.mid);
+    c.save();
+    c.translate(96, 57);
+    c.scale(0.82, 0.82);
+    drawUnrecordedBodyParts(c, { bs: { secretPhase: 2 } }, 0);
+    c.restore();
+    if (hitless) p.spark(96, 18, 5);
+  } else {
+    p.rect(27, 74, 138, 14, p.stone);
+    p.rect(39, 84, 111, 16, p.ink);
+    p.poly([[60, 62], [69, 41], [76, 38], [80, 22], [113, 22], [121, 39], [132, 42], [135, 76], [125, 88], [70, 88]], p.shadow, p.stone);
+    p.poly([[78, 46], [86, 41], [109, 41], [117, 46], [109, 67], [85, 67]], p.mid, p.light);
+    p.rect(88, 30, 4, 4, p.bright);
+    p.rect(104, 30, 4, 4, p.bright);
+    for (let i = 0; i < 4; i++) {
+      p.rect(89 + i * 6, 48, 2, 12, i % 2 ? p.light : p.bright);
+      p.rect(74 + i * 14, 77, 4, 5, p.stone);
+    }
+    p.line([[58, 75], [47, 40], [34, 33]], p.stone, 5);
+    p.rect(27, 21, 23, 14, p.mid);
+    p.rect(27, 21, 23, 3, p.light);
+    p.spark(97, 60, hitless ? 7 : 3);
+  }
+}
+
+function paintNightfallArchive(p, hitless) {
+  p.rect(0, 0, 192, 112, '#17132d73');
+  const moon = [[143, 10], [151, 13], [154, 22], [151, 31], [143, 35], [135, 32], [130, 24], [132, 16]];
+  p.poly(moon, '#acb5d6');
+  p.poly(moon.map(([x,y]) => [x + 4, y - 3]), '#202238');
+  for (const [x, y] of [[29,22],[43,15],[57,27],[120,14],[165,21],[177,35],[25,61]]) {
+    p.spark(x, y, hitless ? 2 : 1, hitless ? '#ffe6ad' : '#acbce6');
+  }
+  for (const side of [0, 1]) {
+    const mirror = (x) => side ? 192 - x : x;
+    p.line([[mirror(5), 48],[mirror(5), 13],[mirror(17), 6],[mirror(61), 6]], '#8893c6');
+    p.line([[mirror(9), 40],[mirror(9), 17],[mirror(20), 10],[mirror(54), 10]], '#574f78');
+    p.line([[mirror(8), 94],[mirror(19), 104],[mirror(79), 104]], hitless ? '#e8bd80' : '#9e9ac9');
+  }
+}
+
+function archiveGuardianPainting(g, hitless = false, role = '', nightfall = false) {
+  const key = g.key + ':' + Number(hitless) + ':' + role + ':' + Number(nightfall);
   if (archivePaintingCache.has(key)) return archivePaintingCache.get(key);
   const canvas = document.createElement('canvas');
-  canvas.width = 192;
-  canvas.height = 112;
+  canvas.width = 384;
+  canvas.height = 224;
   const c = canvas.getContext('2d'),
     palette = archivePaintPalettes[g.key];
+  c.scale(2, 2);
   c.imageSmoothingEnabled = false;
   const p = archivePainter(c, palette, g.floor);
   for (let y = 0; y < 112; y += 2) {
     const weight = 0.48 * Math.sin((y / 112) * Math.PI);
     p.rect(0, y, 192, 2, archivePaintColor(p.ink, p.shadow, weight));
   }
-  archiveSettings[g.key](p, hitless);
+  archiveSettings[g.key]?.(p, hitless);
+  if (nightfall) paintNightfallArchive(p, hitless);
   p.dust(79, 3, 5, 184, 101, '#dfc7ad22', 2);
   const fade = c.createRadialGradient(96, 54, 24, 96, 53, 108);
   fade.addColorStop(0, '#0b091000');
@@ -809,7 +858,8 @@ function archiveGuardianPainting(g, hitless = false, role = '') {
   const oldMotion = save.motion;
   save.motion = 1;
   try {
-    drawArchiveGuardianSubject(c, g, role);
+    if (archiveSettings[g.key]) drawArchiveGuardianSubject(c, g, role);
+    else paintArchiveReserve(c, p, g.key, hitless);
   } finally {
     save.motion = oldMotion;
   }

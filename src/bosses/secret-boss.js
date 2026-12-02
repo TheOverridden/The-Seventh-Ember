@@ -23,9 +23,12 @@ function startUncountedGuardian() {
   G.ebul = [];
   G.bullets = [];
   const fade = T('fade');
-  fade.style.transition = 'opacity .75s ease';
+  fade.classList.add('guardian-wipe');
   fade.style.opacity = '1';
-  setTimeout(revealUncountedGuardian, 1150);
+  setTimeout(() => {
+    if (G.run?.guardianMode === gm && G.state === 'paused') revealUncountedGuardian();
+  }, 760);
+  return false;
 }
 function revealUncountedGuardian() {
   const gm = G.run?.guardianMode;
@@ -44,10 +47,12 @@ function revealUncountedGuardian() {
   b.bs.duration = 1.15;
   b.bs.secretPhase = 0;
   b.bs.echoA = 0;
+  const practice = G.run.mode === 'practice';
   const balance = bossRushBalance(gm.difficulty);
-  b.max = bossRushGuardianHealth(b);
+  b.max = practice ? (gm.difficulty === 'ascendant' ? 18300 : 13900) : bossRushGuardianHealth(b);
   b.hp = b.max;
-  b.dmg = Math.round(b.dmg * (gm.difficulty === 'nightfall' ? 1.32 : 1.12) * balance.damage);
+  b.dmg = practice ? (gm.difficulty === 'ascendant' ? 48 : 40) :
+    Math.round(b.dmg * (gm.difficulty === 'nightfall' ? 1.32 : 1.12) * balance.damage);
   if (gm.difficulty === 'nightfall') b.spd *= 1.08;
   G.enemies = [b];
   G.boss = b;
@@ -66,11 +71,11 @@ function revealUncountedGuardian() {
   T('bossname').textContent = b.name;
   T('bossbar').classList.add('on');
   T('bossfill').style.width = '100%';
-  T('fade').style.opacity = '0';
+  finishGuardianWipe();
   setState('playing');
   burst(b.x, b.y, 46, b.col, 280, 1, 3, true);
   sfx('boss');
-  toast('THE COUNT WAS WRONG', 'something answered the last bell');
+  if (!practice) toast('THE COUNT WAS WRONG', 'something answered the last bell');
 }
 function uncountedAI(b, dt, d, dx, dy) {
   const s = b.bs,
@@ -307,6 +312,7 @@ guardianModeGuardianDefeated = function (b) {
   const gm = G.run?.guardianMode;
   if (G.run?.mode === 'rush' && b?.bossKey === 'keeper' && gm && !gm.secret && gm.defeated === 9) {
     cleanupGuardianArena();
+    recordNightfallPortrait(GUARDIAN_ROSTER[9]);
     gm.defeated = 10;
     gm.secret = true;
     gm.fightStart = G.run.t;
@@ -317,6 +323,8 @@ guardianModeGuardianDefeated = function (b) {
   }
   if (G.run?.mode === 'rush' && b?.bossKey === 'uncounted' && gm?.secret) {
     cleanupGuardianArena();
+    recordNightfallPortrait(ARCHIVE_RESERVES[1]);
+    guardianArchiveData().bossRush.uncountedDefeated = true;
     gm.secretDefeated = true;
     gm.defeated = 11;
     sfx('victory');

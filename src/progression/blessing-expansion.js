@@ -358,16 +358,6 @@ const EXPANDED_CARD_ROWS = [
   ],
 
   [
-    'perfectRekindle',
-    2,
-    2,
-    3,
-    17,
-    'timer',
-    'Perfect Rekindle',
-    'Press Rekindle again on the final beat to finish instantly and release a ring',
-  ],
-  [
     'coronaStep',
     2,
     2,
@@ -759,13 +749,13 @@ const EXPANDED_CARD_ROWS = [
     'Below 32% Guardian health, gain infinite charges, double damage, and faster Bolt and Flare recovery',
   ],
 
-  ['brightNeedle', 0, 3, 6, 8, 'needle', 'Bright Needle', 'Starstitch pins appear more frequently'],
+  ['brightNeedle', 0, 3, 12, 2, 'needle', 'Bright Needle', 'Starstitch pins appear more frequently'],
   [
     'longThread',
     0,
     3,
-    6,
     11,
+    4,
     'move-horizontal',
     'Long Thread',
     'Starstitch strands connect across greater distances',
@@ -774,13 +764,13 @@ const EXPANDED_CARD_ROWS = [
     'heldPattern',
     0,
     3,
+    11,
     6,
-    14,
     'clock-3',
     'Held Pattern',
     'Starstitch pins and strands remain longer',
   ],
-  ['hotWire', 0, 3, 6, 17, 'zap', 'Hot Wire', 'Starstitch strands deal more contact damage'],
+  ['hotWire', 0, 3, 10, 7, 'zap', 'Hot Wire', 'Starstitch strands deal more contact damage'],
   [
     'runningStitch',
     1,
@@ -985,7 +975,6 @@ const EXPANDED_EFFECT_GROUPS = {
     'onlyEmber',
     'finalMatch',
   ],
-  reload: ['perfectRekindle'],
   motion: ['ashenPace', 'warmTrail', 'unbrokenStep'],
   fields: [
     'turningSpark',
@@ -1511,34 +1500,6 @@ resumeRun = function () {
     recalc();
   }
   return out;
-};
-
-function recordPerfectRekindle() {
-  const s = expansionState();
-  s.perfectReloads = (s.perfectReloads || 0) + 1;
-}
-const expansionBeginReload = beginReload;
-beginReload = function () {
-  const p = G.player,
-    rank = blessingRank('perfectRekindle');
-  if (p && p.reloadT > 0 && rank) {
-    const progress = 1 - p.reloadT / Math.max(0.01, p.reloadDuration),
-      window = 0.16 + 0.07 * rank;
-    if (progress >= 1 - window) {
-      p.reloadT = 0;
-      p.autoRekindle = false;
-      p.ammo = p.magSize;
-      p.shotT = 0;
-      recordPerfectRekindle();
-      nova(p.x, p.y, 110 + 25 * rank, p.dmg * (1.2 + 0.8 * rank));
-      burst(p.x, p.y, 22, '#fff1b1', 210, 0.55, 3, true);
-      addText(p.x, p.y - 26, 'PERFECT', '#fff0ad', 13);
-      sfx('mythic');
-      return true;
-    }
-    return false;
-  }
-  return expansionBeginReload();
 };
 
 const expansionFireVolley = fireVolley;
@@ -2837,29 +2798,6 @@ window.blessingExpansionAudit = blessingExpansionAudit;
 document.documentElement.dataset.blessingExpansion = 'v' + BLESSING_EXPANSION_VERSION;
 document.documentElement.dataset.blessingExpansionAudit = JSON.stringify(blessingExpansionAudit());
 
-const expansionSyncWeaponHUD = syncWeaponHUD;
-syncWeaponHUD = function () {
-  expansionSyncWeaponHUD();
-  const p = G.player;
-  if (!p) return;
-  const active = p.reloadT > 0 && blessingRank('perfectRekindle') > 0,
-    ready =
-      active &&
-      1 - p.reloadT / Math.max(0.01, p.reloadDuration) >=
-        1 - (0.16 + 0.07 * blessingRank('perfectRekindle'));
-  T('weaponHUD').classList.toggle('perfect-rekindle-ready', !!ready);
-  if (active) {
-    T('btnReload').disabled = false;
-    T('btnReload').setAttribute(
-      'aria-label',
-      ready ? 'Perfect Rekindle: press now' : 'Rekindling: wait for the gold window'
-    );
-    const el = T('touchReload');
-    el.classList.toggle('cooling', !ready);
-    el.setAttribute('aria-disabled', 'false');
-    el.querySelector('.touch-state').textContent = ready ? 'TAP NOW' : 'WAIT FOR GOLD';
-  } else T('btnReload').setAttribute('aria-label', 'Rekindle ember charges');
-};
 addEventListener('keydown', (e) => {
   if (
     e.repeat ||
@@ -2874,3 +2812,12 @@ addEventListener('keydown', (e) => {
     chooseCard(Number(m[1]) - 1);
   }
 });
+
+const validateWithoutRetiredBlessings = validateSave;
+validateSave = function (raw) {
+  const checkpoint = raw?.resume;
+  if (checkpoint?.run?.up) delete checkpoint.run.up.perfectRekindle;
+  if (Array.isArray(checkpoint?.cardIds))
+    checkpoint.cardIds = checkpoint.cardIds.filter((id) => id !== 'perfectRekindle');
+  return validateWithoutRetiredBlessings(raw);
+};

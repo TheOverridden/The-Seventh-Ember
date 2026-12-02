@@ -108,14 +108,65 @@ const archiveFallCues = [
   [0.87, 'archiveImprint'],
 ];
 
+function clearGuardianFightEffects() {
+  G.bullets = [];
+  G.ebul = [];
+  G.parts = [];
+  G.texts = [];
+  G.run.cardFields = [];
+  if (G.run.guardianFX) G.run.guardianFX = [];
+  const combos = blessingComboState();
+  if (combos) {
+    combos.fields = [];
+    combos.effects = [];
+  }
+  const expansion = G.run.blessingExpansion;
+  if (expansion) {
+    for (const key of ['pins', 'mines', 'lines', 'echoShots', 'echoFlares', 'bankStars', 'livingStars', 'suns', 'returnShots'])
+      expansion[key] = [];
+  }
+  COMBAT_FEEL.impacts = [];
+  COMBAT_FEEL.deaths = [];
+  COMBAT_POLISH.debris = [];
+  COMBAT_FINALE.finishers = [];
+}
+
+function finishGuardianWipe() {
+  const fade = T('fade');
+  fade.style.opacity = '0';
+  setTimeout(() => {
+    if (fade.style.opacity === '0') fade.classList.remove('guardian-wipe');
+  }, 350);
+}
+
+function passGuardianPortal(leave) {
+  const run = G.run;
+  const world = G.world;
+  const fade = T('fade');
+  if (G.descending) return;
+  clearInput();
+  G.descending = true;
+  fade.classList.add('guardian-wipe');
+  fade.style.opacity = '1';
+  sfx('portal');
+  setTimeout(() => {
+    if (G.run === run && G.world === world && G.state === 'playing') {
+      G.descending = false;
+      if (leave() === false) return;
+    } else if (G.run === run) G.descending = false;
+    finishGuardianWipe();
+  }, save.motion ? 85 : 310);
+}
+
 function recordGuardianFall(b) {
   const id = b.warden ? 'warden' : b.matriarch ? 'matriarch' : b.bossKey || b.type;
   if (!Object.hasOwn(guardianFallCuts, id) || !G.world) return;
   const [duration, cues] =
     id === 'regents' && b.twinRole === 'blade' ? bladeRegentCut : guardianFallCuts[id];
-  const archive = G.run?.mode === 'practice';
+  const trialArchive = isHearthTrial() && !!hearthTrial.archiveDifficulty;
+  const archive = G.run?.mode === 'practice' || trialArchive;
   const total = duration + (archive ? 1.04 : 0);
-  if (archive) countGuardianContact(G.run.guardianMode);
+  if (archive && !trialArchive) countGuardianContact(G.run.guardianMode);
   let scene = guardianFalls.get(G.world);
   if (!scene) {
     scene = { falls: [], exit: null, lines: null };
@@ -129,10 +180,14 @@ function recordGuardianFall(b) {
     boss: b,
     floor: G.floor,
     time: G.tAll,
+    portraitX: archive && G.world.archiveArena
+      ? (G.world.exit.cx + 0.5 + (b.twinRole ? (b.twinRole === 'blade' ? -3.4 : 3.4) : 0)) * TILE
+      : b.x,
+    portraitY: archive && G.world.archiveArena ? (G.world.exit.y + 1.45) * TILE : b.y,
     elapsed: 0,
     archive,
     hitless: false,
-    guardian: archive ? GUARDIAN_ROSTER[G.run.guardianMode.index] : null,
+    guardian: trialArchive ? ARCHIVE_RESERVES[0] : archive ? archiveGuardians()[G.run.guardianMode.index] : null,
     bodyDuration: duration,
     duration: total,
     cues: archive
@@ -162,7 +217,9 @@ function recordGuardianFall(b) {
     return;
   }
   scene.last = fall;
-  if (archive && G.run.guardianMode.hits === 0) {
+  clearGuardianFightEffects();
+  scene.scrubAfterHit = true;
+  if (archive && (trialArchive ? hearthTrial.hits : G.run.guardianMode.hits) === 0) {
     for (const record of scene.falls) {
       record.hitless = true;
       delete record.remains;
@@ -177,6 +234,7 @@ function recordGuardianFall(b) {
     );
   if (!isGuardianMode() && !isHearthTrial()) {
     G.run.guardianClearedFloor = G.floor;
+    if (G.floor <= 50 && !G.run.infinite) grantGuardianPower(id);
     descentGuardianComplete();
     const farewell = id + 'After';
     if (
@@ -230,6 +288,10 @@ function tickGuardianDeaths(dt) {
     if (subtitle && !subtitle.hidden) subtitle.hidden = true;
     return;
   }
+  if (scene.scrubAfterHit) {
+    clearGuardianFightEffects();
+    scene.scrubAfterHit = false;
+  }
   for (const fall of scene.falls) {
     if (fall.elapsed >= fall.duration) continue;
     const previous = fall.elapsed / fall.duration;
@@ -272,18 +334,21 @@ function drawGuardianDeaths(ctx) {
   const scene = guardianFalls.get(G.world);
   if (!scene) return;
   for (const fall of scene.falls) {
-    if (!combatVisualVisible(fall.x, fall.y, 204)) continue;
+    if (!combatVisualVisible(fall.x, fall.y, 260) && !combatVisualVisible(fall.portraitX, fall.portraitY, 210)) continue;
     if (fall.elapsed >= fall.duration) {
-      if (fall.id === 'uncounted') continue;
+      if (fall.id === 'uncounted' && !fall.archive) continue;
       if (!fall.remains) {
         const canvas = document.createElement('canvas');
         canvas.width = canvas.height = 408;
         const ink = canvas.getContext('2d');
         ink.translate(204, 204);
-        drawAnimatedGuardianFallFrame(ink, fall, 1);
+        const plate = fall.archive ? { ...fall, x: fall.portraitX, y: fall.portraitY } : fall;
+        drawAnimatedGuardianFallFrame(ink, plate, 1);
         fall.remains = canvas;
       }
-      ctx.drawImage(fall.remains, Math.round(fall.x) - 204, Math.round(fall.y) - 204);
+      const x = fall.archive ? fall.portraitX : fall.x;
+      const y = fall.archive ? fall.portraitY : fall.y;
+      ctx.drawImage(fall.remains, Math.round(x) - 204, Math.round(y) - 204);
       continue;
     }
     ctx.save();
@@ -333,11 +398,12 @@ descend = function () {
   if (scene?.last) {
     if (!scene.opened || !G.portal?.active || G.state !== 'playing' || G.dead) return;
     if (scene.exit) {
+      if (G.descending) return;
       const action = scene.exit;
       scene.exit = null;
       G.portal.active = false;
       guardianFalls.delete(G.world);
-      return action.leave();
+      return passGuardianPortal(action.leave);
     }
   }
   if (G.state === 'playing' && claimGuardianPortalBlessings()) return;

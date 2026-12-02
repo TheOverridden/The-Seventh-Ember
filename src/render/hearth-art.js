@@ -1809,8 +1809,8 @@ function hearthCrownGlints(ctx, time) {
 
 function hearthBuildRoom() {
   const h = hearthData(),
-    guardians = achievementData().guardians,
-    key = JSON.stringify([h.layout, guardians, h.vowSeals, h.crowns]);
+    portraits = archiveGuardians().map(archivePortraitRecord),
+    key = JSON.stringify([h.layout, portraits, h.vowSeals, h.crowns]);
   if (hearthRoomCache && key === hearthRoomKey) return hearthRoomCache;
   hearthRoomKey = key;
   const cv = document.createElement('canvas');
@@ -2105,44 +2105,31 @@ function hearthBuildRoom() {
   px(453, 140, 147, 3, '#c5a06a');
   px(456, 145, 2, 98, '#a88756');
   px(596, 145, 2, 98, '#463c2b');
-  for (let row = 0; row < 2; row++) {
-    const yy = 152 + row * 42;
-    for (let col = 0; col < 5; col++) {
-      const i = row * 5 + col,
-        g = GUARDIAN_ROSTER[i],
-        x = 465 + col * 25,
-        lit = guardians.includes(g.key),
-        sprite = SPR[g.type];
-      px(x - 1, yy, 23, 32, lit ? '#50472e' : '#343a2d');
-      px(x + 1, yy + 1, 19, 29, lit ? '#635437' : '#2b3128');
-      if (lit && sprite?.frames?.length) ctx.drawImage(sprite.frames[0], x + 1, yy + 2, 19, 26);
-      else if (lit && typeof drawGuardianArchivePortrait === 'function') {
-        const portrait = document.createElement('canvas');
-        portrait.width = 210;
-        portrait.height = 124;
-        drawGuardianArchivePortrait(portrait, g);
-        ctx.drawImage(portrait, 42, 10, 126, 104, x, yy + 2, 21, 26);
-      } else {
-        poly(
-          [
-            [x + 7, yy + 7],
-            [x + 14, yy + 7],
-            [x + 17, yy + 13],
-            [x + 15, yy + 23],
-            [x + 6, yy + 23],
-            [x + 4, yy + 13],
-          ],
-          '#535a43'
-        );
-        px(x + 7, yy + 11, 7, 2, '#79806a');
-        px(x + 9, yy + 23, 3, 3, '#434b35');
-      }
-      px(x, yy + 30, 22, 3, lit ? '#c5a35c' : '#6b6547');
-      px(x + 4, yy + 34, 13, 3, '#a58951');
-      px(x + 7, yy + 35, 7, 1, lit ? '#efd7a3' : '#5a533a');
+  for (let i = 0; i < portraits.length; i++) {
+    const reserve = i >= 10;
+    const row = Math.floor(i / 5);
+    const x = reserve ? 534 + (i - 10) * 33 : 465 + (i % 5) * 25;
+    const y = reserve ? 124 : 154 + row * 41;
+    const width = reserve ? 29 : 23, height = reserve ? 19 : 29;
+    const record = portraits[i];
+    if (reserve && !record) continue;
+    const metal = record?.hitless ? '#f1cb7d' : record?.nightfall ? '#a3a3d2' : record ? '#b38558' : '#575240';
+    px(x - 1, y + 2, width + 2, height, '#1b1917');
+    px(x, y, width, height, metal);
+    px(x + 1, y + 1, width - 2, height - 2, '#221b1b');
+    if (record) {
+      const g = archiveGuardians()[i];
+      const art = archiveGuardianPainting(g, record.hitless, '', record.nightfall);
+      const cropW = (width - 4) / (height - 6) * art.height;
+      ctx.drawImage(art, Math.max(0, (art.width - cropW) / 2), 0, Math.min(cropW, art.width), art.height,
+        x + 2, y + 2, width - 4, height - 6);
+      px(x + 3, y + height - 4, width - 6, 2, metal);
     }
-    px(458, yy + 39, 137, 3, '#b38f56');
-    px(460, yy + 39, 133, 1, '#dbb77a');
+    px(x + width / 2 - 1, y + height + 1, 2, 2, metal);
+  }
+  for (const y of [191, 233]) {
+    px(458, y, 137, 3, '#b38f56');
+    px(460, y, 133, 1, '#dbb77a');
   }
   px(452, 247, 150, 6, '#4b3e2b');
   px(456, 249, 141, 1, '#b1905b');

@@ -571,3 +571,64 @@
     grid-template-columns: 1fr;
   }
 }
+
+.guardian-card canvas {
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+  object-fit: cover;
+}
+.guardian-card.sealed-reserve canvas { filter: none }
+.guardian-card[data-nightfall="true"] { border-color: #8d86b5 }
+.guardian-card[data-nightfall="true"] canvas { box-shadow: inset 0 0 8px #948cbd }
+.guardian-card .archive-chains {
+  --pull: 34px;
+  --tilt: 5deg;
+  position: absolute;
+  inset: 0 0 auto;
+  opacity: 1;
+  z-index: 1;
+  pointer-events: none;
+  background: transparent;
+  animation: archive-chains-break 0.66s ease-in forwards;
+}
+.guardian-card .archive-chain-left { clip-path: inset(0 50% 0 0); --pull: -34px; --tilt: -5deg }
+.archive-chain-right { clip-path: inset(0 0 0 50%) }
+@keyframes archive-chains-break {
+  0%, 18% { transform: translateY(0); opacity: 1 }
+  100% { transform: translate(var(--pull), 47px) rotate(var(--tilt)); opacity: 0 }
+}
+.rush-boon-art {
+  display: block;
+  width: min(100%, 140px);
+  height: auto;
+  margin: 0 auto 12px;
+  image-rendering: pixelated;
+  transition: transform 180ms ease;
+}
+.boon-card:is(:hover, :focus-visible) .rush-boon-art { transform: translateY(-4px) }
+.boon-card[data-boon="heart"]  { background: linear-gradient(155deg, #38222a, #151018 73%) }
+.boon-card[data-boon="fury"]   { background: linear-gradient(155deg, #3c231a, #171019 73%) }
+.boon-card[data-boon="focus"]  { background: linear-gradient(155deg, #283238, #151321 73%) }
+.boon-card[data-boon="step"]   { background: linear-gradient(155deg, #2c372b, #121916 73%) }
+.boon-card[data-boon="wells"]  { background: linear-gradient(155deg, #263347, #101924 73%) }
+.boon-card[data-boon="crown"]  { background: linear-gradient(155deg, #413125, #18121b 73%) }
+.guardian-power-card {
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-color: #b99b6e;
+}
+.guardian-power-card > canvas { width: 32px; height: 32px; flex: 0 0 32px }
+.guardian-power-card b { color: #eed9a7 }
+@media (prefers-reduced-motion: reduce) {
+  .guardian-card .archive-chains { animation-duration: 1ms }
+  .rush-boon-art { transition: none }
+}
+
+.guardian-card .archive-nightfall-toggle {
+  margin-top: 6px;
+  border-color: #74678e;
+  color: #d3c3ef;
+  background: #201c2f;
+}
+.guardian-card .guardian-hitless[hidden] { display: none }

@@ -483,7 +483,7 @@ function renderArchiveBuildCatalog() {
     );
 }
 function openGuardianPracticeBuild(key, difficulty = 'standard', from = 'guardianArchive') {
-  const g = GUARDIAN_ROSTER.find((o) => o.key === key);
+  const g = archiveGuardians().find((o) => o.key === key);
   if (
     !g ||
     !guardianUnlocked(g) ||
@@ -548,7 +548,7 @@ function installArchiveBuildSelector() {
     };
   const change = archiveBuildButton('CHANGE BUILD', 'guardianChangeBuild', () => {
     const gm = G.run?.guardianMode,
-      g = GUARDIAN_ROSTER[gm?.index];
+      g = archiveGuardians()[gm?.index];
     if (G.run?.mode === 'practice' && g)
       openGuardianPracticeBuild(g.key, gm.difficulty, 'guardianModeResult');
   });

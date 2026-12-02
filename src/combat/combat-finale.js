@@ -99,7 +99,7 @@ killEnemy = function (e) {
   if (!e || e.dead) return combatFinaleKillEnemy(e);
   const result = combatFinaleKillEnemy(e);
   if (e.dead) {
-    combatFinaleDeath(e);
+    if (!e.isBoss) combatFinaleDeath(e);
     combatFinaleCheckRoom(e);
   }
   return result;

@@ -150,7 +150,7 @@ const BLESSING_ICON_CARD = {
   constellationCage: 'constellation',
   seventhConstellation: 'constellation',
   hailstone: 'crystalRain',
-  stormCoil: 'coil',
+  stormCoil: 'conductor',
   faultline: 'fault',
   lanternMoths: 'moth',
   sawHalo: 'saw',
@@ -234,6 +234,7 @@ const BLESSING_ICON_MATERIAL = {
   dawn: 'gold',
   spool: 'copper',
   coil: 'bronze',
+  conductor: 'dusk',
   sevenFlames: 'fire',
   eclipse: 'ink',
 };
@@ -247,10 +248,20 @@ function blessingIconKind(card) {
   );
 }
 
+const BLESSING_FACETS = { feather: 'woven', spool: 'woven', book: 'woven', thread: 'woven', roots: 'woven' };
+function blessingFacetColor(body, light) {
+  return '#' + [1, 3, 5].map((i) => {
+    const a = parseInt(body.slice(i, i + 2), 16);
+    const b = parseInt(light.slice(i, i + 2), 16);
+    return Math.round(a + (b - a) * 0.28).toString(16).padStart(2, '0');
+  }).join('');
+}
+
 function paintBlessingGlyph(kind) {
   const size = 32,
     pixels = new Array(size * size);
   const [shade, dark, body, light, glint] = BLESSING_MATERIALS[BLESSING_ICON_MATERIAL[kind]];
+  const facet = blessingFacetColor(body, light);
   const ink = '#24202a',
     ember = '#ef8548',
     wick = '#ffda8f',
@@ -1189,6 +1200,18 @@ function paintBlessingGlyph(kind) {
       face(light, 12, 24, 24, 18, 27, 21, 17, 26);
       path('#cf7d67', 1, 21, 26, 24, 28, 29, 26);
       break;
+    case 'conductor':
+      face(shade, 4, 27, 9, 23, 23, 23, 28, 27, 24, 29, 8, 29);
+      path(body, 1, 7, 26, 11, 24, 22, 24, 25, 26);
+      face(dark, 11, 24, 13, 12, 10, 7, 16, 2, 22, 7, 19, 12, 21, 24);
+      face(body, 14, 22, 14, 12, 12, 7, 16, 4, 20, 7, 17, 12, 18, 22);
+      path(glint, 1, 16, 6, 15, 12, 16, 18);
+      path(light, 1, 10, 14, 21, 17, 11, 20, 22, 22);
+      path(dark, 1, 5, 18, 8, 15, 10, 17);
+      path(light, 1, 3, 21, 7, 18, 5, 15, 10, 12);
+      path(light, 1, 21, 9, 25, 11, 24, 14, 28, 16);
+      box(glint, 16, 5, 1, 2);
+      break;
     case 'coil':
       box(shade, 10, 23, 12, 4);
       box(body, 7, 26, 18, 2);
@@ -1244,8 +1267,16 @@ function paintBlessingGlyph(kind) {
   for (let y = 1; y < size - 1; y++)
     for (let x = 1; x < size - 1; x++) {
       const i = y * size + x;
-      const color =
-        pixels[i] || (pixels[i - 1] || pixels[i + 1] || pixels[i - size] || pixels[i + size] ? '#1d1921' : null);
+      let color = pixels[i];
+      if (color === body) {
+        const bevel = (x * 3 + y * 5) % 9;
+        if (!pixels[i - size] && y < 24) color = light;
+        else if (pixels[i + size] === shade && bevel < 4) color = dark;
+        else if (pixels[i - size] === light && bevel < 3) color = light;
+        else if (pixels[i - 1] === body && pixels[i + 1] === body && bevel === 0)
+          color = BLESSING_FACETS[kind] === 'woven' ? dark : facet;
+      }
+      color ||= pixels[i - 1] || pixels[i + 1] || pixels[i - size] || pixels[i + size] ? '#1d1921' : null;
       if (color) {
         ctx.fillStyle = color;
         ctx.fillRect(x, y, 1, 1);
