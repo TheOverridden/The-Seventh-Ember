@@ -1431,7 +1431,10 @@ drawBullets = function (ctx) {
 function comboFaultArt(c, f, u, pressure) {
   c.rotate(f.a);
   const reach = Math.min(1, u) * f.reach;
-  const molten = blessingComboActive('magmaFault');
+  const molten = f.variant === 'magma';
+  const charged = f.variant === 'thunder';
+  const branch = f.variant === 'rupture';
+  const crest = molten ? '#ffbd77' : charged ? '#d9d4ff' : branch ? '#e0b58c' : '#d4b88a';
   const step = pressure > 0.58 ? 23 : 15;
   c.beginPath();
   c.moveTo(0, 0);
@@ -1442,17 +1445,27 @@ function comboFaultArt(c, f, u, pressure) {
   c.lineWidth = 10;
   c.lineJoin = 'bevel';
   c.stroke();
-  c.strokeStyle = molten ? '#e8754b' : '#8d795c';
+  c.strokeStyle = molten ? '#e8754b' : charged ? '#8076c2' : branch ? '#987453' : '#8d795c';
   c.lineWidth = molten ? 3 : 2;
   c.stroke();
   for (let x = 4, i = 0; x < reach; x += step, i++) {
     const width = Math.min(step + 2, reach - x);
     const side = i % 2 ? -1 : 1;
     const y = Math.round(Math.sin(i * 1.8) * 6);
-    const h = Math.max(3, 14 - (reach - x) * 0.055);
+    const h = Math.max(3, (f.branch ? 10 : 14) - (reach - x) * 0.055);
     comboPolygon(c, [[x-4,y], [x+width*.42,y+side*(h+4)], [x+width+4,y+side*7], [x+width,y-4]], '#221b23');
     comboPolygon(c, [[x,y], [x+width*.45,y+side*h], [x+width,y+side*5], [x+width-3,y-1]], molten ? '#a45d46' : '#9e8a6d');
-    comboPolygon(c, [[x,y-1], [x+width*.48,y+side*(h-3)], [x+width,y+side*4], [x+width-3,y-2]], molten ? '#ffc383' : '#d4b88a');
+    comboPolygon(c, [[x,y-1], [x+width*.48,y+side*(h-3)], [x+width,y+side*4], [x+width-3,y-2]], crest);
+    if (charged && i % 3 === 0) {
+      c.strokeStyle = '#cdc5ff';
+      c.lineWidth = 1.5;
+      c.beginPath();
+      c.moveTo(x, y);
+      c.lineTo(x + 6, y - side * 8);
+      c.lineTo(x + 3, y - side * 14);
+      c.lineTo(x + 10, y - side * (18 + Math.round(5 * u)));
+      c.stroke();
+    }
     c.fillStyle = molten ? '#a23d31' : '#342933';
     c.fillRect(Math.round(x+width*.47),y-1, Math.max(2,Math.round(width*.35)), 3);
     if (reach - x < 54) {
@@ -1463,7 +1476,7 @@ function comboFaultArt(c, f, u, pressure) {
 }
 
 function comboWaveArt(c, f, age, pressure, alpha) {
-  const back = age > 0.85;
+  const back = f.max > 0.85 && age > 0.85;
   const radius = f.radius * clamp(back ? 2 - age / 0.85 : age / 0.85, 0, 1);
   if (radius < 3) return;
   const ice = blessingComboActive('permafrost');
@@ -1713,7 +1726,7 @@ function comboDrawEffect(ctx, f) {
       );
     }
     ctx.stroke();
-    ctx.strokeStyle = '#fff5d5';
+    ctx.strokeStyle = f.color || '#fff5d5';
     ctx.lineWidth = 2;
     ctx.stroke();
   } else if (f.type === 'mothDive') {

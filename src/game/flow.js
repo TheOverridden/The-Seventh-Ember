@@ -524,30 +524,7 @@ function update(dt) {
     p.shotT <= 0
   )
     fireVolley();
-  if (p.orbN > 0) {
-    p.orbA += dt * 2.7 * (p.orbitRate || 1);
-    for (let i = 0; i < p.orbN; i++) {
-      const a = p.orbA + (i / p.orbN) * TAU;
-      const ox = p.x + Math.cos(a) * 64,
-        oy = p.y + Math.sin(a) * 64;
-      for (const e of G.enemies) {
-        if (e.dead || e.orbT > 0) continue;
-        if (d2(ox, oy, e.x, e.y) < (e.r + 11) * (e.r + 11)) {
-          e.orbT = 0.35;
-          const crit = chance(p.critC);
-          damageEnemy(
-            e,
-            p.dmg * 0.45 * (p.orbitPower || 1) * (crit ? 2 : 1),
-            Math.atan2(e.y - p.y, e.x - p.x),
-            crit,
-            1,
-            'orbital'
-          );
-          burst(ox, oy, 3, '#ffd88a', 120, 0.25, 2, true);
-        }
-      }
-    }
-  }
+  tickEmberOrbits(p, dt);
   if (interactQueued) {
     interactQueued = false;
     if (G.portal && G.portal.active && d2(p.x, p.y, G.portal.x, G.portal.y) < 80 * 80) descend();
@@ -824,6 +801,32 @@ function bossAI(b, dt, d, dx, dy) {
     }
     burst(b.x, b.y, 16, '#b06cff', 200, 0.5, 2.4, true);
     sfx('roar2');
+  }
+}
+function tickEmberOrbits(p, dt) {
+  if (p.orbN > 0) {
+    p.orbA += dt * 2.7 * (p.orbitRate || 1);
+    for (let i = 0; i < p.orbN; i++) {
+      const a = p.orbA + (i / p.orbN) * TAU;
+      const ox = p.x + Math.cos(a) * 64,
+        oy = p.y + Math.sin(a) * 64;
+      for (const e of G.enemies) {
+        if (e.dead || e.orbT > 0) continue;
+        if (d2(ox, oy, e.x, e.y) < (e.r + 11) * (e.r + 11)) {
+          e.orbT = 0.35;
+          const crit = chance(p.critC);
+          damageEnemy(
+            e,
+            p.dmg * 0.45 * (p.orbitPower || 1) * (crit ? 2 : 1),
+            Math.atan2(e.y - p.y, e.x - p.x),
+            crit,
+            1,
+            'orbital'
+          );
+          burst(ox, oy, 3, '#ffd88a', 120, 0.25, 2, true);
+        }
+      }
+    }
   }
 }
 function updateBullets(dt) {

@@ -60,7 +60,10 @@ function buildHudRefresh() {
     button.classList.add('new-combo');
   } else {
     buildJournal.notices = [];
-    notice.textContent = 'VIEW BUILD';
+    const count = G.run?.blessingCombos?.counts?.faultline || 0;
+    notice.textContent = (isGuardianMode() || hearthTrial?.archiveDifficulty) && blessingRank('faultline')
+      ? 'FAULTLINE · ' + count + ' / 4'
+      : 'VIEW BUILD';
     button.classList.remove('new-combo');
   }
 }

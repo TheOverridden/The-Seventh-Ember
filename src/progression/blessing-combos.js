@@ -18,7 +18,7 @@ const BLESSING_COMBOS = [
     name: 'Stormfront',
     family: 'storm',
     cards: ['firstSpark', 'shockChain'],
-    ds: 'Critical Bolts against frozen or chilled enemies spread frost and lightning to two nearby targets. Once per second per target.',
+    ds: 'Critical Bolts against frozen or chilled enemies chain frost and lightning. Against a lone Guardian, the bolt strikes it again. Once per second per target.',
   },
   {
     id: 'cinderwheel',
@@ -45,6 +45,7 @@ const BLESSING_COMBOS = [
 ];
 const COMBO_BY_ID = Object.fromEntries(BLESSING_COMBOS.map((c) => [c.id, c]));
 function blessingComboActive(id) {
+  if (G.run?.mode === 'rush' && G.run.guardianMode?.rushComboId !== id) return false;
   const combo = COMBO_BY_ID[id];
   return !!combo && combo.cards.every((card) => blessingRank(card) > 0);
 }
@@ -56,9 +57,9 @@ function blessingComboState() {
   if (!Array.isArray(s.effects)) s.effects = [];
   return s;
 }
-function blessingCount(id, every) {
+function blessingCount(id, every, blessing = id) {
   const s = blessingComboState();
-  if (!s || !blessingRank(id)) return false;
+  if (!s || !blessingRank(blessing)) return false;
   const count = (Number.isInteger(s.counts[id]) ? s.counts[id] : 0) + 1;
   s.counts[id] = count % every;
   return count % every === 0;
@@ -129,7 +130,10 @@ function blessingLightning(source, rank = 1, freeze = false) {
     });
     if (freeze) blessingFreeze(target, 0.8);
   }
-  if (targets.length) sfx('stitchPin');
+  if (freeze && source.isBoss && !source.dead && !targets.length) {
+    comboArc(source.x, source.y - 52, source, 0.45 + 0.2 * rank, 'stormfront', '#d6f0ff');
+  }
+  if (targets.length || (freeze && source.isBoss)) sfx('stitchPin');
 }
 const comboDamageEnemy = damageEnemy;
 damageEnemy = function (e, damage, angle, crit, kb, kind = 'shot') {

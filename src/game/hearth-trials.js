@@ -223,8 +223,9 @@ function startHearthTrial(id, tier = 0, archiveDifficulty = null) {
     sweepClock: 12,
     sweepSerial: 0,
   };
-  const up =
-    id === 'stitch' || id === 'constellation'
+  const up = archiveDifficulty
+    ? guardianPracticeBlessings(20)
+    : id === 'stitch' || id === 'constellation'
       ? {
           brightNeedle: 1,
           longThread: 2,
@@ -241,10 +242,12 @@ function startHearthTrial(id, tier = 0, archiveDifficulty = null) {
     ess: 0,
     kills: 0,
     t: 0,
-    revUsed: true,
-    runRevUsed: true,
+    revUsed: !archiveDifficulty,
+    runRevUsed: !archiveDifficulty,
     won: false,
-    forms: { primary: 'emberBolt', flare: 'crownFlare', dash: 'cinderstep' },
+    forms: archiveDifficulty
+      ? normalizeRunForms(save.loadout)
+      : { primary: 'emberBolt', flare: 'crownFlare', dash: 'cinderstep' },
     evolutions: [],
     guardianMode: { trial: true, boons: {}, hits: 0 },
     floorAge: 0,
@@ -372,6 +375,11 @@ function startHearthTrial(id, tier = 0, archiveDifficulty = null) {
     ];
   initHearthTrialEvents();
   if (archiveDifficulty) {
+    META = computeMeta();
+    recalc();
+    initCombat();
+    G.player.hp = G.player.maxHp;
+    G.player.ammo = G.player.magSize;
     hearthTrial.wave = hearthTrial.waves;
     spawnHearthTrialGuardian();
     setTxt('trialResultKicker', 'THE GUARDIAN ARCHIVE');
@@ -614,14 +622,22 @@ function tickHearthTrialEnemies(dt) {
   for (const e of G.enemies) {
     if (e.dead) continue;
     e.hitT = Math.max(0, e.hitT - dt);
+    e.orbT = Math.max(0, e.orbT - dt);
     e.atkT -= dt;
     e.t1 -= dt;
     const target = hearthTrialTarget(e),
       dx = target.x - e.x,
       dy = target.y - e.y,
       distance = Math.hypot(dx, dy) || 1;
-    if (e.isBoss) tickHearthTrialGuardian(e, dt);
-    else {
+    if (e.isBoss) {
+      const speed = e.spd;
+      if (q.archiveDifficulty && e.chilledUntil > G.t) e.spd *= 0.65;
+      try {
+        tickHearthTrialGuardian(e, dt);
+      } finally {
+        e.spd = speed;
+      }
+    } else {
       if (e.frozenUntil > G.t) e.kbx = e.kby = 0;
       else {
         if (e.ai === 'garden') gardenEnemyAI(e, dt, distance, dx, dy, target);
@@ -787,6 +803,11 @@ function updateHearthTrial(dt) {
       burst(rune.x, rune.y, 18, '#d7d0ff', 125, 0.5, 3, true);
       sfx('stitchPin');
     }
+  if (q.archiveDifficulty && !q.guardianAwards) {
+    tickBlessings(dt);
+    tickEmberOrbits(p, dt);
+    if (p.regen > 0) p.hp = Math.min(p.maxHp, p.hp + p.regen * dt);
+  }
   if (q.id === 'stitch' || q.id === 'constellation') tickHearthTrialStitch(dt);
   tickHearthTrialEvents(dt);
   if (q.result) return;
@@ -851,22 +872,25 @@ function tickHearthTrialStitch(dt) {
     }
 }
 function updateHearthTrialShots(dt) {
-  for (let i = G.bullets.length - 1; i >= 0; i--) {
-    const b = G.bullets[i];
-    b.life -= dt;
-    if (hearthTrial.id === 'glasshouse' && b.trialBounces === undefined) b.trialBounces = 1;
-    const steps = Math.max(1, Math.ceil((Math.hypot(b.vx, b.vy) * dt) / 14));
-    for (let step = 0; step < steps && b.life > 0; step++) {
-      moveHearthTrialShot(b, dt / steps);
-      for (const e of G.enemies) {
-        if (e.dead || b.life <= 0) continue;
-        if (d2(e.x, e.y, b.x, b.y) < (e.r + b.r) ** 2) {
-          damageEnemy(e, b.dmg, Math.atan2(b.vy, b.vx), false, 0.35, 'shot');
-          b.life = 0;
+  if (hearthTrial.archiveDifficulty) updateBullets(dt);
+  else {
+    for (let i = G.bullets.length - 1; i >= 0; i--) {
+      const b = G.bullets[i];
+      b.life -= dt;
+      if (hearthTrial.id === 'glasshouse' && b.trialBounces === undefined) b.trialBounces = 1;
+      const steps = Math.max(1, Math.ceil((Math.hypot(b.vx, b.vy) * dt) / 14));
+      for (let step = 0; step < steps && b.life > 0; step++) {
+        moveHearthTrialShot(b, dt / steps);
+        for (const e of G.enemies) {
+          if (e.dead || b.life <= 0) continue;
+          if (d2(e.x, e.y, b.x, b.y) < (e.r + b.r) ** 2) {
+            damageEnemy(e, b.dmg, Math.atan2(b.vy, b.vx), false, 0.35, 'shot');
+            b.life = 0;
+          }
         }
       }
+      if (b.life <= 0) G.bullets.splice(i, 1);
     }
-    if (b.life <= 0) G.bullets.splice(i, 1);
   }
   for (let i = G.ebul.length - 1; i >= 0; i--) {
     const b = G.ebul[i];
@@ -903,12 +927,18 @@ function syncHearthTrialHUD() {
   if (q.guardianAwards) {
     const near = G.portal?.active && d2(p.x, p.y, G.portal.x, G.portal.y) < 80 ** 2;
     T('prompt').classList.toggle('on', !!near);
-    if (near) setTxt('promptTxt', 'RETURN TO THE HEARTH');
+    if (near) setTxt('promptTxt', q.archiveDifficulty ? 'RETURN TO THE ARCHIVE' : 'RETURN TO THE HEARTH');
   }
   setTxt('trialTier', q.spec.tiers[q.tier].name);
   setTxt('trialTitle', q.spec.name);
   setTxt('trialTime', modeTime(q.elapsed));
-  setTxt('trialRule', q.spec.rule);
+  const faultline = G.run?.blessingCombos?.counts?.faultline || 0;
+  setTxt(
+    'trialRule',
+    q.archiveDifficulty && blessingRank('faultline')
+      ? q.spec.rule + ' · Faultline ' + faultline + ' / 4'
+      : q.spec.rule
+  );
   const alive = G.enemies.filter((e) => !e.dead).length,
     objective =
       q.id === 'defense'
@@ -1368,7 +1398,7 @@ render = function () {
 };
 const hearthTrialFireVolley = fireVolley;
 fireVolley = function () {
-  if (!isHearthTrial()) return hearthTrialFireVolley();
+  if (!isHearthTrial() || hearthTrial.archiveDifficulty) return hearthTrialFireVolley();
   const p = G.player,
     q = hearthTrial;
   if (G.state !== 'playing' || q.id === 'flare' || p.dashT > 0 || p.reloadT > 0 || p.meleeWindT > 0)
@@ -1416,7 +1446,7 @@ fireVolley = function () {
 const hearthTrialStrike = strikeMelee;
 const hearthTrialBeginMelee = beginMelee;
 beginMelee = function () {
-  if (!isHearthTrial()) return hearthTrialBeginMelee();
+  if (!isHearthTrial() || hearthTrial.archiveDifficulty) return hearthTrialBeginMelee();
   const p = G.player;
   if (G.state !== 'playing' || hearthTrial.id === 'crossfire' || p.meleeCdT > 0 || p.dashT > 0)
     return false;
@@ -1428,7 +1458,7 @@ beginMelee = function () {
 };
 const hearthTrialBeginReload = beginReload;
 beginReload = function () {
-  if (!isHearthTrial()) return hearthTrialBeginReload();
+  if (!isHearthTrial() || hearthTrial.archiveDifficulty) return hearthTrialBeginReload();
   const p = G.player;
   if (
     G.state !== 'playing' ||
@@ -1442,7 +1472,7 @@ beginReload = function () {
   return true;
 };
 strikeMelee = function () {
-  if (!isHearthTrial()) return hearthTrialStrike();
+  if (!isHearthTrial() || hearthTrial.archiveDifficulty) return hearthTrialStrike();
   const p = G.player;
   p.meleeHitT = MELEE.swing;
   if (hearthTrial.id === 'stitch' || hearthTrial.id === 'constellation') {
@@ -1461,7 +1491,7 @@ strikeMelee = function () {
 };
 const hearthTrialPin = starstitchPin;
 starstitchPin = function (x, y, target = null) {
-  if (!isHearthTrial()) return hearthTrialPin(x, y, target);
+  if (!isHearthTrial() || hearthTrial.archiveDifficulty) return hearthTrialPin(x, y, target);
   const s = expansionState(),
     near = s.pins.find((pin) => d2(pin.x, pin.y, x, y) < 22 ** 2);
   if (near) near.life = 22;
@@ -1474,7 +1504,7 @@ starstitchPin = function (x, y, target = null) {
 };
 const hearthTrialCollapse = starstitchCollapse;
 starstitchCollapse = function () {
-  if (!isHearthTrial()) return hearthTrialCollapse();
+  if (!isHearthTrial() || hearthTrial.archiveDifficulty) return hearthTrialCollapse();
   const s = expansionState(),
     lines = starstitchLines();
   if (!lines.length) return false;
@@ -1491,7 +1521,7 @@ starstitchCollapse = function () {
 };
 const hearthTrialDamage = damageEnemy;
 damageEnemy = function (e, amount, angle = 0, crit = false, kb = 1, kind = 'shot') {
-  if (!isHearthTrial()) return hearthTrialDamage(e, amount, angle, crit, kb, kind);
+  if (!isHearthTrial() || hearthTrial.archiveDifficulty) return hearthTrialDamage(e, amount, angle, crit, kb, kind);
   if (e.dead || !e.trialEnemy || hearthTrial.result) return;
   if (
     (hearthTrial.id === 'stitch' || hearthTrial.id === 'constellation') &&
@@ -1557,6 +1587,13 @@ const hearthTrialHurt = hurtPlayer;
 hurtPlayer = function (amount, x, y) {
   if (!isHearthTrial()) return hearthTrialHurt(amount, x, y);
   const p = G.player;
+  if (hearthTrial.archiveDifficulty) {
+    const attempted = G.state === 'playing' && p.hitCd <= 0 && p.dashT <= 0 && !hearthTrial.result;
+    if (attempted) hearthTrial.hits++;
+    const result = hearthTrialHurt(amount, x, y);
+    if (attempted && p.hitCd <= 0 && !hearthTrial.result) hearthTrial.hits--;
+    return result;
+  }
   if (G.state !== 'playing' || p.hitCd > 0 || p.dashT > 0 || hearthTrial.result) return;
   p.hp -= Math.max(1, Math.round(amount));
   p.hitCd = 0.72;

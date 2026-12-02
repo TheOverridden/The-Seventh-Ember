@@ -30,8 +30,16 @@ blessingComboState = function () {
         f.max <= 8
     )
     .slice(-24);
+  const quakeHits = new Map();
   for (const f of s.fields) {
     f.hit = Array.isArray(f.hit) ? f.hit.filter(Number.isInteger).slice(0, 200) : [];
+    if (f.type === 'quake' && Number.isInteger(f.fault)) {
+      const shared = quakeHits.get(f.fault);
+      if (shared) {
+        for (const id of f.hit) if (!shared.includes(id)) shared.push(id);
+        f.hit = shared;
+      } else quakeHits.set(f.fault, f.hit);
+    }
     f.tick = Number.isFinite(f.tick) ? f.tick : 0;
     f.a = Number.isFinite(f.a) ? f.a : 0;
     f.rank = Number.isFinite(f.rank) ? clamp(f.rank, 1, 3) : 1;
@@ -106,7 +114,7 @@ function comboCrescent(a, power) {
     life: 1.5,
   });
 }
-function comboArc(x, y, target, power, kind = 'comboLightning') {
+function comboArc(x, y, target, power, kind = 'comboLightning', color = '#eef7ff') {
   damageEnemy(
     target,
     G.player.dmg * power,
@@ -115,7 +123,7 @@ function comboArc(x, y, target, power, kind = 'comboLightning') {
     0.15,
     kind
   );
-  blessingEffect({ type: 'arc', x, y, x2: target.x, y2: target.y, color: '#eef7ff', max: 0.38 });
+  blessingEffect({ type: 'arc', x, y, x2: target.x, y2: target.y, color, max: 0.38 });
 }
 function comboStitchPulse(power) {
   const lines = starstitchLines();
@@ -174,14 +182,24 @@ function comboCallMeteor() {
 function comboFissure(a) {
   const p = G.player,
     rank = blessingRank('faultline'),
-    turns = blessingComboActive('rupture') ? [-0.3, 0, 0.3] : [0];
+    split = blessingComboActive('rupture'),
+    magma = blessingComboActive('magmaFault'),
+    thunder = blessingComboActive('thunderquake'),
+    turns = split ? [0, -0.43, 0.43] : [0],
+    state = blessingComboState(),
+    fault = (state.serial = (Math.floor(state.serial) || 0) + 1),
+    hit = [];
   for (const turn of turns)
     comboField('quake', p.x, p.y, {
       life: 0.85,
       a: a + turn,
       rank,
-      power: 1.8 + 0.5 * (rank - 1),
-      reach: 300,
+      power: (1.8 + 0.5 * (rank - 1)) * (split ? 1.22 : 1),
+      reach: turn ? 255 : 300,
+      fault,
+      hit,
+      variant: magma ? 'magma' : thunder ? 'thunder' : split ? 'rupture' : 'stone',
+      branch: !!turn,
     });
   sfx('break');
 }
@@ -231,6 +249,13 @@ damageEnemy = function (e, damage, angle, crit, kb, kind = 'shot') {
     for (let i = 0; i < 6; i++)
       comboShot(e.x, e.y, (i * TAU) / 6, 0.45, 'moonSplinter', { r: 4, life: 0.55, pierce: 1 });
     blessingEffect({ type: 'bloodMoon', x: e.x, y: e.y, radius: 65, max: 0.55 });
+  }
+  if (e.isBoss && !e.dead &&
+      (isGuardianMode() || hearthTrial?.archiveDifficulty) &&
+      (kind === 'shot' || kind === 'melee') &&
+      blessingCount('lanternMothGuardianHits', 10, 'lanternMoths')) {
+    if (blessingComboActive('soulLantern')) comboSoulLantern(e, s);
+    else comboMoths();
   }
   if (kind !== 'shot') return result;
   if (blessingCount('hailstone', 5))
@@ -327,13 +352,17 @@ killEnemy = function (e) {
   if (was || !e?.dead || !G.run) return result;
   if (blessingCount('lanternMoths', 10)) comboMoths();
   const s = blessingComboState();
-  if (e.elite && blessingComboActive('soulLantern') && !(s.soulUntil > G.t)) {
-    s.soulUntil = G.t + 6;
-    comboMoths();
-    blessingBurst(e.x, e.y, 125, G.player.dmg * 1.6, 'soulLantern', '#fff3bd');
-  }
+  if (e.elite && blessingComboActive('soulLantern')) comboSoulLantern(e, s);
   return result;
 };
+
+function comboSoulLantern(e, state) {
+  if (state.soulUntil > G.t) return;
+  state.soulUntil = G.t + 6;
+  comboMoths();
+  blessingBurst(e.x, e.y, 125, G.player.dmg * 1.6, 'soulLantern', '#fff3bd');
+}
+
 function comboTickField(f, dt) {
   const p = G.player;
   f.t -= dt;
@@ -358,6 +387,12 @@ function comboTickField(f, dt) {
         if (blessingComboActive('cageOfStars') && !e.dead) {
           starstitchPin(e.x, e.y, e);
         }
+      }
+      const loneGuardian = targets.length === 1 && targets[0].isBoss && targets[0];
+      if (loneGuardian && blessingComboActive('forkedStorm')) {
+        for (const side of [-1, 1])
+          if (!loneGuardian.dead)
+            comboArc(f.x + side * 17, f.y - 23, loneGuardian, f.power * 0.35, 'forkedStorm', '#bca6e7');
       }
       if (targets.length) {
         if (blessingComboActive('cageOfStars')) comboStitchPulse(0.35);
@@ -389,21 +424,22 @@ function comboTickField(f, dt) {
       ) {
         f.hit.push(e.uid);
         damageEnemy(e, p.dmg * f.power, f.a, false, 0.7, 'faultline');
-        if (blessingComboActive('thunderquake'))
-          for (const target of comboTargets(e.x, e.y, 190)
-            .filter((q) => q !== e)
-            .slice(0, 2)) {
-            comboArc(e.x, e.y, target, 0.6);
-          }
+        if (blessingComboActive('thunderquake')) {
+          const targets = comboTargets(e.x, e.y, 190).filter((q) => q !== e).slice(0, 2);
+          for (const target of targets) comboArc(e.x, e.y, target, 0.6, 'thunderquake', '#c6c5ff');
+          if (!targets.length && e.isBoss && !e.dead)
+            comboArc(x - Math.cos(f.a) * 35, y - Math.sin(f.a) * 35 - 27, e, 0.6, 'thunderquake', '#c6c5ff');
+        }
       }
     if (blessingComboActive('magmaFault') && f.tick <= 0) {
       f.tick = 0.17;
       comboField('magma', x, y, { life: 3, radius: 37, power: 0.22 });
     }
   } else if (f.type === 'wave') {
-    const back = f.age > 0.85,
+    const past = Math.max(0, f.age - dt),
+      back = f.max > 0.85 && f.age > 0.85,
       r = f.radius * clamp(back ? 2 - f.age / 0.85 : f.age / 0.85, 0, 1),
-      old = f.radius * clamp(back ? 2 - (f.age - dt) / 0.85 : (f.age - dt) / 0.85, 0, 1);
+      old = f.radius * clamp(back && past > 0.85 ? 2 - past / 0.85 : past / 0.85, 0, 1);
     if (back && !f.returning) {
       f.returning = true;
       f.hit = [];
@@ -485,6 +521,12 @@ function comboTickField(f, dt) {
     if (blessingComboActive('starforge')) {
       const survivors = comboTargets(f.x, f.y, f.radius).slice(0, 2);
       for (const e of survivors) starstitchPin(e.x, e.y, e);
+      if (survivors.length === 1) {
+        const e = survivors[0];
+        const anchor = safePosition(G.world, e.x + (e.x < G.player.x ? 52 : -52), e.y, 6);
+        if (anchor && !expansionState().pins.some((p) => !p.uid && d2(p.x, p.y, anchor.x, anchor.y) < 18 ** 2))
+          starstitchPin(anchor.x, anchor.y);
+      }
       comboStitchPulse(1);
     }
   } else if (f.type === 'moths') {

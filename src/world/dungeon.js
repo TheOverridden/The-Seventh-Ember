@@ -575,6 +575,10 @@ function damageEnemy(e, dmg, ang, isCrit, kbMul) {
     dmg = limitAdaptiveDamage(e, dmg);
     if (dmg <= 0) return;
   }
+  if (e.crucible && hearthTrial?.archiveDifficulty) {
+    dmg = hearthGuardianDamage(e, dmg);
+    if (dmg <= 0) return;
+  }
   e.hp -= dmg;
   if (adaptive) recordAdaptiveDamage(e, dmg);
   e.hitT = 0.13;

@@ -63,7 +63,7 @@ const COMBO_BLESSINGS = [
     w: 5,
     minFloor: 24,
     icon: 'feather',
-    ds: 'Every tenth kill summons three moths. After circling you, each restores 1 health per rank',
+    ds: 'Summon three moths every 10 kills. In Archive and Boss Rush, every 10 Bolt or Flare hits on a Guardian also summon a flock. Each moth heals 1 per rank.',
   },
   {
     id: 'sawHalo',
@@ -124,7 +124,7 @@ const COMBO_RECIPES = [
     name: 'Forked Storm',
     cards: ['stormCoil', 'patientAim'],
     family: 'storm',
-    ds: 'Each conductor strikes up to three enemies instead of one.',
+    ds: 'Each conductor strikes up to three enemies. Unused forks strike a lone Guardian for 35% of the conductor’s damage each.',
   },
   {
     id: 'ballLightning',
@@ -138,7 +138,7 @@ const COMBO_RECIPES = [
     name: 'Thunderquake',
     cards: ['faultline', 'patientAim'],
     family: 'stone',
-    ds: 'Each fissure hit arcs an extra 60% damage to two nearby enemies.',
+    ds: 'Each fissure hit arcs for 60% damage to up to two nearby enemies. Against a lone Guardian, lightning strikes it for an extra 60%.',
   },
   {
     id: 'magmaFault',
@@ -152,7 +152,7 @@ const COMBO_RECIPES = [
     name: 'Rupture',
     cards: ['faultline', 'gravityFlare'],
     family: 'stone',
-    ds: 'Flare pulls enemies toward its aim and fissures fork into three paths.',
+    ds: 'Flare pulls ordinary enemies toward its aim. Every fourth Flare forks into three wide faults that hit harder.',
   },
   {
     id: 'tidalBore',
@@ -257,7 +257,7 @@ const COMBO_RECIPES = [
     name: 'Soul Lantern',
     cards: ['lanternMoths', 'starfall'],
     family: 'moth',
-    ds: 'Elite kills summon a flock immediately and release a 160% starburst. Once every 6s.',
+    ds: 'Elite kills or every tenth Bolt or Flare hit against an Archive Guardian summon a flock and release a 160% starburst. Once every 6s.',
   },
   {
     id: 'prismChoir',
@@ -271,7 +271,7 @@ const COMBO_RECIPES = [
     name: 'Starforge',
     cards: ['brightNeedle', 'meteorCore'],
     family: 'stitch',
-    ds: 'Meteor impacts pin up to two survivors into Starstitch and send a 100% damage pulse along connected strands.',
+    ds: 'Meteor impacts pin two survivors, or one survivor and the ground, then send a 100% damage pulse through the strands.',
   },
   {
     id: 'stormstep',
