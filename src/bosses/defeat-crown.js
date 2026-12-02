@@ -124,9 +124,9 @@ function drawTyrantFall(c, art, t) {
   const slam = crownTime(t, 0.25, 0.5);
   const settle = crownTime(t, 0.5, 0.68);
   const drop = slam * slam * 21 - 4.5 * Math.sin(settle * Math.PI);
-  crownShadow(c, 0, 48, 45 + 18 * buckle, 9, 0.54 * (1 - crownTime(t, 0.8, 0.99)));
+  crownShadow(c, 0, 48, 45 + 18 * buckle, 9, 0.54);
   c.save();
-  c.globalAlpha *= 1 - crownEase(crownTime(t, 0.71, 0.95));
+  c.globalAlpha *= 1 - 0.25 * crownEase(crownTime(t, 0.52, 0.76));
   for (let j = 0; j < 2; j++) {
     const side = 2 * j - 1;
     crownPart(c, art.pieces[3 + j], side * 29, 46, side * 9 * buckle, 0, side * 0.24 * buckle);
@@ -143,7 +143,7 @@ function drawTyrantFall(c, art, t) {
   const x = fly * 61 + bounce * 9;
   const y = 94 * fly - 61 * (4 * fly * (1 - fly)) - 9 * Math.sin(bounce * Math.PI);
   c.save();
-  c.globalAlpha *= 1 - crownEase(crownTime(t, 0.82, 0.995));
+  c.globalAlpha *= 1 - 0.28 * crownEase(crownTime(t, 0.72, 0.88));
   crownPart(c, art.pieces[2], 0, -47, x, y, -fly * 1.72 + bounce * 0.25);
   c.restore();
   crownImpact(c, 4, 46, crownTime(t, 0.5, 0.79), 34);
@@ -178,16 +178,18 @@ function drawKeeperFall(c, art, t) {
   }
   c.restore();
   for (let i = 0; i < 8; i++) {
-    const a = ring + (i * Math.PI) / 4;
+    const rotate = crownEase(crownTime(t, 0.03, 0.54));
+    const a = ring + (i * Math.PI) / 4 + rotate * 0.55;
     const delay = ((i * 3) % 8) * 0.026;
     const p = crownTime(t, 0.08 + delay, 0.51 + delay);
     const s = crownEase(p);
-    const px = Math.cos(a) * 42,
-      py = Math.sin(a) * 42;
-    const dx = Math.cos(a) * (43 + (i % 3) * 6) * s;
-    const dy = (27 - py * 0.59 + Math.sin(a) * 9) * s - Math.sin(Math.PI * p) * (13 + (i % 3) * 5);
+    const original = ring + (i * Math.PI) / 4;
+    const px = Math.cos(original) * 42,
+      py = Math.sin(original) * 42;
+    const dx = Math.cos(a) * (42 + 42 * s) - px;
+    const dy = Math.sin(a) * (42 - s * 19) + s * 19 - py;
     c.save();
-    c.globalAlpha *= 1 - crownEase(crownTime(t, 0.66 + delay / 2, 0.94));
+    c.globalAlpha *= 1 - crownEase(crownTime(t, 0.71 + delay / 2, 0.97));
     crownPart(c, art.vanes[i], px, py, dx, dy, (i % 2 ? 1 : -1) * 0.68 * s, 1 - 0.6 * s);
     c.restore();
   }
@@ -324,7 +326,7 @@ function drawUncountedFall(c, art, t) {
       y,
       x * 1.03 * u,
       y * 0.7 * u,
-      (i % 2 ? 1 : -1) * u * 0.4 + end * 1.3
+      (i % 2 ? 1 : -1) * u * 0.4 + end * 0.35
     );
     c.restore();
   }
@@ -371,7 +373,7 @@ function drawCrucibleFall(c, art, t) {
   const bx = art.pose.bodyX + 8 * dismount,
     by = art.pose.bodyY + art.bob + 25 * dismount;
   c.save();
-  c.globalAlpha *= 1 - crownEase(crownTime(t, 0.79, 0.995));
+  c.globalAlpha *= 1 - 0.22 * crownEase(crownTime(t, 0.8, 1));
   crownShadow(c, 0, 39, 54, 8, 0.55);
   for (const side of [-1, 1]) {
     const knee = side * (39 + fold * 9);
@@ -394,8 +396,12 @@ function drawCrucibleFall(c, art, t) {
       side = p.x < 0 ? -1 : 1;
     const u = crownTime(t, 0.055 + i * 0.088, 0.38 + i * 0.088);
     const impact = crownTime(t, 0.38 + i * 0.088, 0.58 + i * 0.088);
-    const x = p.x + side * 11 * u;
-    const y = p.y + (Math.max(34, p.y + 6) - p.y) * u * u - 6 * Math.sin(impact * Math.PI);
+    const clock = crownTime(t, 0.3, 0.82) * 3;
+    const strike =
+      (i % 2 ? Math.max(0, 1 - Math.abs(clock - 1.9)) : Math.max(0, 1 - Math.abs(clock - 1))) ** 2;
+    const x = p.x + (side * 49 - p.x) * u - side * strike * 36;
+    const y =
+      p.y + (Math.max(31, p.y + 6) - p.y) * u * u - 28 * strike + 8 * Math.sin(impact * Math.PI);
     if (u < 0.7) {
       c.save();
       c.globalAlpha *= 1 - crownTime(u, 0.3, 0.7);

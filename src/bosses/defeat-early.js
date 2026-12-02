@@ -87,26 +87,21 @@ const earlyGuardianDefeats = (() => {
   function warden(c, d, t) {
     let art = artwork.get(d);
     if (!art) artwork.set(d, (art = armor(d.boss)));
-    const kneel = ease(beat(t, 0, 0.32)),
-      fade = 1 - ease(beat(t, 0.78, 1));
-    const hand = beat(t, 0.08, 0.46),
-      landing = Math.min(1, hand / 0.76);
+    const kneel = ease(beat(t, 0.11, 0.52));
+    const salute = ease(beat(t, 0.04, 0.26)),
+      hand = ease(beat(t, 0.46, 0.78));
     const angle = art.angle,
       facing = Math.cos(angle) >= 0 ? 1 : -1;
-    const level = facing > 0 ? 0.08 : Math.PI - 0.08;
+    const level = facing > 0 ? Math.PI / 2 - 0.2 : Math.PI / 2 + 0.2;
     const turn = Math.atan2(Math.sin(level - angle), Math.cos(level - angle));
     c.save();
-    c.globalAlpha *= fade;
     shadow(c, 0, 32, 36 + 9 * kneel, 9);
     c.imageSmoothingEnabled = false;
     c.save();
     const tossX = art.thrown ? art.weapon.x - d.x : 0,
       tossY = art.thrown ? art.weapon.y - d.y : -5;
-    c.translate(
-      tossX + facing * hand * 6,
-      tossY + landing * landing * 37 - 6 * Math.sin(Math.PI * beat(hand, 0.76, 1))
-    );
-    c.rotate(angle + turn * ease(hand));
+    c.translate(mix(tossX, facing * 36, salute), mix(tossY, -22 + hand * hand * 5, salute));
+    c.rotate(angle + turn * salute);
     if (art.thrown) {
       c.scale(0.44, 0.44);
       c.translate(-80, 0);
@@ -117,14 +112,14 @@ const earlyGuardianDefeats = (() => {
       const u = ease(beat(t, 0.015, 0.42)),
         shield = SPR.wardenShield;
       c.save();
-      c.translate(art.shield.x + 14 * u, mix(art.shield.y, 29, u));
+      c.translate(art.shield.x - 6 * u, mix(art.shield.y, 27, u));
       c.rotate(art.shield.rotation + u * 0.83);
       c.scale(1, 1 - 0.45 * u);
       c.drawImage(shield.frames[0], -shield.W, -shield.H, shield.W * 2, shield.H * 2);
       c.restore();
     }
-    const shoulders = beat(t, 0.25, 0.64),
-      helmet = beat(t, 0.36, 0.77);
+    const shoulders = beat(t, 0.4, 0.63),
+      helmet = beat(t, 0.52, 0.76);
     for (let i = 0; i < art.pieces.length; i++) {
       const side = i === 1 ? -1 : 1,
         u = i === 4 ? helmet : shoulders;
@@ -136,9 +131,9 @@ const earlyGuardianDefeats = (() => {
       if (i === 0) scale = 1 - 0.34 * kneel;
       if (i === 1 || i === 2) {
         pivotY = -14;
-        x = side * (17 + i * 3) * ease(u);
-        y = 12 * kneel + 27 * u * u - Math.sin(Math.PI * u) * 9;
-        rotation = side * (0.12 * kneel + u * 0.84);
+        x = side * (5 + i) * ease(u);
+        y = 15 * kneel + 5 * ease(u);
+        rotation = side * (0.06 * kneel + u * 0.26);
       }
       if (i === 3) {
         pivotY = 17;
@@ -147,9 +142,9 @@ const earlyGuardianDefeats = (() => {
       }
       if (i === 4) {
         pivotY = -35;
-        x = -26 * ease(u);
-        y = 11 * kneel + 55 * u * u - 14 * Math.sin(Math.PI * u);
-        rotation = -0.19 * kneel - 0.94 * ease(u) + 0.14 * Math.sin(Math.PI * beat(t, 0.77, 0.88));
+        x = facing * 15 * ease(u);
+        y = 12 * kneel + 15 * ease(u);
+        rotation = facing * (0.18 * kneel + 0.52 * ease(u));
       }
       const pivotX = i === 1 || i === 2 ? side * 27 : 0;
       c.save();
@@ -159,7 +154,7 @@ const earlyGuardianDefeats = (() => {
       c.drawImage(art.pieces[i], -57.2 - pivotX, -61.9 - pivotY, 114.4, 107.8);
       c.restore();
     }
-    const spark = beat(t, 0.28, 0.94);
+    const spark = beat(t, 0.69, 0.93);
     if (spark > 0 && spark < 1) {
       const lift = ease(spark),
         y = 3 - lift * 94,
@@ -277,13 +272,16 @@ const earlyGuardianDefeats = (() => {
   function matriarch(c, d, t) {
     let art = artwork.get(d);
     if (!art) artwork.set(d, (art = flower(d.boss)));
-    const decay = ease(beat(t, 0.16, 0.75)),
-      fade = 1 - ease(beat(t, 0.84, 1)),
+    const decay = ease(beat(t, 0.1, 0.62)),
+      fade = 1 - ease(beat(t, 0.55, 0.75)),
       width = 129,
       height = 103.2;
     c.save();
     c.imageSmoothingEnabled = false;
     c.globalAlpha *= fade;
+    c.beginPath();
+    c.rect(-120, -140, 240, 176);
+    c.clip();
     shadow(c, 0, 26, 38 + decay * 9, 11);
     for (let i = 0; i < 6; i++) {
       const side = i < 3 ? -1 : 1,
@@ -293,7 +291,7 @@ const earlyGuardianDefeats = (() => {
       c.save();
       c.translate(pivotX, pivotY);
       c.rotate(side * u * 0.3);
-      c.scale(1 - u * 0.31, 1 - u * 0.13);
+      c.scale(1 - u * 0.81, 1 - u * 0.7);
       c.drawImage(art.roots[i], -width / 2 - pivotX, -height / 2 - 9 - pivotY, width, height);
       c.restore();
     }
@@ -313,11 +311,11 @@ const earlyGuardianDefeats = (() => {
     }
     c.save();
     c.translate(0, 29);
-    c.scale(1 + decay * 0.09, 1 - decay * 0.52);
+    c.scale(1 - decay * 0.47, 1 - decay * 0.91);
     c.drawImage(art.pieces[0], -width / 2, -height / 2 - 38, width, height);
     c.restore();
     c.save();
-    c.translate(4 * decay, art.faceY + 43 * decay);
+    c.translate(4 * decay, art.faceY + 57 * decay);
     c.rotate(0.62 * decay);
     c.scale(1 - 0.27 * decay, 1 - 0.5 * decay);
     c.drawImage(art.pieces[1], -width / 2, -height / 2 - 9 - art.faceY, width, height);
@@ -378,7 +376,7 @@ const earlyGuardianDefeats = (() => {
     const state = artwork.get(d) || capture(d),
       b = state.body,
       original = state.water;
-    const elapsed = ease(beat(t, 0.11, 0.76));
+    const elapsed = ease(beat(t, 0.08, 0.56));
     const submerged = original.drop + (130 - original.drop) * elapsed * elapsed;
     const level = original.drop > 0 ? 18 : mix(104, 18, ease(beat(t, 0, 0.26)));
     c.save();
@@ -399,7 +397,7 @@ const earlyGuardianDefeats = (() => {
       c.beginPath();
       c.rect(-145, -150, 290, 150 + level);
       c.clip();
-      c.translate(-Math.cos(b.bs.a || 0) * 9 * elapsed, submerged);
+      c.translate((Math.cos(b.bs.a || 0) < 0 ? -1 : 1) * 38 * elapsed, submerged);
       c.rotate((Math.cos(b.bs.a || 0) < 0 ? -1 : 1) * 0.24 * elapsed);
       c.imageSmoothingEnabled = false;
       c.drawImage(surface, -144 / 1.4, -144 / 1.4, 144 / 0.7, 144 / 0.7);
@@ -455,7 +453,7 @@ const earlyGuardianDefeats = (() => {
     let start = artwork.get(d);
     if (!start) artwork.set(d, (start = colossusBodyPose(b)));
     const vent = ease(beat(t, 0.02, 0.3)),
-      fall = ease(beat(t, 0.29, 0.6));
+      fall = 0.3 * ease(beat(t, 0.34, 0.69));
     const settle = Math.sin(Math.PI * beat(t, 0.6, 0.68)),
       cool = ease(beat(t, 0.38, 0.78));
     const surface = COLOSSUS_PIXEL_BODY,
@@ -466,7 +464,7 @@ const earlyGuardianDefeats = (() => {
       right: [mix(start.right[0], 4, fall), mix(start.right[1], 0, fall)],
       brace: mix(start.brace, 18, fall),
       head: mix(start.head, 9, fall),
-      doors: mix(start.doors, 11, vent),
+      doors: mix(mix(start.doors, 13, vent), 0, ease(beat(t, 0.5, 0.72))),
       elbowLeft: mix(start.elbowLeft, 13, vent),
       elbowRight: mix(start.elbowRight, 22, ease(beat(t, 0.16, 0.53))),
       wristLeft: mix(start.wristLeft, 46, fall),
@@ -490,7 +488,7 @@ const earlyGuardianDefeats = (() => {
     }
     art.restore();
     c.save();
-    c.globalAlpha *= 1 - ease(beat(t, 0.81, 1));
+    c.globalAlpha *= 1 - ease(beat(t, 0.45, 0.92)) * 0.17;
     shadow(c, 0, 55, 43 + fall * 6, 9);
     c.save();
     c.translate(0, 59);
@@ -515,7 +513,7 @@ const earlyGuardianDefeats = (() => {
     for (let i = 0; i < 16; i++) {
       const launch = 0.23 + (i % 4) * 0.035,
         u = beat(t, launch, 0.68 + (i % 4) * 0.055);
-      if (u <= 0) continue;
+      if (u <= 0 || u >= 1) continue;
       const side = i % 2 ? -1 : 1,
         x = side * (4 + u * (16 + ((i * 13) % 53)));
       const y = 2 + u * u * (49 + (i % 4) * 4) - Math.sin(Math.PI * u) * (10 + ((i * 7) % 25));
@@ -570,8 +568,8 @@ function drawQuietGuardianFall(c, d, t, paint) {
     });
     quietGuardianFrames.set(d, poses);
   }
-  const second = t > 0.65;
-  const blend = second ? (t - 0.65) / 0.35 : t / 0.65;
+  const second = t > 0.66;
+  const blend = second ? (t - 0.66) / 0.34 : t / 0.66;
   const ease = blend * blend * (3 - 2 * blend);
   const alpha = c.globalAlpha;
   c.save();

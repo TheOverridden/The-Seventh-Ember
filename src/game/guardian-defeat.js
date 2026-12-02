@@ -1,38 +1,111 @@
 const guardianFalls = new WeakMap();
 const fallenGuardians = new WeakSet();
-const fallDurations = {
-  warden: 2.15,
-  matriarch: 2.45,
-  bellkeeper: 2.5,
-  colossus: 2.35,
-  astronomer: 2.45,
-  scribe: 2.45,
-  regents: 2.25,
-  seraph: 2.65,
-  tyrant: 2.65,
-  keeper: 3.05,
-  uncounted: 2.8,
-  trialGuardian: 2.6,
+const guardianFallCuts = {
+  warden: [
+    2.55,
+    [
+      [0.24, 'fallLatch'],
+      [0.73, 'fallIron'],
+    ],
+  ],
+  matriarch: [
+    3.25,
+    [
+      [0.18, 'fallRoots'],
+      [0.7, 'fallBloom'],
+      [0.87, 'fallBloom'],
+    ],
+  ],
+  bellkeeper: [
+    2.9,
+    [
+      [0.33, 'fallWater'],
+      [0.73, 'fallDistantBell'],
+    ],
+  ],
+  colossus: [
+    2.4,
+    [
+      [0.12, 'fallSteam'],
+      [0.58, 'fallLatch'],
+      [0.73, 'fallFurnace'],
+    ],
+  ],
+  astronomer: [
+    2.75,
+    [
+      [0.31, 'fallGlass'],
+      [0.74, 'fallConstellation'],
+    ],
+  ],
+  scribe: [
+    3.05,
+    [
+      [0.28, 'fallPaper'],
+      [0.59, 'fallQuill'],
+      [0.83, 'fallLatch'],
+    ],
+  ],
+  regents: [
+    2.3,
+    [
+      [0.25, 'regentBell'],
+      [0.43, 'regentBell'],
+      [0.58, 'regentBell'],
+    ],
+  ],
+  seraph: [
+    2.8,
+    [
+      [0.27, 'fallChoir'],
+      [0.65, 'fallGust'],
+    ],
+  ],
+  tyrant: [
+    2.2,
+    [
+      [0.19, 'fallIron'],
+      [0.5, 'fallStone'],
+      [0.7, 'fallFurnace'],
+    ],
+  ],
+  keeper: [
+    3.6,
+    [
+      [0.19, 'fallLatch'],
+      [0.45, 'fallGlass'],
+      [0.77, 'fallConstellation'],
+    ],
+  ],
+  uncounted: [
+    2.45,
+    [
+      [0.32, 'fallGust'],
+      [0.9, 'fallLatch'],
+    ],
+  ],
+  trialGuardian: [
+    2.6,
+    [
+      [0.48, 'fallForge'],
+      [0.64, 'fallForge'],
+      [0.77, 'fallForge'],
+    ],
+  ],
 };
-
-const fallSound = {
-  warden: ['fallIron', 0.43],
-  matriarch: ['fallRoots', 0.38],
-  bellkeeper: ['fallWater', 0.43],
-  colossus: ['fallFurnace', 0.42],
-  astronomer: ['fallGlass', 0.39],
-  scribe: ['fallPaper', 0.34],
-  regents: ['fallIron', 0.42],
-  seraph: ['fallChoir', 0.56],
-  tyrant: ['fallFurnace', 0.55],
-  keeper: ['fallGlass', 0.42],
-  uncounted: ['fallChoir', 0.56],
-  trialGuardian: ['fallIron', 0.49],
-};
+const bladeRegentCut = [
+  2.12,
+  [
+    [0.27, 'fallGust'],
+    [0.67, 'fallIron'],
+  ],
+];
 
 function recordGuardianFall(b) {
   const id = b.warden ? 'warden' : b.matriarch ? 'matriarch' : b.bossKey || b.type;
-  if (!Object.hasOwn(fallDurations, id) || !G.world) return;
+  if (!Object.hasOwn(guardianFallCuts, id) || !G.world) return;
+  const [duration, cues] =
+    id === 'regents' && b.twinRole === 'blade' ? bladeRegentCut : guardianFallCuts[id];
   let scene = guardianFalls.get(G.world);
   if (!scene) {
     scene = { falls: [], exit: null, lines: null };
@@ -47,7 +120,9 @@ function recordGuardianFall(b) {
     floor: G.floor,
     time: G.tAll,
     elapsed: 0,
-    duration: fallDurations[id],
+    duration,
+    cues,
+    exitAngle: G.portal ? Math.atan2(G.portal.y - b.y, G.portal.x - b.x) : 0,
   };
   captureGuardianDeathEarly(fall);
   if (typeof captureGuardianDeathMiddle === 'function') captureGuardianDeathMiddle(fall);
@@ -131,10 +206,10 @@ function tickGuardianDeaths(dt) {
   }
   for (const fall of scene.falls) {
     if (fall.elapsed >= fall.duration) continue;
-    const old = fall.elapsed,
-      [sound, beat] = fallSound[fall.id];
-    fall.elapsed = Math.min(fall.duration, old + dt);
-    if (old < fall.duration * beat && fall.elapsed >= fall.duration * beat) sfx(sound);
+    const previous = fall.elapsed / fall.duration;
+    fall.elapsed = Math.min(fall.duration, fall.elapsed + dt);
+    const current = fall.elapsed / fall.duration;
+    for (const [at, sound] of fall.cues) if (previous < at && current >= at) sfx(sound);
   }
   if (!scene.last || scene.last.elapsed < scene.last.duration) return;
   if (!scene.opened) {
@@ -171,7 +246,20 @@ function drawGuardianDeaths(ctx) {
   const scene = guardianFalls.get(G.world);
   if (!scene) return;
   for (const fall of scene.falls) {
-    if (fall.elapsed >= fall.duration || !combatVisualVisible(fall.x, fall.y, 180)) continue;
+    if (!combatVisualVisible(fall.x, fall.y, 204)) continue;
+    if (fall.elapsed >= fall.duration) {
+      if (fall.id === 'uncounted') continue;
+      if (!fall.remains) {
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 408;
+        const ink = canvas.getContext('2d');
+        ink.translate(204, 204);
+        drawAnimatedGuardianFallFrame(ink, fall, 1);
+        fall.remains = canvas;
+      }
+      ctx.drawImage(fall.remains, Math.round(fall.x) - 204, Math.round(fall.y) - 204);
+      continue;
+    }
     ctx.save();
     ctx.translate(Math.round(fall.x), Math.round(fall.y));
     drawGuardianFallFrame(ctx, fall, fall.elapsed / fall.duration);
@@ -191,6 +279,7 @@ function drawAnimatedGuardianFallFrame(ctx, fall, t) {
     typeof drawGuardianDeathCrown === 'function'
   )
     drawGuardianDeathCrown(ctx, fall, t);
+  drawGuardianAftermath(ctx, fall, t);
 }
 
 const resolveFallenGuardian = killBoss;
