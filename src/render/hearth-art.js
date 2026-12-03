@@ -2113,13 +2113,13 @@ function hearthBuildRoom() {
     const width = reserve ? 29 : 23, height = reserve ? 19 : 29;
     const record = portraits[i];
     if (reserve && !record) continue;
-    const metal = record?.hitless ? '#f1cb7d' : record?.nightfall ? '#a3a3d2' : record ? '#b38558' : '#575240';
+    const metal = record?.hitless ? '#f1cb7d' : record ? '#a6af8b' : '#575240';
     px(x - 1, y + 2, width + 2, height, '#1b1917');
     px(x, y, width, height, metal);
     px(x + 1, y + 1, width - 2, height - 2, '#221b1b');
     if (record) {
       const g = archiveGuardians()[i];
-      const art = archiveGuardianPainting(g, record.hitless, '', record.nightfall);
+      const art = archiveGuardianPainting(g, record.hitless, '', true);
       const cropW = (width - 4) / (height - 6) * art.height;
       ctx.drawImage(art, Math.max(0, (art.width - cropW) / 2), 0, Math.min(cropW, art.width), art.height,
         x + 2, y + 2, width - 4, height - 6);

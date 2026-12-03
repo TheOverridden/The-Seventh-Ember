@@ -417,3 +417,62 @@ body.ui-reborn .achievement-menu-btn small {
     transition: none;
   }
 }
+#completionLetter {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  background: #050405;
+  color: #eee0c4;
+  animation: completion-screen .85s both;
+}
+#completionLetter .completion-frame {
+  position: relative;
+  width: min(790px, calc(100% - 36px));
+  padding: clamp(26px, 6vw, 88px);
+  border: 1px solid #674830;
+  background: radial-gradient(ellipse at 50% 0%, #211714 0%, #0d0a0b 62%, #080708 100%);
+  box-shadow: inset 0 0 0 6px #141014, inset 0 0 0 7px #3e2b21, 0 36px 128px #000;
+  animation: completion-frame 1.3s .34s both;
+}
+.completion-frame::before, .completion-frame::after {
+  content: '';
+  position: absolute;
+  top: 16px;
+  width: 26px;
+  height: 26px;
+  border-top: 2px solid #b98751;
+}
+.completion-frame::before { left: 16px; border-left: 2px solid #b98751; }
+.completion-frame::after { right: 16px; border-right: 2px solid #b98751; }
+.completion-seal {
+  width: 58px;
+  height: 58px;
+  margin: 0 0 23px 10px;
+  display: grid;
+  place-items: center;
+  transform: rotate(45deg);
+  border: 1px solid #a67548;
+  box-shadow: inset 0 0 0 5px #171214, 0 0 40px #bf713530;
+}
+.completion-seal b { transform: rotate(-45deg); color: #efc988; font: 32px Georgia, serif; }
+.completion-seal i { position: absolute; inset: 9px; border: 1px solid #755036; }
+#completionLetter article { width: 100%; }
+#completionHeading { color: #f6ca83; margin: 0 0 24px; font: 500 clamp(36px, 6vw, 72px)/1 Georgia, serif; }
+#completionLetter p { font: clamp(17px, 2.6vw, 25px)/1.58 Georgia, serif; margin: 0 0 17px; }
+#completionLetter .completion-signature { color: #ccad8d; margin-top: 26px; }
+#completionContinue { margin-top: 12px; }
+.completion-embers { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }
+#completionLetter.burn-away article { animation: completion-burn .92s .15s ease-in both; }
+#completionLetter.burn-away { animation: completion-out .35s 1.14s both; }
+#completionLetter.quiet, #completionLetter.quiet .completion-frame { animation: none; }
+@keyframes completion-screen { from { opacity: 0; } to { opacity: 1; } }
+@keyframes completion-frame { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: none; } }
+@keyframes completion-burn {
+  0% { opacity: 1; clip-path: inset(0); }
+  39% { color: #e99156; filter: drop-shadow(0 0 9px #db632d); }
+  100% { opacity: 0; clip-path: inset(0 0 100%); transform: translateY(-12px); }
+}
+@keyframes completion-out { to { opacity: 0; } }

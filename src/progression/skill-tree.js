@@ -1,4 +1,4 @@
-const MASTERY_COSTS = [10, 25, 60, 140, 300, 600, 1200, 2200, 4000, 7000, 11000, 16000];
+const MASTERY_COSTS = [10, 25, 60, 140, 300, 600, 1200, 2200, 4000, 5200, 6100, 7000];
 const MASTERY_BRANCHES = [
   {
     key: 'm',
@@ -25,8 +25,8 @@ const MASTERY_BRANCHES = [
       ['Living Furnace', '+10% damage to Ember Bolt and Flare.', { dmg: 0.1 }],
       [
         'Sun in the Hand',
-        'Every eighth Ember Bolt erupts; Flare always releases a light crescent.',
-        { boltNovaEvery: 8, flareWave: true },
+        'Every sixth Ember Bolt erupts. Flare releases a light crescent and deals 20% more damage.',
+        { boltNovaEvery: 6, flareWave: true, flare: 0.2 },
       ],
     ],
   },
@@ -49,7 +49,7 @@ const MASTERY_BRANCHES = [
       ['Patient Coal', 'Regenerate 0.12 health each second.', { regen: 0.12 }],
       ['Old Fire', '+30 maximum health.', { hp: 30 }],
       ['Homeward Heat', 'Descending restores an additional 6% health.', { floorHeal: 0.06 }],
-      ['Second Wind', 'Once per run, refuse death and return at half health.', { revive: true }],
+      ['Second Wind', '+45 maximum health. Once per run, refuse death and return at half health.', { revive: true, hp: 45 }],
     ],
   },
   {
@@ -73,8 +73,8 @@ const MASTERY_BRANCHES = [
       ['One Breath', 'Rekindle 10% faster.', { reload: 0.1 }],
       [
         'Perfect Recall',
-        'Hold two more charges; finishing Rekindle releases a pulse.',
-        { charges: 2, overcharge: 1 },
+        'Hold three more charges. Rekindle 15% faster, with a pulse when it finishes.',
+        { charges: 3, reload: 0.15, overcharge: 1 },
       ],
     ],
   },
@@ -97,7 +97,7 @@ const MASTERY_BRANCHES = [
       ['Roomwide Pull', '+30% pickup reach.', { mag: 0.3 }],
       ['Essence Current', '+8% essence gained.', { ess: 0.08 }],
       ['Second Satellite', 'Begin every descent with another orbiting cinder.', { orbit: 1 }],
-      ['Little Constellation', 'Begin every descent with a third orbiting cinder.', { orbit: 1 }],
+      ['Little Constellation', 'Begin with two more orbiting cinders and gain 35% more pickup reach.', { orbit: 2, mag: 0.35 }],
     ],
   },
   {
@@ -121,8 +121,8 @@ const MASTERY_BRANCHES = [
       ['Last Detail', '+3.5% critical chance.', { crit: 0.035 }],
       [
         'The Open Eye',
-        'Critical hits release a small nova, with a short cooldown.',
-        { critNova: true },
+        'Critical hits deal 30% more damage and release a nova on a short cooldown.',
+        { critNova: true, critPower: 0.3 },
       ],
     ],
   },
@@ -147,8 +147,8 @@ const MASTERY_BRANCHES = [
       ['Cinder Gale', '+5% movement speed.', { speed: 0.05 }],
       [
         'Weightless',
-        '+5% movement speed and stronger knockback resistance.',
-        { speed: 0.05, steady: true },
+        '+9% movement speed and stronger knockback resistance.',
+        { speed: 0.09, steady: true },
       ],
     ],
   },
@@ -173,8 +173,8 @@ const MASTERY_BRANCHES = [
       ['Gone Before Impact', 'Dash travels 10% faster.', { dashSpeed: 0.1 }],
       [
         'Ashen Passage',
-        'Dash leaves a broad burning trail and recovers 8% faster.',
-        { dashTrail: 1, dash: 0.08 },
+        'Dash leaves a broad burning trail and recovers 13% faster.',
+        { dashTrail: 1, dash: 0.13 },
       ],
     ],
   },
@@ -199,8 +199,8 @@ const MASTERY_BRANCHES = [
       ['Golden Draw', 'Greatly improved blessing rarity.', { rarity: 0.03 }],
       [
         'House of Stars',
-        'Improved blessing rarity and +5% essence gained.',
-        { rarity: 0.04, ess: 0.05 },
+        'Improved blessing rarity and +20% Essence gained.',
+        { rarity: 0.06, ess: 0.2 },
       ],
     ],
   },
@@ -272,7 +272,7 @@ TREE_NODES.splice(0, TREE_NODES.length, ...MASSIVE_TREE);
 for (const id of Object.keys(NODE_BY_ID)) delete NODE_BY_ID[id];
 for (const n of TREE_NODES) NODE_BY_ID[n.id] = n;
 
-let MASTERY_TOTAL = TREE_NODES.reduce((sum, n) => sum + n.cost, 0);
+const MASTERY_TOTAL = TREE_NODES.reduce((sum, n) => sum + n.cost, 0);
 const masteryParents = (n) =>
   (n.reqs?.length ? n.reqs : n.req ? [n.req] : []).map((id) => NODE_BY_ID[id]).filter(Boolean);
 nodeState = function (n) {

@@ -435,18 +435,18 @@ function drawArchiveGuardianFall(c, fall, t, paint) {
   const id = fall.id === 'regents' ? fall.boss.twinRole : fall.id;
   const mark = guardianArchiveSeals[id];
   if (!mark) return paint(c, fall, 1);
-  const capture = smooth(0.21, 0.65);
-  if (capture < 1) paint(c, fall, 1);
+  const capture = smooth(0.13, 0.49);
+  if (stamp <= 0.51) paint(c, fall, 1);
 
   const frame = smooth(0.02, 0.33);
   if (!frame) return;
-  const locked = smooth(0.65, 0.98);
+  const locked = smooth(0.59, 0.98);
   const dx = (fall.portraitX ?? fall.x) - fall.x;
   const dy = (fall.portraitY ?? fall.y) - fall.y;
-  const travel = smooth(0.29, 0.89);
+  const travel = smooth(0.55, 0.94);
   const panelY = -17 + locked * 11;
-  const panelW = Math.round(188 - locked * 39);
-  const panelH = Math.round(118 - locked * 25);
+  const panelW = Math.round(272 - locked * 123);
+  const panelH = Math.round(165 - locked * 72);
   const hx = panelW / 2,
     hy = panelH / 2;
   const left = -hx - 24 * (1 - frame),

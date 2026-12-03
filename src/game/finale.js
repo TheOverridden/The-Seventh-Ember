@@ -87,14 +87,6 @@ for (const id of ['regen', 'speed', 'proj']) {
           ? '+7% movement speed'
           : 'Additional Ember Bolt · extra bolts deal 68% damage';
 }
-const DEPTH_COSTS = [10, 25, 60, 140, 300, 600, 1200, 2200, 4000, 7000, 11000, 16000];
-for (const b of MASTERY_BRANCHES)
-  for (let i = 0; i < b.ids.length; i++) {
-    const n = NODE_BY_ID[b.ids[i]];
-    if (n) n.cost = DEPTH_COSTS[i];
-  }
-MASTERY_COSTS.splice(0, MASTERY_COSTS.length, ...DEPTH_COSTS);
-MASTERY_TOTAL = TREE_NODES.reduce((sum, n) => sum + n.cost, 0);
 for (const n of TREE_NODES) {
   if (n.fx?.dmg) {
     n.fx.dmg = Math.round(n.fx.dmg * 150) / 100;
@@ -1498,7 +1490,31 @@ function drawMechanism(ctx, e) {
     ctx.fillStyle = '#343044';
     for (let i = 0; i < 4; i++) ctx.fillRect(-8, -10 + i * 6, 12 - (i % 2) * 4, 2);
   } else if (e.mechanism === 'bastion') {
-    for (let i = -1; i <= 1; i++) ctx.fillRect(i * 12 - 4, -24, 8, 47);
+    ctx.fillStyle = "#16151f";
+    ctx.fillRect(-26, 14, 52, 10);
+    ctx.fillStyle = "#59505a";
+    ctx.fillRect(-24, 15, 48, 3);
+    for (const side of [-1, 1]) {
+      const x = side * 16;
+      ctx.fillStyle = "#252330";
+      ctx.fillRect(x - 7, -25, 14, 39);
+      ctx.fillStyle = "#726566";
+      ctx.fillRect(x - 5, -24, 11, 4);
+      ctx.fillRect(x - 5, -21, 2, 31);
+      ctx.fillStyle = "#a37a63";
+      ctx.fillRect(x - 2, -12, 4, 22);
+      ctx.fillStyle = "#ba8058";
+      ctx.fillRect(x - 1, -11, 2, 6);
+    }
+    ctx.fillStyle = "#312830";
+    ctx.fillRect(-8, -33, 16, 49);
+    ctx.fillStyle = "#b0917e";
+    ctx.fillRect(-7, -32, 14, 3);
+    ctx.fillStyle = "#1d161d";
+    ctx.fillRect(-5, -28, 10, 33);
+    ctx.fillStyle = Math.floor(t * 8) % 4 ? "#d59468" : "#ffe3a8";
+    ctx.fillRect(-1, -21, 2, 18);
+    ctx.fillRect(-4, -14, 8, 3);
   } else {
     ctx.fillRect(-15, -8, 30, 16);
     ctx.fillRect(-5, -26, 10, 28);

@@ -958,9 +958,11 @@ function bakeGardenSprites() {
           if (rad < 7.1) return '#8f5f76';
           return hy < 0 ? '#ddaeb8' : '#a46b82';
         }
-        if (rad > 4.5) return '#ebd7bd';
-        if (Math.abs(Math.abs(hx) - 2) < 1 && hy >= -1 && hy <= 1) return '#f7e6a8';
-        return '#171c22';
+        if (rad > 5.1) return hy < 0 ? '#f1d6bd' : '#bd8990';
+        if (hy >= -1.1 && hy <= 0.8 && Math.abs(Math.abs(hx) - 2.1) < 1.25) return '#f5e7ae';
+        if (Math.abs(hx) < 0.82 && hy > 0 && hy < 2) return '#ba866c';
+        if (hy > 2 && Math.abs(hx) < 2) return '#68434f';
+        return hy < -1 ? '#925e71' : '#472f42';
       }
       const abdomen = (x * x) / (245 + breath * 7 - coil * 10) + ((y - 28) * (y - 28)) / 115;
       if (abdomen < 1.08) {

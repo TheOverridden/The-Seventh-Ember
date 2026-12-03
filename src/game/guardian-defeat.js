@@ -2,7 +2,7 @@ const guardianFalls = new WeakMap();
 const fallenGuardians = new WeakSet();
 const guardianFallCuts = {
   warden: [
-    2.55,
+    3.05,
     [
       [0.46, 'fallLatch'],
       [0.55, 'fallIron'],
@@ -32,14 +32,14 @@ const guardianFallCuts = {
     ],
   ],
   astronomer: [
-    2.75,
+    3.25,
     [
       [0.44, 'fallConstellation'],
       [0.74, 'fallConstellation'],
     ],
   ],
   scribe: [
-    3.05,
+    3.3,
     [
       [0.28, 'fallPaper'],
       [0.59, 'fallQuill'],
@@ -114,7 +114,6 @@ function clearGuardianFightEffects() {
   G.parts = [];
   G.texts = [];
   G.run.cardFields = [];
-  if (G.run.guardianFX) G.run.guardianFX = [];
   const combos = blessingComboState();
   if (combos) {
     combos.fields = [];
@@ -165,7 +164,7 @@ function recordGuardianFall(b) {
     id === 'regents' && b.twinRole === 'blade' ? bladeRegentCut : guardianFallCuts[id];
   const trialArchive = isHearthTrial() && !!hearthTrial.archiveDifficulty;
   const archive = G.run?.mode === 'practice' || trialArchive;
-  const total = duration + (archive ? 1.04 : 0);
+  const total = duration + (archive ? 1.36 : 0);
   if (archive && !trialArchive) countGuardianContact(G.run.guardianMode);
   let scene = guardianFalls.get(G.world);
   if (!scene) {
@@ -193,7 +192,7 @@ function recordGuardianFall(b) {
     cues: archive
       ? [
           ...cues.map(([time, sound]) => [(time * duration) / total, sound]),
-          ...archiveFallCues.map(([time, sound]) => [(duration + 1.04 * time) / total, sound]),
+          ...archiveFallCues.map(([time, sound]) => [(duration + 1.36 * time) / total, sound]),
         ]
       : cues,
     exitAngle: G.portal ? Math.atan2(G.portal.y - b.y, G.portal.x - b.x) : 0,
@@ -234,7 +233,6 @@ function recordGuardianFall(b) {
     );
   if (!isGuardianMode() && !isHearthTrial()) {
     G.run.guardianClearedFloor = G.floor;
-    if (G.floor <= 50 && !G.run.infinite) grantGuardianPower(id);
     descentGuardianComplete();
     const farewell = id + 'After';
     if (

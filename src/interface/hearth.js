@@ -15,7 +15,7 @@ function hearthOpen(tab = 'room') {
   hearthView.from = document.activeElement;
   if (G.state === 'playing') pauseGame(true);
   clearInput();
-  hearthView.tab = ['room', 'trials', 'vows'].includes(tab) ? tab : 'room';
+  hearthView.tab = ['room', 'trials', 'vows', 'portraits'].includes(tab) ? tab : 'room';
   hearthRefresh();
   T('hearth').querySelector('.hearth-content').scrollTop = 0;
   for (const el of [...document.querySelectorAll('.ov.open'), T('cv'), T('hud')]) {
@@ -592,6 +592,33 @@ function hearthRenderVows() {
         .join(' · ')
     : 'Six-binding campaign crown: the gold crest above your fireplace.';
 }
+function hearthRenderPortraits() {
+  const grid = T('hearthPortraits');
+  grid.replaceChildren();
+  for (const guardian of archiveGuardians()) {
+    if (!guardianUnlocked(guardian)) continue;
+    const earned = archivePortraitRecord(guardian);
+    const card = document.createElement('figure');
+    const canvas = document.createElement('canvas');
+    canvas.width = 384;
+    canvas.height = 224;
+    if (earned) canvas.getContext('2d').drawImage(
+      archiveGuardianPainting(guardian, earned.hitless, '', true), 0, 0
+    );
+    else drawSealedArchiveCard(canvas);
+    const caption = document.createElement('figcaption');
+    const name = document.createElement('strong');
+    const state = document.createElement('small');
+    name.textContent = guardian.name;
+    state.textContent = earned ? earned.hitless ? 'HITLESS' : 'ASCENDANT' : 'CLEAR ASCENDANT TO UNLOCK';
+    card.dataset.earned = String(!!earned);
+    card.dataset.hitless = String(!!earned?.hitless);
+    caption.append(name, state);
+    card.append(canvas, caption);
+    grid.append(card);
+  }
+  T('hearthPortraitEmpty').hidden = grid.children.length > 0;
+}
 function hearthRefresh() {
   hearthView.rendered = hearthRevision;
   for (const b of T('hearthTabs').children)
@@ -599,6 +626,7 @@ function hearthRefresh() {
   T('hearthRoomPanel').hidden = hearthView.tab !== 'room';
   T('hearthTrialsPanel').hidden = hearthView.tab !== 'trials';
   T('hearthVowsPanel').hidden = hearthView.tab !== 'vows';
+  T('hearthPortraitPanel').hidden = hearthView.tab !== 'portraits';
   T('hearthBegin').textContent =
     typeof isHearthTrial === 'function' && isHearthTrial()
       ? 'RETURN FROM TRIAL ›'
@@ -609,6 +637,7 @@ function hearthRefresh() {
     hearthCustomize();
     drawHearthRoom(T('hearthCanvas').getContext('2d'), save.motion ? 0 : G.tAll);
   } else if (hearthView.tab === 'trials') hearthRenderTrials();
+  else if (hearthView.tab === 'portraits') hearthRenderPortraits();
   else hearthRenderVows();
 }
 function installHearth() {
@@ -635,7 +664,7 @@ function installHearth() {
   overlay.setAttribute('aria-labelledby', 'hearthTitle');
   overlay.innerHTML = `<section class="hearth-shell">
     <header class="hearth-heading"><div class="hearth-heading-crest" aria-hidden="true"><span></span></div><div><small>THE SEVENTH EMBER</small><h2 id="hearthTitle">The Hearth</h2></div><button class="btn" id="hearthClose" type="button">BACK</button></header>
-    <nav id="hearthTabs"><button data-tab="room" type="button">YOUR HEARTH</button><button data-tab="trials" type="button">TRIAL BOARD</button><button data-tab="vows" type="button">VOW BINDINGS</button></nav>
+    <nav id="hearthTabs"><button data-tab="room" type="button">YOUR HEARTH</button><button data-tab="trials" type="button">TRIAL BOARD</button><button data-tab="vows" type="button">VOW BINDINGS</button><button data-tab="portraits" type="button">ASCENDANT PORTRAITS</button></nav>
     <div class="hearth-content">
       <section id="hearthRoomPanel"><div class="hearth-room-grid">
         <div class="hearth-scene"><div class="hearth-scene-heading"><span>YOUR ROOM</span><small id="hearthRoomStatus"></small></div><div class="hearth-scene-frame"><canvas id="hearthCanvas" width="640" height="360" role="img" aria-label="Your Hearth: a stone fireplace, timber beams, windows, Guardian trophies, and your revolving Ember."></canvas></div><div class="hearth-scene-caption"><div><small>YOUR EMBER</small><strong id="hearthEmberName"></strong></div><button id="hearthBegin" type="button">BEGIN DESCENT ›</button></div><button id="hearthVisitTrials" class="hearth-room-trial-link" type="button"><span class="hearth-link-mark" aria-hidden="true">◆</span><span><strong>Visit the Trial Board</strong><small>Clear special arenas to earn furnishings and Ember finishes.</small></span><span aria-hidden="true">›</span></button></div>
@@ -643,6 +672,7 @@ function installHearth() {
       </div></section>
       <section id="hearthTrialsPanel" hidden><div class="hearth-trials-heading"><div><small>SIXTEEN ARENAS · THREE DIFFICULTIES</small><h3>The Trial Board</h3><p>Every tier raises the stakes. Later arenas push further. Earn rewards on your first clear.</p></div><strong id="hearthTrialCount"></strong></div><div class="hearth-trials-grid"><div id="hearthTrialList" aria-label="Sixteen Hearth trials, ordered by challenge"></div><article id="hearthTrialDetail"></article></div></section>
       <section id="hearthVowsPanel" hidden><p id="hearthVowIntro"></p><div class="hearth-vow-actions"><strong id="hearthVowSummary"></strong><button class="btn" id="hearthAllVows" type="button">BIND ALL SIX</button><button class="btn" id="hearthClearVows" type="button">CLEAR</button></div><div id="hearthVowList"></div><p id="hearthCrowns"></p><p class="hearth-vow-note">Seals and crowns are permanent trophies. Bindings do not increase Essence rewards or apply to Archive practice and Boss Rush.</p></section>
+      <section id="hearthPortraitPanel" hidden><div class="hearth-trials-heading"><div><h3>Ascendant Portraits</h3><p>Beat an Ascendant Guardian to hang its portrait. A hitless victory gilds the frame.</p></div></div><p id="hearthPortraitEmpty" hidden>Defeat a Guardian in the descent to open its Archive record.</p><div id="hearthPortraits"></div></section>
     </div>
   </section>`;
   document.body.appendChild(overlay);

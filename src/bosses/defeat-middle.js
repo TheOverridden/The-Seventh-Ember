@@ -33,123 +33,90 @@ var { captureGuardianDeathMiddle, drawGuardianDeathMiddle } = (() => {
   }
 
   function astronomer(c, s, b, t) {
-    const align = ease(t, 0.06, 0.43),
-      incline = ease(t, 0.22, 0.52),
-      stop = ease(t, 0.69, 0.97);
+    const tilt = ease(t, .12, .53);
+    const lift = ease(t, .24, .78);
+    const dock = ease(t, .57, .92);
     const p = s.pose;
-    const phase = align;
+    const y = -47 * lift + 14 * dock;
     const pose = {
       ...p,
-      ring: p.ring.map((a, i) => {
-        const lock = ease(t, 0.06 + 0.095 * i, 0.32 + 0.092 * i);
-        const target = (i - 1) * 0.17 - stop * 0.3;
-        return a + Math.atan2(Math.sin(target - a), Math.cos(target - a)) * lock;
-      }),
-      tilt: p.tilt.map((v, i) => lerp(v, 7 + i * 3, phase)),
-      plates: lerp(p.plates, -9, align),
-      iris: lerp(p.iris, 5, align),
-      lens: lerp(p.lens, 0, align),
-      focus: lerp(p.focus, 0.42, align),
-      recoil: lerp(p.recoil, 0, align),
-      open: lerp(p.open, 0, stop),
+      ring: p.ring.map((a, i) => a + tilt * (i % 2 ? -1 : 1) * (0.52 + i * 0.23)),
+      tilt: p.tilt.map((v, i) => lerp(v, 13 + i * 2, tilt)),
+      plates: lerp(p.plates, 8, lift),
+      iris: lerp(p.iris, 10, tilt),
+      lens: lerp(p.lens, -8, dock),
+      focus: lerp(p.focus, 0, dock),
+      recoil: lerp(p.recoil, 0, lift),
     };
-    const x = -13 * incline,
-      y = 19 * stop;
-    const beam = ease(t, 0.4, 0.54) * (1 - 0.58 * ease(t, 0.8, 0.98));
-    if (beam > 0) {
-      c.save();
-      c.globalAlpha *= beam;
-      shape(
-        c,
-        [
-          [x - 6, y - 8],
-          [-62, -116],
-          [77, -116],
-          [x + 6, y - 8],
-        ],
-        '#86c6d42d'
-      );
-      path(
-        c,
-        [
-          [x - 5, y - 5],
-          [-58, -114],
-        ],
-        '#c1e1dd',
-        1.5 * beam
-      );
-      path(
-        c,
-        [
-          [x + 5, y - 5],
-          [73, -114],
-        ],
-        '#91c1c8',
-        1.5 * beam
-      );
-      c.restore();
-    }
-    const dock = ease(t, 0.75, 1);
-    if (dock) {
-      shape(
-        c,
-        [
-          [x - 36, 49],
-          [x - 25, 38],
-          [x + 29, 38],
-          [x + 35, 49],
-          [x + 24, 54],
-          [x - 23, 54],
-        ],
-        '#25323c'
-      );
-      path(
-        c,
-        [
-          [x - 32, 48],
-          [x - 23, 41],
-          [x + 27, 41],
-          [x + 31, 47],
-        ],
-        '#7ca5ae',
-        2
-      );
+    const rise = ease(t, .27, .8);
+    if (rise) {
+      const feet = [[-72,41],[-49,32],[-25,39],[0,30],[23,39],[53,31],[72,41]];
+      path(c, feet, "#435263", 2);
+      for (let i = 0; i < feet.length; i++) {
+        const [x, ground] = feet[i];
+        const u = ease(t,.26+i*.031,.64+i*.039);
+        if (!u) continue;
+        const ly = ground - (10 + (i % 2) * 29) * u;
+        shape(c, [[x-5,ground],[x-7,ly],[x,ly-7],[x+6,ly],[x+4,ground]], "#304852");
+        path(c, [[x-3,ground],[x-3,ly],[x,ly-6],[x+4,ly]], "#8ebdc8", 2);
+        if (dock > i * 0.07) path(c, [[x,ly-4],[x*.57, y-8],[0,y-11]], "#b0dee6", 1);
+      }
     }
     c.save();
-    c.translate(Math.round(x), Math.round(y));
-    c.rotate(-incline * 0.18);
+    c.translate(0, Math.round(y));
+    c.rotate(tilt * .72 - dock * .12);
+    c.scale(1 - .24 * dock, 1 - .24 * dock);
     astronomerBodyParts(c, b, pose);
     c.restore();
+    if (dock) {
+      const altitude = y - 51 * dock;
+      path(c, [[-39,y],[0,altitude],[39,y],[0,y+17],[-39,y]], "#cee7e6", 1.5);
+      star(c, 0, altitude, 4 + dock * 2, "#e8ecdc");
+    }
   }
 
   function scribe(c, s, b, t) {
     const p = s.pose;
-    const lay = ease(t, 0.12, 0.36),
-      write = span(t, 0.32, 0.73),
-      close = ease(t, 0.72, 0.98);
-    const nibX = lerp(-49, 57, write),
-      nibY = 46 + Math.sin(write * 6 * Math.PI) * 3;
-    const lean = lay * (1 - close * 0.56);
-    const bodyX = -23 * lean + 24 * close;
-    const dip = Math.sin(write * Math.PI * 7) * Math.sin(write * Math.PI);
-
+    const kneel = ease(t, .08, .33);
+    const write = span(t, .25, .69);
+    const roll = ease(t, .68, .99);
+    const scroll = Math.round(-74 + 151 * write);
+    const y = 40;
+    const back = -24 * kneel - 11 * roll;
+    if (kneel) {
+      const pageWidth = Math.round(152 * kneel);
+      shape(c, [[-76,y-19],[-76+pageWidth,y-11],[-76+pageWidth,y+20],[-76,y+15]], "#60473d");
+      shape(c, [[-73,y-18],[-73+pageWidth,y-15],[-73+pageWidth,y+15],[-73,y+12]], "#cfad83");
+      for (let i = 0; i < write * 16; i++) {
+        const x = -67 + i * 8.6, yy = y + (i % 3) * 4 - 5;
+        path(c, [[x,yy],[x+2,yy-7],[x+5,yy-5],[x+4,yy+4],[x+7,yy+1]], "#803d50", 2);
+      }
+      const end = -74 + 148 * roll;
+      shape(c, [[end-7,y-20],[end+6,y-21],[end+7,y+14],[end+1,y+21],[end-7,y+17]], "#7b5444");
+      path(c, [[end-3,y-15],[end+3,y-16],[end+3,y+14]], "#efc99d", 2);
+    }
     const pose = {
       ...p,
-      fold: lerp(p.fold, 9 + 5 * close, lay),
-      leaves: p.leaves.map((v, i) => lerp(v, Math.sin(i) * 2 + close * 3, lay)),
-      spread: lerp(p.spread, 1, lay),
-      shoulder: lerp(p.shoulder, 4, lay),
-      quill: lerp(p.quill, 0.5 + dip * 0.23 + close * 0.37, lay),
-      quillX: lerp(p.quillX, nibX - bodyX, lay),
-      quillY: lerp(p.quillY, nibY - 11 + dip * 4 - close * 29, lay),
+      fold: lerp(p.fold, 20, kneel),
+      leaves: p.leaves.map((v,i) => lerp(v, 9 * Math.sin(i * 1.2) * (1 - roll), kneel)),
+      spread: lerp(p.spread, -5, roll),
+      shoulder: lerp(p.shoulder, 8, kneel),
+      quillX: lerp(p.quillX, scroll - back, kneel),
+      quillY: lerp(p.quillY, y - 3 - 10 * roll, kneel),
     };
     c.save();
-    c.translate(Math.round(bodyX), Math.round(-3 * lay - 9 * close));
-    c.rotate(-0.09 * lean + 0.19 * close);
+    c.translate(Math.round(back), Math.round(16 * kneel + 20 * roll));
+    c.rotate(-.18 * kneel + .35 * roll);
+    c.scale(1 - .5 * roll, 1 - .63 * roll);
+    c.globalAlpha *= 1 - ease(t,.86,.99);
     scribeBodyParts(c, b, pose);
     c.restore();
+    if (roll > .36) {
+      const x = -74 + 148 * roll;
+      shape(c, [[x-7,y-1],[x+2,y-7],[x+9,y-1],[x+2,y+7]], "#892e46");
+      star(c,x+2,y-1,2,"#ebae93");
+    }
   }
-
   function bladeRegent(c, s, b, t) {
     const salute = ease(t, 0.07, 0.32);
     const turn = ease(t, 0.32, 0.52),
@@ -279,7 +246,7 @@ var { captureGuardianDeathMiddle, drawGuardianDeathMiddle } = (() => {
   function seraph(c, s, b, t) {
     const p = s.pose;
     const brace = ease(t, 0.02, 0.19);
-    const lift = ease(t, 0.28, 0.88);
+    const lift = ease(t, 0.28, 1);
     const beat = span(t, 0.11, 0.76) * Math.PI * 4.6;
     const wing = Math.sin(beat) * (1 - lift);
     const pose = {
@@ -295,13 +262,11 @@ var { captureGuardianDeathMiddle, drawGuardianDeathMiddle } = (() => {
       head: lerp(p.head, -5, brace),
       halo: p.halo + lift * 0.25,
     };
-    if (t < 0.91) {
+    if (t < 1) {
       c.save();
-      c.beginPath();
-      c.rect(-170, -170, 340, 300);
-      c.clip();
-      c.translate(Math.round(39 * lift), Math.round(-p.lift + brace * 8 - lift * 208));
-      c.scale(1 - lift * 0.25, 1 - lift * 0.25);
+      c.translate(Math.round(65 * lift), Math.round(-p.lift + brace * 8 - lift * 98));
+      c.scale(1 - lift * .76, 1 - lift * .76);
+      c.globalAlpha *= 1 - ease(t,.66,1);
       seraphBodyParts(c, b, pose);
       c.restore();
     }

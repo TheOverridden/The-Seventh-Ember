@@ -131,7 +131,7 @@ function bossHazard(type, x, y, a = 0, delay = 0.7, life = 0.35, extra = {}) {
 }
 function bossRingLate(b, count, speed, offset = 0) {
   for (let i = 0; i < count; i++)
-    lateShot(b, offset + (i * TAU) / count, speed, b.dmg * 0.62, b.col);
+    lateShot(b, offset + (i * TAU) / count, speed, b.dmg * 0.62, b.col).guardianShot = b.bossKey;
 }
 function beginBossMove(b, kind, time) {
   const s = b.bs;

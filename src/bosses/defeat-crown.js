@@ -242,6 +242,12 @@ function drawKeeperFall(c, d, t) {
     fold: lerp(start.fold, 0.13, iris),
     core: lerp(start.core, 0, latch),
   };
+  const collapse = crownEase(crownTime(t, .43, .88));
+  const y = 29 * collapse;
+  c.save();
+  c.translate(0, Math.round(y));
+  c.rotate(-.21 * collapse);
+  c.scale(1 + collapse * .08, 1 - collapse * .55);
   const rx = 46 + phase * 3 + iris * 20,
     ry = 46 + phase * 3 - iris * 10;
   crownShadow(c, 0, 29, 44 + iris * 14, 11, 0.53);
@@ -295,6 +301,19 @@ function drawKeeperFall(c, d, t) {
       c.fillRect(84 * latch - 2, 10 * latch - 2, 4, 4);
     }
     c.restore();
+  }
+  c.restore();
+  const drop = crownEase(crownTime(t, .71, 1));
+  if (drop) {
+    const x = Math.round(Math.cos(angle) * 74 * drop);
+    const height = Math.round(32 - 27 * Math.sin(drop * Math.PI));
+    crownShadow(c, x, 37, 8, 3, .58);
+    c.fillStyle = "#965831";
+    c.fillRect(x - 6, height + 1, 12, 6);
+    c.fillStyle = "#ecc188";
+    c.fillRect(x - 4, height, 8, 4);
+    c.fillStyle = "#fff4c2";
+    c.fillRect(x - 2, height - 2, 4, 5);
   }
 }
 

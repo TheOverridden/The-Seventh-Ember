@@ -484,6 +484,7 @@ function enemyShoot(e, ang, spd, dmg) {
     r: 5,
     dmg,
     life: 4.5,
+    guardianShot: e.isBoss ? e.bossKey || e.type : '',
   });
   sfx('eshoot');
 }
@@ -499,6 +500,7 @@ function bossRing(e, n, spd) {
       r: 6,
       dmg: Math.floor(e.dmg * 0.55) + 1,
       life: 6,
+      guardianShot: e.bossKey || e.type,
     });
   }
   sfx('eshoot');

@@ -172,8 +172,9 @@ const earlyGuardianDefeats = (() => {
   function warden(c, d, t) {
     let art = artwork.get(d);
     if (!art) artwork.set(d, (art = armor(d.boss)));
-    const bend = beat(t, 0.075, 0.77);
-    const plant = ease(beat(t, 0.025, 0.46));
+    const buckle = Math.sin(Math.PI * beat(t, 0.035, 0.29));
+    const bend = beat(t, 0.28, 0.65);
+    const plant = ease(beat(t, 0.18, 0.37));
     const { angle, facing } = art;
     const upright = -Math.PI / 2 - facing * 0.07;
     const turn = Math.atan2(Math.sin(upright - angle), Math.cos(upright - angle));
@@ -200,7 +201,7 @@ const earlyGuardianDefeats = (() => {
       c.drawImage(shield.frames[0], -shield.W, -shield.H, shield.W * 2, shield.H * 2);
       c.restore();
     }
-    const contact = Math.sin(Math.PI * beat(t, 0.51, 0.68));
+    const contact = Math.sin(Math.PI * beat(t, 0.57, 0.79));
     if (contact > 0) {
       for (let i = 0; i < 4; i++) {
         const px = -facing * (13 + i * 3 + contact * i * 4);
@@ -208,11 +209,21 @@ const earlyGuardianDefeats = (() => {
       }
     }
     if (bend === 0) {
+      c.save();
+      c.translate(Math.round(-facing * buckle * 9), Math.round(buckle * 4));
+      c.rotate(-facing * buckle * .15);
       c.drawImage(art.upright, -57.2, -61.9, 114.4, 107.8);
+      c.restore();
     } else {
       art.kneeling ||= wardenKneelingFrames(art.stance, facing);
       const frame = Math.round(bend * (art.kneeling.length - 1));
-      c.drawImage(art.kneeling[frame], -83.6, -61.9, 167.2, 114.4);
+      c.drawImage(art.kneeling[frame], -83.6, -57.9, 167.2, 110.4);
+      if (bend > 0.6) {
+        const plate = Math.round(13 * facing);
+        box(c, plate - 7, 13, 12, 3, "#697c88");
+        box(c, plate - 3, 13, 9, 1, "#a8b4a7");
+        box(c, plate + facing * 2, 0, 4, 1, "#d1b28d");
+      }
     }
     c.restore();
   }

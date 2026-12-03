@@ -558,13 +558,85 @@ function requestStart() {
     );
   else startRun();
 }
+function organizeSettings() {
+  if (T('settingsSections')) return;
+  const panel = T('settings').querySelector('.panel');
+  panel.classList.replace('panel', 'settings-workspace');
+  panel.removeAttribute('style');
+  const header = document.createElement('header');
+  header.className = 'settings-heading';
+  const title = document.createElement('h2');
+  title.textContent = 'Settings';
+  title.id = 'settingsHeading';
+  panel.querySelector('.bigword').remove();
+  header.append(title, T('btnSettingsClose'));
+  T('settings').setAttribute('role', 'dialog');
+  T('settings').setAttribute('aria-modal', 'true');
+  T('settings').setAttribute('aria-labelledby', title.id);
+  const row = (id) => T(id)?.closest('.settings-row');
+  const categories = [
+    ['Audio', ['setMusic', 'setMusicVolume', 'setSfx', 'setSfxVolume', 'setDialogueVoice'].map(row)],
+    ['Display & Accessibility', ['setMotion', 'setQuality', 'setTextSpeed'].map(row)],
+    ['Keyboard & Mouse', [panel.querySelector('.keyboard-settings')]],
+    ['Controller & Touch', [row('setTouch'), panel.querySelector('.controller-settings')]],
+    ['Speedrunning', [panel.querySelector('.runner-settings')]],
+    ['Save Data', [T('settingsSave'), T('btnExport').parentElement, panel.querySelector('.settings-reset'), T('saveFile'), T('importReview')]],
+  ];
+  const nav = document.createElement('nav');
+  nav.id = 'settingsSections';
+  nav.setAttribute('aria-label', 'Settings categories');
+  const contents = document.createElement('div');
+  contents.className = 'settings-pages';
+  const select = (index) => {
+    Array.from(nav.children).forEach((tab, i) => {
+      tab.setAttribute('aria-pressed', String(i === index));
+      contents.children[i].hidden = i !== index;
+    });
+    contents.scrollTop = 0;
+  };
+  categories.forEach(([label, rows], index) => {
+    const tab = document.createElement('button');
+    tab.type = 'button';
+    tab.className = 'btn';
+    tab.textContent = label;
+    const section = document.createElement('section');
+    const heading = document.createElement('h3');
+    heading.textContent = label;
+    section.id = 'settingsPage' + index;
+    tab.setAttribute('aria-controls', section.id);
+    if (label !== 'Speedrunning') section.append(heading);
+    section.append(...rows.filter(Boolean));
+    nav.append(tab);
+    contents.append(section);
+    tab.addEventListener('click', () => {
+      if (typeof keyboardCancelBinding === 'function') keyboardCancelBinding(false);
+      if (typeof controller !== 'undefined' && controller.binding) {
+        controller.binding = null;
+        controllerUpdateSettings();
+      }
+      select(index);
+    });
+  });
+  nav.addEventListener('keydown', (event) => {
+    const index = [...nav.children].indexOf(document.activeElement);
+    const direction = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+    if (index < 0 || !direction) return;
+    event.preventDefault();
+    nav.children[(index + direction + nav.children.length) % nav.children.length].click();
+    nav.querySelector('[aria-pressed="true"]').focus();
+  });
+  panel.replaceChildren(header, nav, contents);
+  select(0);
+}
 function openSettings() {
   if (G.state === 'playing') pauseGame(true);
+  organizeSettings();
   syncSettings();
   syncSaveStatus();
   T('btnImport').disabled = G.state !== 'menu';
   T('btnImport').title = G.state !== 'menu' ? 'Return to the title screen to import progress' : '';
   show('settings');
+  T('settingsSections').querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
 }
 async function previewSaveImport(file) {
   if (!file) return;

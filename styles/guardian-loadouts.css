@@ -625,10 +625,4 @@
   .rush-boon-art { transition: none }
 }
 
-.guardian-card .archive-nightfall-toggle {
-  margin-top: 6px;
-  border-color: #74678e;
-  color: #d3c3ef;
-  background: #201c2f;
-}
-.guardian-card .guardian-hitless[hidden] { display: none }
+.guardian-card .guardian-card .guardian-hitless[hidden] { display: none }

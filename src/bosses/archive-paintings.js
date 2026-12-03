@@ -800,41 +800,30 @@ function paintArchiveReserve(c, p, key, hitless) {
     c.restore();
     if (hitless) p.spark(96, 18, 5);
   } else {
-    p.rect(27, 74, 138, 14, p.stone);
-    p.rect(39, 84, 111, 16, p.ink);
-    p.poly([[60, 62], [69, 41], [76, 38], [80, 22], [113, 22], [121, 39], [132, 42], [135, 76], [125, 88], [70, 88]], p.shadow, p.stone);
-    p.poly([[78, 46], [86, 41], [109, 41], [117, 46], [109, 67], [85, 67]], p.mid, p.light);
-    p.rect(88, 30, 4, 4, p.bright);
-    p.rect(104, 30, 4, 4, p.bright);
-    for (let i = 0; i < 4; i++) {
-      p.rect(89 + i * 6, 48, 2, 12, i % 2 ? p.light : p.bright);
-      p.rect(74 + i * 14, 77, 4, 5, p.stone);
+    p.rect(0, 73, 192, 39, "#292320");
+    p.poly([[32,94],[32,39],[55,17],[139,17],[160,40],[160,94]], "#31292a", "#866347");
+    p.poly([[46,85],[46,45],[63,29],[131,29],[146,45],[146,85]], "#61352b", "#bf8056");
+    for (let i = 0; i < 6; i++) {
+      const x = 56 + i * 16;
+      p.rect(x, 47, 3, 39, i % 2 ? "#753b2c" : "#9a5132");
+      p.rect(x - 1, 38 + (i % 3) * 8, 1, 4, "#e68d58");
     }
-    p.line([[58, 75], [47, 40], [34, 33]], p.stone, 5);
-    p.rect(27, 21, 23, 14, p.mid);
-    p.rect(27, 21, 23, 3, p.light);
-    p.spark(97, 60, hitless ? 7 : 3);
+    c.save();
+    c.translate(96,70);
+    c.scale(.83,.83);
+    for (const [x,y,a] of [[-66,-23,-1.05],[57,-31,1.12],[38,24,1.94]]) {
+      crucibleArm(c, {x,y,rotation:a,raised:true}, true);
+    }
+    c.drawImage(crucibleBodyFrame(2, 4, 2), -57, -102);
+    c.restore();
+    p.rect(49, 99, 102, 4, "#ab7e52");
+    p.rect(59, 103, 81, 2, "#754f43");
+    if (hitless) p.spark(97, 27, 5);
   }
 }
 
-function paintNightfallArchive(p, hitless) {
-  p.rect(0, 0, 192, 112, '#17132d73');
-  const moon = [[143, 10], [151, 13], [154, 22], [151, 31], [143, 35], [135, 32], [130, 24], [132, 16]];
-  p.poly(moon, '#acb5d6');
-  p.poly(moon.map(([x,y]) => [x + 4, y - 3]), '#202238');
-  for (const [x, y] of [[29,22],[43,15],[57,27],[120,14],[165,21],[177,35],[25,61]]) {
-    p.spark(x, y, hitless ? 2 : 1, hitless ? '#ffe6ad' : '#acbce6');
-  }
-  for (const side of [0, 1]) {
-    const mirror = (x) => side ? 192 - x : x;
-    p.line([[mirror(5), 48],[mirror(5), 13],[mirror(17), 6],[mirror(61), 6]], '#8893c6');
-    p.line([[mirror(9), 40],[mirror(9), 17],[mirror(20), 10],[mirror(54), 10]], '#574f78');
-    p.line([[mirror(8), 94],[mirror(19), 104],[mirror(79), 104]], hitless ? '#e8bd80' : '#9e9ac9');
-  }
-}
-
-function archiveGuardianPainting(g, hitless = false, role = '', nightfall = false) {
-  const key = g.key + ':' + Number(hitless) + ':' + role + ':' + Number(nightfall);
+function archiveGuardianPainting(g, hitless = false, role = '', ascendant = false) {
+  const key = g.key + ':' + Number(hitless) + ':' + role + ':' + Number(ascendant);
   if (archivePaintingCache.has(key)) return archivePaintingCache.get(key);
   const canvas = document.createElement('canvas');
   canvas.width = 384;
@@ -849,7 +838,6 @@ function archiveGuardianPainting(g, hitless = false, role = '', nightfall = fals
     p.rect(0, y, 192, 2, archivePaintColor(p.ink, p.shadow, weight));
   }
   archiveSettings[g.key]?.(p, hitless);
-  if (nightfall) paintNightfallArchive(p, hitless);
   p.dust(79, 3, 5, 184, 101, '#dfc7ad22', 2);
   const fade = c.createRadialGradient(96, 54, 24, 96, 53, 108);
   fade.addColorStop(0, '#0b091000');
@@ -862,6 +850,15 @@ function archiveGuardianPainting(g, hitless = false, role = '', nightfall = fals
     else paintArchiveReserve(c, p, g.key, hitless);
   } finally {
     save.motion = oldMotion;
+  }
+  if (ascendant) {
+    for (const side of [1, -1]) {
+      const x = side === 1 ? 10 : 181;
+      p.line([[x, 95], [x, 37], [x + side * 9, 27], [x + side * 9, 15], [x + side * 32, 7]], p.stone, 4);
+      p.line([[x + side * 3, 86], [x + side * 3, 41], [x + side * 14, 28], [x + side * 14, 17], [x + side * 37, 9]], hitless ? '#f0d499' : '#afb693', 2);
+      for (let i = 0; i < 3; i++) p.spark(x + side * (23 + 6 * i), 94 + i * 3, hitless ? 3 : 2);
+    }
+    p.poly([[90, 13], [96, 5], [102, 13], [96, 17]], hitless ? '#f1d090' : '#9bae8b');
   }
   if (hitless) {
     p.line(

@@ -128,24 +128,6 @@ function blessingComboRefresh() {
   const search = buildJournal.search.trim().toLowerCase();
   let count = 0;
   if (buildJournal.tab === 'build') {
-    const powers = Object.keys(G.run?.guardianPowers || {}).filter((id) => guardianPowers[id]);
-    for (const id of powers) {
-      const [title, detail, kind] = guardianPowers[id];
-      if (search && !(title + ' ' + detail).toLowerCase().includes(search)) continue;
-      const el = document.createElement('article');
-      el.className = 'build-card guardian-power-card';
-      const art = paintBlessingGlyph(kind);
-      art.className = 'blessing-pixel-icon';
-      const copy = document.createElement('div');
-      const name = document.createElement('b');
-      const desc = document.createElement('p');
-      name.textContent = title;
-      desc.textContent = detail;
-      copy.append(name, desc);
-      el.append(art, copy);
-      list.append(el);
-    }
-
     for (const card of [...cards].sort((a, b) => b.r - a.r || a.name.localeCompare(b.name))) {
       if (search && !(card.name + ' ' + card.ds).toLowerCase().includes(search)) continue;
       const el = document.createElement('button');

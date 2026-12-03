@@ -1289,7 +1289,21 @@ drawBullets = function (ctx) {
       ctx.save();
       ctx.translate(Math.round(b.x), Math.round(b.y));
       ctx.rotate(a);
-      if (b.comboArt === 'hailstone' || b.comboArt === 'whiteout') {
+      if (b.comboArt === 'whiteout') {
+        comboPolygon(ctx, [[-12,-5],[-5,-11],[15,-2],[11,3],[-2,9],[-10,4]], '#80c9e3', '#223a56');
+        comboPolygon(ctx, [[-9,-5],[-4,-9],[14,-2],[-2,2]], '#effcff');
+        comboPolygon(ctx, [[-2,2],[14,-2],[10,3],[-2,8]], '#6ba4d2');
+        if (tail) {
+          ctx.globalAlpha *= tailAlpha;
+          const trails = [[-25,-12,12],[-41,1,16],[-29,11,10]];
+          for (const [x,y,w] of trails) {
+            ctx.fillStyle = '#b5e4f592';
+            ctx.fillRect(x,y,w,2);
+            ctx.fillStyle = '#ebfaff';
+            ctx.fillRect(x+w+4,y,3,2);
+          }
+        }
+      } else if (b.comboArt === 'hailstone') {
         if (tail) {
           ctx.globalAlpha = tailAlpha;
           ctx.fillStyle = '#a2d7ec44';
@@ -1318,18 +1332,6 @@ drawBullets = function (ctx) {
           ],
           '#e5faff'
         );
-        if (b.comboArt === 'whiteout' && tail) {
-          ctx.globalAlpha = tailAlpha;
-          ctx.strokeStyle = '#c1eaff';
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          for (let i = 0; i < 7; i++) {
-            const x = -18 - i * 6,
-              y = Math.sin(G.t * 10 + i) * 7;
-            i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
-          }
-          ctx.stroke();
-        }
       } else if (b.comboArt === 'moonShard' || b.comboArt === 'eclipse') {
         if (tail) {
           ctx.globalAlpha = 0.35 * tailAlpha;
@@ -1434,7 +1436,39 @@ function comboFaultArt(c, f, u, pressure) {
   const molten = f.variant === 'magma';
   const charged = f.variant === 'thunder';
   const branch = f.variant === 'rupture';
-  const crest = molten ? '#ffbd77' : charged ? '#d9d4ff' : branch ? '#e0b58c' : '#d4b88a';
+  if (molten) {
+    const stride = pressure > 0.58 ? 30 : 22;
+    for (let x = 0, i = 0; x < reach; x += stride, i++) {
+      const w = Math.min(stride + 8, reach - x);
+      const y = Math.sin(i * 1.08) * 9;
+      const end = Math.sin((i + 1) * 1.08) * 9;
+      comboPolygon(c, [[x,y-10],[x+w*.5,y-7],[x+w,end-9],[x+w,end+7],[x+w*.56,y+11],[x,y+9]], "#4f2428", "#2c1b22");
+      comboPolygon(c, [[x,y-4],[x+w*.43,y-2],[x+w,end-4],[x+w,end+3],[x+w*.54,y+4],[x,y+5]], "#e86132");
+      comboPolygon(c, [[x,y],[x+w*.54,y+2],[x+w,end-1],[x+w,end+1],[x+w*.51,y+4],[x,y+2]], "#ffd17c");
+      if ((i % 2 === 0 || reach - x < 36) && !save.motion) {
+        const lift = 6 + Math.round(((f.age * 31 + i * 7) % 25));
+        c.fillStyle = i % 3 ? "#ffb653" : "#ffdf99";
+        c.fillRect(Math.round(x + w * .34),Math.round(y-lift),3,3);
+        c.fillRect(Math.round(x + w * .81),Math.round(y+lift*.65),2,2);
+      }
+    }
+    return;
+  }
+  if (branch) {
+    const stride = pressure > .58 ? 44 : 33;
+    for (let x = 5, i = 0; x < reach; x += stride, i++) {
+      const side = i % 2 ? -1 : 1;
+      const w = Math.min(stride, reach-x);
+      const spread = f.branch ? 14 : 23;
+      const raise = Math.min(1, (reach-x)/stride);
+      comboPolygon(c, [[x-4,0],[x+w*.3,-spread*.64],[x+w,-6],[x+w,5],[x+w*.3,spread*.6]], "#121520");
+      comboPolygon(c, [[x,0],[x+w*.3,side*spread*raise],[x+w*.68,side*(spread-5)*raise],[x+w,2],[x+w*.48,8*side]], "#444456", "#232630");
+      comboPolygon(c, [[x,0],[x+w*.3,side*spread*raise],[x+w*.68,side*(spread-5)*raise],[x+w*.32,side*(spread-6)*raise]], "#a7a2aa");
+      comboPolygon(c, [[x+w*.18,-3],[x+w*.54,-side*12*raise],[x+w*.82,-4],[x+w*.47,0]], "#686577");
+    }
+    return;
+  }
+  const crest = charged ? '#d9d4ff' : '#d4b88a';
   const step = pressure > 0.58 ? 23 : 15;
   c.beginPath();
   c.moveTo(0, 0);
@@ -1445,8 +1479,8 @@ function comboFaultArt(c, f, u, pressure) {
   c.lineWidth = 10;
   c.lineJoin = 'bevel';
   c.stroke();
-  c.strokeStyle = molten ? '#e8754b' : charged ? '#8076c2' : branch ? '#987453' : '#8d795c';
-  c.lineWidth = molten ? 3 : 2;
+  c.strokeStyle = charged ? '#8076c2' : '#8d795c';
+  c.lineWidth = 2;
   c.stroke();
   for (let x = 4, i = 0; x < reach; x += step, i++) {
     const width = Math.min(step + 2, reach - x);
@@ -1454,7 +1488,7 @@ function comboFaultArt(c, f, u, pressure) {
     const y = Math.round(Math.sin(i * 1.8) * 6);
     const h = Math.max(3, (f.branch ? 10 : 14) - (reach - x) * 0.055);
     comboPolygon(c, [[x-4,y], [x+width*.42,y+side*(h+4)], [x+width+4,y+side*7], [x+width,y-4]], '#221b23');
-    comboPolygon(c, [[x,y], [x+width*.45,y+side*h], [x+width,y+side*5], [x+width-3,y-1]], molten ? '#a45d46' : '#9e8a6d');
+    comboPolygon(c, [[x,y], [x+width*.45,y+side*h], [x+width,y+side*5], [x+width-3,y-1]], '#9e8a6d');
     comboPolygon(c, [[x,y-1], [x+width*.48,y+side*(h-3)], [x+width,y+side*4], [x+width-3,y-2]], crest);
     if (charged && i % 3 === 0) {
       c.strokeStyle = '#cdc5ff';
@@ -1466,10 +1500,10 @@ function comboFaultArt(c, f, u, pressure) {
       c.lineTo(x + 10, y - side * (18 + Math.round(5 * u)));
       c.stroke();
     }
-    c.fillStyle = molten ? '#a23d31' : '#342933';
+    c.fillStyle = '#342933';
     c.fillRect(Math.round(x+width*.47),y-1, Math.max(2,Math.round(width*.35)), 3);
     if (reach - x < 54) {
-      c.fillStyle = molten ? '#ffdf92' : '#e9cfa6';
+      c.fillStyle = '#e9cfa6';
       c.fillRect(Math.round(x+width*.37), Math.round(y-side*h*(0.8+u)), 3, 2);
     }
   }

@@ -85,6 +85,35 @@ function combatClarityHostileShots(ctx) {
       drawSeedShot(ctx, b);
       continue;
     }
+    if (b.guardianShot) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(Math.atan2(b.vy, b.vx));
+      const r = radius + 2;
+      const tail = b.guardianShot === "seraph" || b.guardianShot === "regents" ? 2.1 : 1.15;
+      ctx.fillStyle = "#11101a";
+      ctx.beginPath();
+      ctx.moveTo(r + 2,0);
+      ctx.lineTo(-1,-r);
+      ctx.lineTo(-r*tail,-r*.62);
+      ctx.lineTo(-r,-1);
+      ctx.lineTo(-r*tail,r*.62);
+      ctx.lineTo(-1,r);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = b.lateColor || "#e4a56e";
+      ctx.beginPath();
+      ctx.moveTo(r,0);
+      ctx.lineTo(-1,-r+2);
+      ctx.lineTo(-r*.8,0);
+      ctx.lineTo(-1,r-2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#fff3d5";
+      ctx.fillRect(-2,-1,r,2);
+      ctx.restore();
+      continue;
+    }
     ctx.fillRect(x - rim + bevel, y - rim, (rim - bevel) * 2, rim * 2);
     ctx.fillRect(x - rim, y - rim + bevel, rim * 2, (rim - bevel) * 2);
     if (b.lateColor) {
@@ -153,7 +182,61 @@ function combatClarityDrawWarnings(ctx) {
 
 const combatClarityLateHazard = drawLateHazard;
 drawLateHazard = function (ctx, h) {
-  if (!combatClarityDeferWarnings) return combatClarityLateHazard(ctx, h);
+  if (combatClarityDeferWarnings) return;
+  combatClarityLateHazard(ctx, h);
+  if (!(h.boss || h.authored || h.midGuardianHazard) || h.phase !== "active") return;
+  const annulus = h.type === "annulus" || h.type === "toneRing";
+  const rotor = h.type === "rotor", segment = h.type === "beamSegment";
+  if (!annulus && !rotor && !segment && !["beam","sweep"].includes(h.type)) return;
+  ctx.save();
+  if (G.world.sealed && G.world.exit) {
+    const arena = G.world.exit;
+    ctx.beginPath();
+    ctx.rect(arena.x * TILE, arena.y * TILE, arena.w * TILE, arena.h * TILE);
+    ctx.clip();
+  }
+  ctx.translate(h.x,h.y);
+  const tint = h.color || "#f0a96d";
+  const age = save.motion ? 0 : (h.age || G.tAll);
+  if (annulus) {
+    const r = h.radius || h.startR || 20;
+    const gap = h.type === "toneRing" ? h.gapWidth || .72 : 0;
+    const start = (h.gapA || 0) + gap/2;
+    const arc = TAU - gap;
+    ctx.strokeStyle = tint;
+    ctx.lineWidth = 2;
+    ctx.setLineDash([8, 8]);
+    ctx.lineDashOffset = -Math.round(age * 24);
+    ctx.beginPath();
+    ctx.arc(0,0,Math.max(2,r - Math.min(4,(h.width || 10)/2)),start,start+arc);
+    ctx.stroke();
+    ctx.fillStyle = "#fff0d6";
+    for (let i = 1; i < 12; i++) {
+      const a = start + arc*i/12;
+      ctx.fillRect(Math.round(Math.cos(a)*r)-1,Math.round(Math.sin(a)*r)-1,3,3);
+    }
+  } else {
+    const length = segment ? Math.hypot(h.x2-h.x,h.y2-h.y) : (h.len || 280);
+    const angle = segment ? Math.atan2(h.y2-h.y,h.x2-h.x) : h.a || 0;
+    const arms = rotor ? h.arms || 2 : 1;
+    const lane = Math.max(3, Math.min(12, (h.width || 8)*.68));
+    for (let i = 0; i < arms; i++) {
+      ctx.save();
+      ctx.rotate(angle + i*TAU/arms);
+      ctx.fillStyle = tint;
+      ctx.globalAlpha = .72;
+      for (const side of [-1,1]) ctx.fillRect(12,side*lane,length-12,1);
+      const offset = Math.round(age*72) % 31;
+      ctx.globalAlpha = .92;
+      ctx.fillStyle = "#fff0d4";
+      for (let x = 15+offset; x < length-10; x += 31) {
+        ctx.fillRect(x,-2,9,4);
+        ctx.fillRect(x+9,-1,4,2);
+      }
+      ctx.restore();
+    }
+  }
+  ctx.restore();
 };
 const combatClarityGardenBramble = drawGardenBramble;
 drawGardenBramble = function (ctx, h) {

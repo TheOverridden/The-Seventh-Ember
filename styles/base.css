@@ -297,3 +297,71 @@ body:not(.play) #lowvig {
 @media (prefers-reduced-motion: reduce) {
   #fade.guardian-wipe { transition-duration: 0.08s }
 }
+body.ui-reborn #settings.ov.open {
+  overflow: hidden;
+  padding: 0;
+}
+#settings .settings-workspace {
+  display: grid;
+  grid-template: max-content minmax(0, 1fr) / clamp(168px, 22vw, 280px) minmax(0, 1fr);
+  gap: 0;
+  position: relative;
+  width: min(100%, 1440px);
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  text-align: left;
+  overflow: hidden;
+  background: linear-gradient(125deg, #221920 0%, #151318 60%);
+  box-shadow: 0 0 70px #0008;
+}
+.settings-heading {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: clamp(17px, 4vw, 45px);
+  border-bottom: 1px solid #ba87544f;
+}
+.settings-heading h2, .settings-pages h3 {
+  margin: 0;
+  color: #f4deb5;
+  font: 500 clamp(24px, 4vw, 50px) Georgia, serif;
+}
+#settingsSections {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: clamp(12px, 2.5vw, 30px);
+  border-right: 1px solid #ba875433;
+  background: #100e1280;
+}
+#settingsSections button {
+  width: 100%;
+  padding: 15px 13px;
+  text-align: left;
+  white-space: normal;
+}
+#settingsSections button[aria-pressed="true"] {
+  color: #ffe8b5;
+  border-color: #c98c54;
+  background: #493021;
+  box-shadow: inset 3px 0 #edb373;
+}
+.settings-pages {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: clamp(15px, 3.6vw, 50px);
+  scrollbar-color: #8c5c43 #1c151b;
+}
+.settings-pages > section { max-width: 760px; }
+.settings-pages > section[hidden] { display: none; }
+.settings-pages h3 { font-size: clamp(22px, 3vw, 34px); margin-bottom: 25px; }
+.settings-pages .settings-row { min-height: 72px; }
+.settings-pages .runner-settings { margin-top: 0; }
+@media (max-width: 680px) {
+  #settings .settings-workspace { grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr); }
+  #settingsSections { flex-direction: row; flex-wrap: wrap; border-right: 0; border-bottom: 1px solid #ba875433; }
+  #settingsSections button { width: auto; padding: 7px 9px; }
+}

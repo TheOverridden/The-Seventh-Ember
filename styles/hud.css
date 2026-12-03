@@ -379,3 +379,12 @@ body.guardian-mode .xpwrap,
 body.guardian-mode #lvlrow {
   display: none;
 }
+
+body.guardian-mode.rush-mode #topR,
+body.guardian-mode.rush-mode #floorBanner,
+body.guardian-mode.rush-mode #floorObjective,
+body.guardian-mode.rush-mode #chapterBanner,
+body.guardian-mode.rush-mode #fieldNote,
+body.guardian-mode.rush-mode #quickControls {
+  display: none;
+}

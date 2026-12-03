@@ -90,11 +90,8 @@ function archiveGuardians() {
 }
 
 function archivePortraitRecord(g) {
-  const records = save.guardianRecords?.[g.key];
-  if (records?.nightfall?.wins)
-    return { nightfall: true, hitless: records.nightfall.bestHits === 0 };
-  const earned = [records?.standard, records?.ascendant].filter(r => r?.wins > 0);
-  return earned.length ? { nightfall: false, hitless: earned.some(r => r.bestHits === 0) } : null;
+  const record = save.guardianRecords?.[g.key]?.ascendant;
+  return record?.wins > 0 ? { hitless: record.bestHits === 0 } : null;
 }
 
 function saveGuardianRecord(g, difficulty, elapsed, hits) {
@@ -102,14 +99,6 @@ function saveGuardianRecord(g, difficulty, elapsed, hits) {
   rec.wins++;
   rec.bestTime = !rec.bestTime ? elapsed : Math.min(rec.bestTime, elapsed);
   rec.bestHits = rec.bestHits == null ? hits : Math.min(rec.bestHits, hits);
-}
-
-function recordNightfallPortrait(g) {
-  const gm = G.run.guardianMode;
-  if (G.run.mode === 'rush' && gm.difficulty === 'nightfall') {
-    const elapsed = Math.max(0.1, G.run.t - gm.fightStart);
-    saveGuardianRecord(g, 'nightfall', elapsed, Math.max(0, gm.hits - (gm.startHits || 0)));
-  }
 }
 
 const GUARDIAN_SCENES = new Set(
@@ -283,13 +272,6 @@ function modeTime(v) {
     Math.floor((v % 1) * 10)
   );
 }
-function guardianRank(hits, time, complete = true) {
-  if (!complete) return 'F';
-  if (hits <= 8 && time < 720) return 'S';
-  if (hits <= 16 && time < 900) return 'A';
-  if (hits <= 28) return 'B';
-  return 'C';
-}
 function installGuardianModes() {
   if (T('guardianArchive')) return;
   const modeRow = document.createElement('div');
@@ -318,7 +300,7 @@ function installGuardianModes() {
   const result = document.createElement('div');
   result.id = 'guardianModeResult';
   result.className = 'ov guardian-overlay';
-  result.innerHTML = `<div class="guardian-shell result-shell"><span class="guardian-kicker" id="guardianResultKicker"></span><div class="result-rank" id="guardianResultRank">A</div><h2 id="guardianResultTitle"></h2><canvas id="guardianResultPainting" width="384" height="224" hidden></canvas><p id="guardianResultText"></p><div id="guardianResultStats" class="guardian-result-stats"></div><div class="guardian-result-actions"><button class="btn primary" id="guardianResultPrimary"></button><button class="btn" id="guardianResultNext">NEXT GUARDIAN</button><button class="btn" id="guardianResultArchive">GUARDIAN ARCHIVE</button><button class="btn subtle" id="guardianResultMenu">RETURN TO TITLE</button></div></div>`;
+  result.innerHTML = `<div class="guardian-shell result-shell"><span class="guardian-kicker" id="guardianResultKicker"></span><h2 id="guardianResultTitle"></h2><canvas id="guardianResultPainting" width="384" height="224" hidden></canvas><p id="guardianResultText"></p><div id="guardianResultStats" class="guardian-result-stats"></div><div class="guardian-result-actions"><button class="btn primary" id="guardianResultPrimary"></button><button class="btn" id="guardianResultNext">NEXT GUARDIAN</button><button class="btn" id="guardianResultArchive">GUARDIAN ARCHIVE</button><button class="btn subtle" id="guardianResultMenu">RETURN TO TITLE</button></div></div>`;
   document.body.appendChild(result);
   const style = document.createElement('style');
   style.textContent = `
@@ -327,8 +309,8 @@ function installGuardianModes() {
 .guardian-overlay{z-index:145;background:radial-gradient(circle at 50% 35%,#162434f2,#050912fa 68%);padding:max(15px,env(safe-area-inset-top)) max(15px,env(safe-area-inset-right)) max(15px,env(safe-area-inset-bottom)) max(15px,env(safe-area-inset-left));overflow:auto;align-items:flex-start}.guardian-shell{width:min(1060px,96vw);margin:auto;padding:26px;position:relative;border:1px solid #b99a625c;background:linear-gradient(145deg,#121b28f7,#080c14fb 68%);box-shadow:0 28px 90px #000d,0 0 70px #7399aa12;color:#dce3e2}.guardian-shell:before{content:'';position:absolute;inset:7px;border:1px solid #d8c08718;pointer-events:none}.guardian-shell header{display:flex;justify-content:space-between;gap:18px;border-bottom:1px solid #8fa5ad2e;padding:2px 4px 18px;margin-bottom:16px}.guardian-shell h2{font:clamp(24px,4vw,42px)/1 Georgia;color:#f1d79f;letter-spacing:.04em;margin:6px 0 8px;text-shadow:0 0 22px #cf9f5430}.guardian-shell header p,.guardian-shell>p{max-width:680px;color:#9dafb7;font:12px/1.65 system-ui;margin:0}.guardian-kicker{color:#86b7c3;font:8px/1.2 system-ui;letter-spacing:.24em}.guardian-x{width:42px;height:42px;border:1px solid #869da75c;background:#0b111b;color:#d8caa8;font:24px Georgia;cursor:pointer;z-index:1}.guardian-difficulty{display:flex;gap:8px;margin:14px 4px}.guardian-difficulty button{flex:1;min-height:52px;border:1px solid #6d829050;background:#0a111b;color:#a8b7bd;padding:8px;cursor:pointer}.guardian-difficulty button b,.guardian-difficulty button small{display:block}.guardian-difficulty button b{font:9px system-ui;letter-spacing:.14em}.guardian-difficulty button small{font:7px system-ui;margin-top:4px}.guardian-difficulty button.selected{border-color:#e1bd78a6;color:#f0d69f;background:#1a1c25;box-shadow:inset 0 0 24px #d69f4214}#guardianArchiveProgress{font:8px system-ui;letter-spacing:.13em;color:#88a4af;margin:14px 4px}
 .guardian-grid{display:grid;grid-template-columns:repeat(5,minmax(145px,1fr));gap:10px}.guardian-card{position:relative;min-height:224px;padding:0 0 12px;border:1px solid #718a9652;background:#0a1019;overflow:hidden;text-align:left;color:#dae2e0}.guardian-card canvas{display:block;width:100%;height:112px;image-rendering:pixelated;background:radial-gradient(circle at 50% 58%,var(--guardian-glow),#080d15 65%);border-bottom:1px solid #718a9635}.guardian-card .guardian-floor{position:absolute;top:8px;left:8px;padding:3px 6px;background:#050910d9;border:1px solid #9fb0b445;color:#b8c8cc;font:7px system-ui;letter-spacing:.12em}.guardian-card h3{font:12px/1.25 Georgia;color:#efd8a7;margin:11px 11px 4px}.guardian-card p{font:8px/1.35 system-ui;color:#8299a5;margin:0 11px 9px;min-height:22px}.guardian-card .guardian-record{display:block;font:7px system-ui;letter-spacing:.06em;color:#b6a57d;margin:0 11px 9px;min-height:18px}.guardian-card button{width:calc(100% - 22px);margin:0 11px;min-height:31px;border:1px solid #b99d685c;background:#151a24;color:#ebd4a6;font:8px system-ui;letter-spacing:.1em;cursor:pointer}.guardian-card button:hover:not(:disabled){background:#252636;border-color:#eed092}.guardian-card.locked canvas{filter:grayscale(1) brightness(.22)}.guardian-card.locked h3,.guardian-card.locked p{color:#57656b}.guardian-card button:disabled{opacity:.45;cursor:not-allowed}
 .rush-shell{max-width:900px}.rush-lock{padding:10px 14px;margin:0 0 14px;border:1px solid #a1786850;background:#26161b9c;color:#d7aaa2;font:9px/1.5 system-ui;letter-spacing:.08em}.rush-lock:empty{display:none}.rush-continue{display:block;width:min(420px,100%);margin:4px auto 18px;box-shadow:0 0 26px #e0b85d2e}.rush-continue[hidden]{display:none!important}.rush-rules{display:flex;justify-content:center;gap:13px;flex-wrap:wrap;margin:18px 0}.rush-rules span{min-width:150px;padding:10px;border:1px solid #78909a42;background:#09111a;text-align:center;color:#8298a3;font:7px system-ui;letter-spacing:.12em}.rush-rules b{display:block;color:#efd49b;font:24px Georgia;margin-bottom:4px}.rush-choices{display:grid;grid-template-columns:1fr 1fr;gap:14px}.rush-choices article{padding:22px;border:1px solid #8da0a844;background:linear-gradient(145deg,#17202b,#090e17);position:relative}.rush-choices article>i{position:absolute;right:18px;top:11px;color:#ddbf8050;font:46px Georgia}.rush-choices h3{font:20px Georgia;color:#eed49e;margin:2px 0 10px}.rush-choices p{color:#94a7af;font:10px/1.55 system-ui;min-height:49px}.rush-choices article>div{color:#c2af83;font:8px/1.5 system-ui;letter-spacing:.07em;min-height:28px;margin:12px 0}.rush-choices .btn{width:100%}.rush-choices .nightfall{background:linear-gradient(145deg,#1c1627,#080b15);border-color:#947ab65c}.rush-choices .nightfall h3{color:#d8c5f0}.guardian-shell footer{text-align:center;color:#748995;font:8px/1.5 system-ui;margin-top:18px}
-.sanctuary-shell,.result-shell{max-width:760px;text-align:center;margin:auto}.sanctuary-shell{padding-top:34px}.sanctuary-flame{width:90px;height:86px;margin:0 auto 10px;position:relative}.sanctuary-flame b{position:absolute;left:31px;top:27px;color:#fff1b1;font:30px Georgia;text-shadow:0 0 18px #ffb04d}.sanctuary-flame i{position:absolute;left:42px;top:39px;width:7px;height:7px;background:#9bdce4;transform:rotate(45deg);animation:sanctuaryOrbit 4s linear infinite}.sanctuary-flame i:nth-child(2){animation-delay:-1.33s}.sanctuary-flame i:nth-child(3){animation-delay:-2.66s}@keyframes sanctuaryOrbit{from{transform:rotate(0) translateX(36px) rotate(45deg)}to{transform:rotate(360deg) translateX(36px) rotate(405deg)}}.sanctuary-shell h2{margin:8px 0 10px}.sanctuary-shell>p{margin:0 auto 18px}.boon-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}.boon-card{min-height:175px;padding:18px 13px;border:1px solid #8ca2aa52;background:linear-gradient(150deg,#172330,#090f18);color:#dce4e3;cursor:pointer;transition:.15s transform,.15s border-color,.15s background}.boon-card:hover,.boon-card:focus{transform:translateY(-4px);border-color:#efd08aa5;background:#222733;outline:none}.boon-card i{display:block;color:#f0ca7d;font:28px Georgia;margin-bottom:12px}.boon-card b{display:block;color:#f0daa9;font:13px/1.25 Georgia;margin-bottom:9px}.boon-card small{font:9px/1.5 system-ui;color:#91a6af}.result-rank{width:94px;height:94px;margin:6px auto 14px;display:grid;place-items:center;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:linear-gradient(135deg,#40331f,#0b121b 68%);color:#ffe1a2;font:52px Georgia;box-shadow:0 0 38px #dfa84a26,inset 0 0 0 2px #e8c57b,inset 0 0 24px #d49c3518}.result-shell h2{margin:24px 0 10px}.result-shell>p{margin:0 auto 20px}.guardian-result-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:20px 0}.guardian-result-stats span{padding:13px 7px;border:1px solid #748a9445;background:#08101a;color:#849aa4;font:7px system-ui;letter-spacing:.1em}.guardian-result-stats b{display:block;color:#f1d79f;font:22px Georgia;margin-bottom:5px}.guardian-result-actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}.guardian-result-actions .btn{min-height:44px}
-#guardianResultPainting{display:block;width:min(100%,380px,44vh);height:auto;margin:4px auto 13px;image-rendering:pixelated;border:1px solid #9b795972;background:#101218}#guardianResultPainting[data-hitless="true"]{border-color:#dfb978;box-shadow:0 0 22px #d8a46738}.result-shell:has(#guardianResultPainting:not([hidden])) .result-rank{height:47px;width:47px;font-size:27px;margin-bottom:4px}.result-shell:has(#guardianResultPainting:not([hidden])) h2{margin:7px 0 10px}.result-shell:has(#guardianResultPainting:not([hidden])) .guardian-result-stats{margin:10px 0 13px}.guardian-card canvas{object-fit:cover}@media(max-height:630px){.result-shell:has(#guardianResultPainting:not([hidden])){padding:14px 19px}.result-shell:has(#guardianResultPainting:not([hidden])) h2{font-size:clamp(20px,5vw,31px)}.result-shell:has(#guardianResultPainting:not([hidden]))>p{margin-bottom:10px}.result-shell:has(#guardianResultPainting:not([hidden])) .guardian-result-stats span{padding:7px 5px}}.guardian-hitless{position:absolute;right:7px;top:8px;padding:3px 6px;border:1px solid #d8ad73a3;color:#ffe3ab;background:#261a16dc;letter-spacing:.12em;font:8px system-ui}
+.sanctuary-shell,.result-shell{max-width:760px;text-align:center;margin:auto}.sanctuary-shell{padding-top:34px}.sanctuary-flame{width:90px;height:86px;margin:0 auto 10px;position:relative}.sanctuary-flame b{position:absolute;left:31px;top:27px;color:#fff1b1;font:30px Georgia;text-shadow:0 0 18px #ffb04d}.sanctuary-flame i{position:absolute;left:42px;top:39px;width:7px;height:7px;background:#9bdce4;transform:rotate(45deg);animation:sanctuaryOrbit 4s linear infinite}.sanctuary-flame i:nth-child(2){animation-delay:-1.33s}.sanctuary-flame i:nth-child(3){animation-delay:-2.66s}@keyframes sanctuaryOrbit{from{transform:rotate(0) translateX(36px) rotate(45deg)}to{transform:rotate(360deg) translateX(36px) rotate(405deg)}}.sanctuary-shell h2{margin:8px 0 10px}.sanctuary-shell>p{margin:0 auto 18px}.boon-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}.boon-card{min-height:175px;padding:18px 13px;border:1px solid #8ca2aa52;background:linear-gradient(150deg,#172330,#090f18);color:#dce4e3;cursor:pointer;transition:.15s transform,.15s border-color,.15s background}.boon-card:hover,.boon-card:focus{transform:translateY(-4px);border-color:#efd08aa5;background:#222733;outline:none}.boon-card i{display:block;color:#f0ca7d;font:28px Georgia;margin-bottom:12px}.boon-card b{display:block;color:#f0daa9;font:13px/1.25 Georgia;margin-bottom:9px}.boon-card small{font:9px/1.5 system-ui;color:#91a6af}.result-shell h2{margin:24px 0 10px}.result-shell>p{margin:0 auto 20px}.guardian-result-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:20px 0}.guardian-result-stats span{padding:13px 7px;border:1px solid #748a9445;background:#08101a;color:#849aa4;font:7px system-ui;letter-spacing:.1em}.guardian-result-stats b{display:block;color:#f1d79f;font:22px Georgia;margin-bottom:5px}.guardian-result-actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}.guardian-result-actions .btn{min-height:44px}
+#guardianResultPainting{display:block;width:min(100%,380px,44vh);height:auto;margin:4px auto 13px;image-rendering:pixelated;border:1px solid #9b795972;background:#101218}#guardianResultPainting[data-hitless="true"]{border-color:#dfb978;box-shadow:0 0 22px #d8a46738}.result-shell:has(#guardianResultPainting:not([hidden])) .result-shell:has(#guardianResultPainting:not([hidden])) h2{margin:7px 0 10px}.result-shell:has(#guardianResultPainting:not([hidden])) .guardian-result-stats{margin:10px 0 13px}.guardian-card canvas{object-fit:cover}@media(max-height:630px){.result-shell:has(#guardianResultPainting:not([hidden])){padding:14px 19px}.result-shell:has(#guardianResultPainting:not([hidden])) h2{font-size:clamp(20px,5vw,31px)}.result-shell:has(#guardianResultPainting:not([hidden]))>p{margin-bottom:10px}.result-shell:has(#guardianResultPainting:not([hidden])) .guardian-result-stats span{padding:7px 5px}}.guardian-hitless{position:absolute;right:7px;top:8px;padding:3px 6px;border:1px solid #d8ad73a3;color:#ffe3ab;background:#261a16dc;letter-spacing:.12em;font:8px system-ui}
 #guardianResultPainting[hidden],#guardianResultNext[hidden],#guardianResultArchive[hidden],#guardianModeHud[hidden]{display:none!important}body.guardian-mode #quickControls{opacity:.58}@media(max-width:900px){.guardian-grid{grid-template-columns:repeat(3,1fr)}}@media(max-width:620px){.guardian-mode-row{grid-template-columns:1fr}.guardian-shell{padding:18px 13px}.guardian-grid{grid-template-columns:repeat(2,minmax(135px,1fr));gap:7px}.guardian-card{min-height:210px}.guardian-card canvas{height:98px}.rush-choices{grid-template-columns:1fr}.boon-grid{grid-template-columns:1fr}.boon-card{min-height:118px}.guardian-result-stats{grid-template-columns:repeat(2,1fr)}.guardian-difficulty{flex-direction:column}}
 `;
   document.head.appendChild(style);
@@ -416,7 +398,6 @@ function renderGuardianArchive() {
     card.append(cv, floor, h, p, record, button);
     grid.appendChild(card);
     const hitless = rec.wins > 0 && rec.bestHits === 0;
-    const nightfall = save.guardianRecords?.[g.key]?.nightfall;
     const stamp = document.createElement('span');
     stamp.className = 'guardian-hitless';
     stamp.textContent = 'HITLESS';
@@ -424,23 +405,6 @@ function renderGuardianArchive() {
     if (open) card.appendChild(stamp);
     if (sealed) drawSealedArchiveCard(cv);
     else drawGuardianArchivePortrait(cv, g, !open, hitless);
-    if (open && nightfall?.wins) {
-      const toggle = document.createElement('button');
-      toggle.className = 'archive-nightfall-toggle';
-      toggle.type = 'button';
-      toggle.textContent = 'VIEW NIGHTFALL PRINT';
-      toggle.setAttribute('aria-pressed', 'false');
-      on(toggle, 'click', () => {
-        const onNightfall = toggle.getAttribute('aria-pressed') !== 'true';
-        const flawless = onNightfall ? nightfall.bestHits === 0 : hitless;
-        toggle.setAttribute('aria-pressed', String(onNightfall));
-        toggle.textContent = onNightfall ? 'RETURN TO ARCHIVE PRINT' : 'VIEW NIGHTFALL PRINT';
-        card.dataset.nightfall = String(onNightfall);
-        stamp.hidden = !flawless;
-        drawGuardianArchivePortrait(cv, g, false, flawless, onNightfall);
-      });
-      card.append(toggle);
-    }
     if (open && ARCHIVE_RESERVES.includes(g) && !save.guardianRecords[g.key]?.unsealed) {
       save.guardianRecords[g.key].unsealed = true;
       card.classList.add('archive-chain-break');
@@ -457,7 +421,7 @@ function renderGuardianArchive() {
     }
   }
 }
-function drawGuardianArchivePortrait(cv, g, locked = false, hitless, nightfall = false) {
+function drawGuardianArchivePortrait(cv, g, locked = false, hitless) {
   const c = cv.getContext('2d');
   if (hitless === undefined) {
     const records = save.guardianRecords?.[g.key];
@@ -477,7 +441,7 @@ function drawGuardianArchivePortrait(cv, g, locked = false, hitless, nightfall =
     c.restore();
     return;
   }
-  const art = archiveGuardianPainting(g, hitless, '', nightfall);
+  const art = archiveGuardianPainting(g, hitless);
   c.drawImage(art, 0, 0, cv.width, cv.height);
 }
 
@@ -978,7 +942,6 @@ function guardianModeGuardianDefeated(b) {
     onGuardianExit('RETURN TO THE ARCHIVE', () => showGuardianPracticeResult(g, true, elapsed));
     return;
   }
-  recordNightfallPortrait(g);
   sfx('victory');
   if (gm.defeated >= GUARDIAN_ROSTER.length) {
     finishBossRush();
@@ -996,7 +959,6 @@ function showGuardianPracticeResult(g, won, elapsed) {
   setState('paused');
   const hitless = won && gm.hits === 0;
   T('guardianResultKicker').textContent = hitless ? 'HITLESS RECORD' : won ? 'PRACTICE RECORD COMPLETE' : 'THE RECORD CLOSES';
-  T('guardianResultRank').textContent = won ? guardianRank(G.run.guardianMode.hits, elapsed) : 'F';
   T('guardianResultTitle').textContent = won ? g.name + ' FALLS' : 'THE EMBER GOES DARK';
   const painting = T('guardianResultPainting');
   painting.hidden = !won;
@@ -1098,7 +1060,6 @@ function showBossRushVictory(diff, elapsed, hits, reward, unlockedCore) {
   T('guardianResultPainting').hidden = true;
   setState('paused');
   T('guardianResultKicker').textContent = 'ALL TEN BELLS FALL SILENT';
-  T('guardianResultRank').textContent = guardianRank(hits, elapsed);
   T('guardianResultTitle').textContent =
     diff === 'nightfall' ? 'NIGHTFALL BROKEN' : 'THE FIRST BELL COMPLETED';
   T('guardianResultText').textContent =
@@ -1146,7 +1107,6 @@ function showGuardianModeFailure(text, resuming = false) {
       setState('paused');
       T('guardianResultKicker').textContent =
         mode === 'rush' ? 'THE NEXT BELL DOES NOT RING' : 'THE RECORD CLOSES';
-      T('guardianResultRank').textContent = 'F';
       T('guardianResultTitle').textContent =
         mode === 'rush' ? 'BOSS RUSH ENDED' : 'THE EMBER GOES DARK';
       T('guardianResultText').textContent = text || 'The Archive waits without judgment.';
@@ -1214,7 +1174,7 @@ validateSave = function (raw) {
       const src = raw.guardianRecords[g.key];
       if (!src || typeof src !== 'object') continue;
       clean.guardianRecords[g.key] = src.unsealed === true ? { unsealed: true } : {};
-      for (const d of ['standard', 'ascendant', 'nightfall']) {
+      for (const d of ['standard', 'ascendant']) {
         const r = src[d];
         if (!r || typeof r !== 'object') continue;
         clean.guardianRecords[g.key][d] = {
@@ -1244,14 +1204,6 @@ validateSave = function (raw) {
           : Math.floor(num(br.nightfall.bestHits)),
     },
   };
-  if (!DS_DEMO && clean.bossRush.nightfall.bestTime > 0) {
-    for (const g of GUARDIAN_ROSTER) {
-      const records = (clean.guardianRecords[g.key] ||= {});
-      if (!records.nightfall?.wins) {
-        records.nightfall = { wins: 1, bestTime: 0, bestHits: clean.bossRush.nightfall.bestHits === 0 ? 0 : null };
-      }
-    }
-  }
   clean.guardianSession = cleanGuardianSession(raw?.guardianSession);
   return clean;
 };
@@ -1373,6 +1325,7 @@ const guardianUpdateHUD = updateHUD;
 updateHUD = function (dt) {
   guardianUpdateHUD(dt);
   const el = T('guardianModeHud');
+  document.body.classList.toggle('rush-mode', G.run?.mode === 'rush');
   if (!isGuardianMode()) {
     el.hidden = true;
     return;

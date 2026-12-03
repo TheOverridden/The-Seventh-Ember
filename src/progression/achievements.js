@@ -6,11 +6,13 @@ const ACHIEVEMENT_CATEGORIES = {
   exploration: 'Exploration',
   endless: 'Endless',
   archive: 'The Archive',
+  trials: 'The Hearth',
 };
 const ACHIEVEMENTS = [];
 function achievementSeries(category, stat, rows) {
-  for (const [id, name, target, description, secret = false] of rows)
-    ACHIEVEMENTS.push({ id, name, target, description, secret, category, stat });
+  for (const [id, name, target, description, secret = false, demoOnly = false] of rows)
+    if (!demoOnly || window.DS_DEMO === true)
+      ACHIEVEMENTS.push({ id, name, target, description, secret, category, stat });
 }
 achievementSeries('descent', 'runs', [
   ['firstDescent', 'Into the Hollow', 1, 'Begin your first descent.'],
@@ -145,21 +147,10 @@ achievementSeries('mastery', 'evolutions', [
   ['evolutions3', 'Threefold Flame', 3, 'Awaken three different form evolutions.'],
 ]);
 achievementSeries('exploration', 'secrets', [
-  ['secret1', 'A Seam in the Stone', 1, 'Unseal a hidden passage.'],
-  ['secrets10', 'Behind the Walls', 10, 'Unseal 10 hidden passages.'],
-  ['secrets50', 'Nothing Stays Hidden', 50, 'Unseal 50 hidden passages.'],
-]);
-achievementSeries('exploration', 'secretRegions', [
-  ['secretRegions5', 'Other Doors', 5, 'Unseal passages in five different regions.'],
-  ['secretRegions10', 'Every Wall Has a Memory', 10, 'Unseal a passage in all ten regions.'],
+  ['secret1', 'A Seam in the Stone', 1, 'Unseal a hidden passage.', false, true],
 ]);
 achievementSeries('exploration', 'shopBuys', [
-  ['moth1', 'Marks on the Table', 1, 'Buy something from Moth.'],
-  ['moth10', 'A Regular Customer', 10, 'Buy 10 things from Moth.'],
-]);
-achievementSeries('exploration', 'marks', [
-  ['mark1', 'A Kept Fragment', 1, 'Recover a Seventh Mark.'],
-  ['marksAll', 'The Seven Marks', 7, 'Recover all seven Seventh Marks.'],
+  ['moth1', 'Marks on the Table', 1, 'Buy something from Moth.', false, true],
 ]);
 achievementSeries('exploration', 'echoes', [
   ['echo1', 'A Familiar Voice', 1, 'Complete a story conversation or defeat the guardian in one region.'],
@@ -208,6 +199,24 @@ achievementSeries('archive', 'rushClean', [
 achievementSeries('archive', 'lastGuest', [
   ['lastGuest', 'One More Thing', 1, 'Answer the bell that should not have rung.', true],
 ]);
+achievementSeries('trials', 'trialTiers', [
+  ['trial1', 'First Trial', 1, 'Clear any trial difficulty at the Hearth.'],
+]);
+achievementSeries('trials', 'trialBoardAll', [
+  ['trialBoardAll', 'The Whole Board', 1, 'Clear every trial on all three difficulties.'],
+]);
+achievementSeries('trials', 'cosmeticsAll', [
+  ['dressedHearth', 'A Place to Come Home To', 1, 'Unlock every Hearth furnishing, trail, shard finish, and Ember core.'],
+]);
+achievementSeries('trials', 'vowCrown', [
+  ['sixVows', 'The Crown Above the Hearth', 1, 'Finish the campaign with all six Vow Bindings active together.'],
+]);
+achievementSeries('archive', 'archiveComplete', [
+  ['archiveComplete', 'The Complete Archive', 1, 'Beat every Guardian in the Archive on both difficulties.'],
+]);
+achievementSeries('archive', 'archiveHitless', [
+  ['archiveHitless', 'All Ascendant', 1, 'Beat every Ascendant Guardian in the Archive hitless.'],
+]);
 const ACHIEVEMENT_BY_ID = Object.fromEntries(ACHIEVEMENTS.map((a) => [a.id, a]));
 const ACHIEVEMENT_STATS = new Set(ACHIEVEMENTS.map((a) => a.stat));
 const achievementQueue = [];
@@ -224,17 +233,17 @@ function cleanAchievements(raw) {
   const out = {
     version: 1,
     unlocked: {},
-    paid: {},
+    completionRead: false,
     stats: {},
     blessings: [],
     mastered: [],
     evolutions: [],
     guardians: [],
-    regions: [],
   };
   if (!raw || typeof raw !== 'object') return out;
+  out.completionRead = raw.completionRead === true;
   for (const id of Object.keys(ACHIEVEMENT_BY_ID)) {
-    if (raw.paid?.[id] === true) out.paid[id] = true;
+
     const at = raw.unlocked?.[id];
     if (Number.isFinite(at) && at > 0) out.unlocked[id] = Math.min(Date.now(), Math.floor(at));
   }
@@ -253,13 +262,10 @@ function cleanAchievements(raw) {
     out.guardians = [
       ...new Set(raw.guardians.filter((id) => GUARDIAN_ROSTER.some((g) => g.key === id))),
     ];
-  if (Array.isArray(raw.regions))
-    out.regions = [...new Set(raw.regions.filter((id) => Object.hasOwn(SECRET_REGIONS, id)))];
   return out;
 }
 function achievementData() {
   if (save.achievements?.version !== 1) save.achievements = cleanAchievements(save.achievements);
-  save.achievements.paid ||= {};
   return save.achievements;
 }
 function achievementMax(key, value) {
@@ -292,7 +298,6 @@ function achievementSync() {
       depth: save.bestEndless,
       sigils: TREE_NODES.filter((n) => save.nodes?.[n.id]).length,
       forms: EMBER_FORMS.filter((f) => f.req.length && save.forms?.[f.id]).length,
-      marks: save.seventhMarks?.length || 0,
     };
   for (const g of GUARDIAN_ROSTER) {
     const records = save.guardianRecords?.[g.key];
@@ -307,6 +312,28 @@ function achievementSync() {
   stats.ascendantWins = GUARDIAN_ROSTER.filter(
     (g) => save.guardianRecords?.[g.key]?.ascendant?.wins > 0
   ).length;
+  if (!DS_DEMO) {
+    const roster = archiveGuardians(), h = hearthData();
+    stats.archiveComplete = Number(roster.every((g) =>
+      ['standard', 'ascendant'].every((d) => save.guardianRecords?.[g.key]?.[d]?.wins > 0)
+    ));
+    stats.archiveHitless = Number(roster.every((g) => {
+      const record = save.guardianRecords?.[g.key]?.ascendant;
+      return record?.wins > 0 && record.bestHits === 0;
+    }));
+    stats.trialTiers = HEARTH_TRIALS.reduce((n, trial) => n + trial.tiers.filter((_, tier) =>
+      hearthTrialRecord(trial.id, tier)?.clears > 0
+    ).length, 0);
+    stats.trialBoardAll = Number(HEARTH_TRIALS.every((trial) =>
+      trial.tiers.every((_, tier) => hearthTrialRecord(trial.id, tier)?.clears > 0)
+    ));
+    stats.cosmeticsAll = Number(
+      HEARTH_DECOR.every((item) => hearthCosmeticUnlocked('decor', item.id)) &&
+      ['trail', 'shards'].every((kind) => HEARTH_PALETTES.every((item) => hearthCosmeticUnlocked(kind, item.id))) &&
+      HEARTH_CORES.every((item) => hearthCoreUnlocked(item.id))
+    );
+    stats.vowCrown = Number(h.crowns.includes((1 << HEARTH_VOWS.length) - 1));
+  }
   stats.rushStandard = save.bossRush?.standard?.bestTime > 0 ? 1 : 0;
   stats.rushNightfall = save.bossRush?.nightfall?.bestTime > 0 ? 1 : 0;
   stats.rushClean = ['standard', 'nightfall'].some(
@@ -323,7 +350,10 @@ function achievementSync() {
   )
     ? 1
     : 0;
-  stats.echoes = Object.values(save.story?.archive?.echoes || {}).filter((e) => e.completed).length;
+  stats.echoes = Math.max(
+    a.guardians.length,
+    Object.values(save.story?.archive?.echoes || {}).filter((e) => e.completed).length
+  );
   const activeRun = G.run && !G.run.guardianMode ? G.run : !G.run ? save.resume?.run : null;
   if (activeRun) {
     const run = activeRun,
@@ -343,9 +373,6 @@ function achievementSync() {
     stats.wishDrafts = s.wishLevels?.length || 0;
     stats.hearthGrowth = s.hearthWorldHp || 0;
     stats.secrets = run.secretRoomsFound || 0;
-    const secret = (G.run ? G.world : save.resume?.world)?.secretRoom;
-    if (secret?.discovered && Object.hasOwn(SECRET_REGIONS, secret.region))
-      achievementRemember('regions', secret.region);
     if (run.infinite) {
       const w = run.endlessWheel || {};
       stats.wheelSpins = w.spinCount;
@@ -357,21 +384,9 @@ function achievementSync() {
   stats.mythicCount = a.blessings.filter((id) => POOL.find((o) => o.id === id)?.r === 3).length;
   stats.maxedBlessings = a.mastered.length;
   stats.evolutions = a.evolutions.length;
-  stats.secretRegions = a.regions.length;
   for (const g of a.guardians) stats['guardian:' + g] = 1;
   for (const [key, value] of Object.entries(stats)) achievementMax(key, value);
 }
-function achievementEssence(a) {
-  const victories = /victor|rush|guardian|endless/i.test(a.stat);
-  const steps = Math.max(0, Math.log10(a.target));
-  const challenge = {
-    firstDawn: 60, sigilsAll: 85, formsAll: 35, depth200: 100,
-    rush1: 80, nightfall1: 190, rushClean1: 250, lastGuest: 85,
-    archive10: 55, ascendant10: 110,
-  }[a.id] || 0;
-  return Math.round((a.secret ? 18 : 0) + (victories ? 14 : 5) + steps * (victories ? 35 : 17) + challenge);
-}
-
 function checkAchievements(silent = false) {
   achievementSync();
   const data = achievementData();
@@ -382,13 +397,6 @@ function checkAchievements(silent = false) {
       changed = true;
       if (!silent) achievementQueue.push(a.id);
     }
-    if (data.unlocked[a.id] && !data.paid[a.id]) {
-      data.paid[a.id] = true;
-      const extra = achievementEssence(a);
-      save.essence += extra;
-      save.totalEssence += extra;
-      changed = true;
-    }
   }
   if (changed) {
     achievementRevision++;
@@ -396,6 +404,102 @@ function checkAchievements(silent = false) {
   }
   return changed;
 }
+
+let completionOverlay;
+function showCompletionIfReady() {
+  if (DS_DEMO || document.hidden || !['menu', 'playing', 'paused'].includes(G.state)) return;
+  const data = achievementData();
+  if (completionOverlay || data.completionRead || !ACHIEVEMENTS.every((a) => data.unlocked[a.id]))
+    return;
+  const fall = guardianFalls.get(G.world)?.last;
+  if (dialogue || G.descending || (fall && fall.elapsed < fall.duration)) return;
+  if (G.state === 'playing') pauseGame(true);
+  clearInput();
+  const previous = document.activeElement;
+  const inert = [...document.querySelectorAll('.ov.open,#cv,#hud')].map((el) => [el, el.inert]);
+  for (const [el] of inert) el.inert = true;
+  const film = document.createElement('section');
+  film.id = 'completionLetter';
+  film.className = 'ov open';
+  film.setAttribute('role', 'dialog');
+  film.setAttribute('aria-modal', 'true');
+  film.setAttribute('aria-labelledby', 'completionHeading');
+  film.innerHTML = `<div class="completion-frame"><div class="completion-seal" aria-hidden="true"><i></i><b>✦</b></div><article>
+    <h2 id="completionHeading">Dear Player,</h2>
+    <p>I thank you so much for playing my game. I never thought it would get this far, and it was just a side project.</p>
+    <p>Thanks for your support, and congratulations on 100%ing the game!</p>
+    <p class="completion-signature">Sincerely,<br>Lincoln Moore, the creator of <em>The Seventh Ember</em>.</p>
+    <button type="button" class="btn primary" id="completionContinue">CONTINUE</button>
+    </article></div><canvas class="completion-embers" aria-hidden="true"></canvas>`;
+  document.body.append(film);
+  completionOverlay = film;
+  film.classList.toggle('quiet', !!save.motion || matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const button = film.querySelector('button');
+  button.focus({ preventScroll: true });
+  film.addEventListener('keydown', (event) => {
+    if (event.key === 'Tab') {
+      event.preventDefault();
+      button.focus({ preventScroll: true });
+    }
+  });
+  button.addEventListener('click', () => {
+    button.disabled = true;
+    data.completionRead = true;
+    saveNow('completion-letter');
+    const close = () => {
+      for (const [el, old] of inert) el.inert = old;
+      film.remove();
+      completionOverlay = null;
+      previous?.focus({ preventScroll: true });
+    };
+    if (film.classList.contains('quiet')) return close();
+    film.classList.add('burn-away');
+    burnCompletionLetter(film, close);
+  }, { once: true });
+}
+
+function burnCompletionLetter(film, close) {
+  const canvas = film.querySelector('canvas');
+  const letter = film.querySelector('article').getBoundingClientRect();
+  const scale = 3;
+  canvas.width = Math.ceil(innerWidth / scale);
+  canvas.height = Math.ceil(innerHeight / scale);
+  const ctx = canvas.getContext('2d');
+  const width = letter.width / scale;
+  const height = letter.height / scale;
+  const x = letter.x / scale;
+  const y = letter.y / scale;
+  const start = performance.now();
+  const sparks = Array.from({ length: 128 }, (_, i) => ({
+    x: x + Math.random() * width,
+    y: y + (i / 128) * height,
+    birth: 135 + (1 - i / 128) * 530,
+    dx: (Math.random() - 0.5) * 34,
+    lift: 22 + Math.random() * 74,
+    life: 250 + Math.random() * 490,
+    size: i % 7 ? 1 : 2,
+    color: ['#ffe4a0', '#e89c5e', '#c45435', '#f8bf72'][i % 4],
+  }));
+  function draw(now) {
+    const elapsed = now - start;
+    if (elapsed >= 1490) return close();
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (const spark of sparks) {
+      const age = (elapsed - spark.birth) / spark.life;
+      if (age < 0 || age > 1) continue;
+      ctx.fillStyle = spark.color;
+      ctx.globalAlpha = 1 - age;
+      ctx.fillRect(
+        Math.round(spark.x + spark.dx * age + Math.sin(age * 7) * 4),
+        Math.round(spark.y - spark.lift * age),
+        spark.size, spark.size
+      );
+    }
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+}
+
 function updateAchievementButtons() {
   const count = Object.keys(achievementData().unlocked).length;
   const b = T('btnAchievements');
@@ -472,12 +576,7 @@ function renderAchievements() {
       : hidden
         ? 'UNDISCOVERED'
         : progress.toLocaleString() + ' / ' + a.target.toLocaleString();
-    if (!hidden) {
-      const reward = document.createElement('span');
-      reward.className = 'achievement-essence';
-      reward.textContent = '+' + achievementEssence(a) + ' ESSENCE';
-      card.querySelector('.achievement-copy').append(reward);
-    } else card.querySelector('.achievement-meter').hidden = true;
+    if (hidden) card.querySelector('.achievement-meter').hidden = true;
     grid.appendChild(card);
   }
   T('achievementEmpty').hidden = !!list.length;
@@ -585,7 +684,7 @@ loadSave = function () {
 };
 const achievementBlocking = anyBlockingOverlay;
 anyBlockingOverlay = function () {
-  return achievementBlocking() || T('achievements')?.classList.contains('open');
+  return achievementBlocking() || !!completionOverlay || T('achievements')?.classList.contains('open');
 };
 const achievementInit = init;
 init = function () {
@@ -682,9 +781,8 @@ const achievementRevealSecret = revealSecret;
 revealSecret = function (s = currentSecret()) {
   const discovered = s?.discovered,
     out = achievementRevealSecret(s);
-  if (!discovered && s?.discovered) {
+  if (DS_DEMO && !discovered && s?.discovered) {
     achievementAdd('secrets');
-    achievementRemember('regions', s.region);
     checkAchievements();
   }
   return out;
@@ -694,7 +792,7 @@ buySecretItem = function (id) {
   const s = currentSecret(),
     before = s?.purchased?.length || 0,
     out = achievementShop(id);
-  if ((s?.purchased?.length || 0) > before) {
+  if (DS_DEMO && (s?.purchased?.length || 0) > before) {
     achievementAdd('shopBuys');
     checkAchievements();
   }
@@ -732,6 +830,7 @@ hollowTick = function (dt) {
   if (achievementClock <= 0) {
     achievementClock = 1;
     checkAchievements();
+    showCompletionIfReady();
     if (
       T('achievements')?.classList.contains('open') &&
       achievementRendered !== achievementRevision
@@ -747,13 +846,14 @@ hollowTick = function (dt) {
     G.state !== 'dialogue'
   ) {
     const a = ACHIEVEMENT_BY_ID[achievementQueue.shift()];
-    toast('ACHIEVEMENT · ' + a.name, '+' + achievementEssence(a) + ' Essence');
+    toast('ACHIEVEMENT UNLOCKED', a.name);
     achievementToastClock = 5;
   }
 };
 
 const achievementEsc = onEscKey;
 onEscKey = function () {
+  if (completionOverlay) return;
   if (T('achievements')?.classList.contains('open')) {
     closeAchievements();
     return;

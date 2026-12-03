@@ -87,6 +87,7 @@ function regentRingAt(owner, x, y, n, gap, speed = 235, power = 0.54) {
       life: 5,
       ownerUid: owner.uid,
       lateColor: owner.col,
+      guardianShot: 'regents',
     });
   }
   sfx('regentBell');

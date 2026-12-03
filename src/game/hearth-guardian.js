@@ -693,6 +693,7 @@ function tickHearthGuardianHazards(dt) {
             dmg: h.damage,
             life: 3.7,
             lateColor: HEARTH_CRUCIBLE_PALETTE.ember,
+            guardianShot: 'trialGuardian',
           });
         }
       }
