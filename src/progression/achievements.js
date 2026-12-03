@@ -406,13 +406,20 @@ function checkAchievements(silent = false) {
 }
 
 let completionOverlay;
+function completionEarned(data = achievementData()) {
+  return !DS_DEMO && ACHIEVEMENTS.every((a) => data.unlocked[a.id]);
+}
 function showCompletionIfReady() {
   if (DS_DEMO || document.hidden || !['menu', 'playing', 'paused'].includes(G.state)) return;
   const data = achievementData();
-  if (completionOverlay || data.completionRead || !ACHIEVEMENTS.every((a) => data.unlocked[a.id]))
-    return;
+  if (completionOverlay || data.completionRead || !completionEarned(data)) return;
   const fall = guardianFalls.get(G.world)?.last;
   if (dialogue || G.descending || (fall && fall.elapsed < fall.duration)) return;
+  openCompletionOverlay();
+}
+
+function openCompletionOverlay(atHall = false) {
+  if (completionOverlay || !completionEarned()) return;
   if (G.state === 'playing') pauseGame(true);
   clearInput();
   const previous = document.activeElement;
@@ -424,77 +431,131 @@ function showCompletionIfReady() {
   film.setAttribute('role', 'dialog');
   film.setAttribute('aria-modal', 'true');
   film.setAttribute('aria-labelledby', 'completionHeading');
-  film.innerHTML = `<div class="completion-frame"><div class="completion-seal" aria-hidden="true"><i></i><b>✦</b></div><article>
+  film.classList.toggle('quiet', !!save.motion || matchMedia('(prefers-reduced-motion: reduce)').matches);
+  document.body.append(film);
+  completionOverlay = film;
+  const close = () => {
+    for (const [el, old] of inert) el.inert = old;
+    film.remove();
+    completionOverlay = null;
+    previous?.focus({ preventScroll: true });
+  };
+  const revealHall = () => showCompletionHall(film, close);
+  film.addEventListener('keydown', (event) => {
+    if (event.key === 'Tab') {
+      event.preventDefault();
+      film.querySelector('button')?.focus({ preventScroll: true });
+    }
+    if (event.key === 'Escape' && film.classList.contains('hall')) {
+      event.preventDefault();
+      event.stopPropagation();
+      close();
+    }
+  });
+  if (atHall) return revealHall();
+  film.innerHTML = `<article class="completion-page">
     <h2 id="completionHeading">Dear Player,</h2>
     <p>I thank you so much for playing my game. I never thought it would get this far, and it was just a side project.</p>
     <p>Thanks for your support, and congratulations on 100%ing the game!</p>
     <p class="completion-signature">Sincerely,<br>Lincoln Moore, the creator of <em>The Seventh Ember</em>.</p>
-    <button type="button" class="btn primary" id="completionContinue">CONTINUE</button>
-    </article></div><canvas class="completion-embers" aria-hidden="true"></canvas>`;
-  document.body.append(film);
-  completionOverlay = film;
-  film.classList.toggle('quiet', !!save.motion || matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const button = film.querySelector('button');
+    <button type="button" id="completionContinue">Continue</button>
+    </article><canvas class="completion-embers" aria-hidden="true"></canvas>`;
+  const button = T('completionContinue');
   button.focus({ preventScroll: true });
-  film.addEventListener('keydown', (event) => {
-    if (event.key === 'Tab') {
-      event.preventDefault();
-      button.focus({ preventScroll: true });
-    }
-  });
   button.addEventListener('click', () => {
     button.disabled = true;
-    data.completionRead = true;
-    saveNow('completion-letter');
-    const close = () => {
-      for (const [el, old] of inert) el.inert = old;
-      film.remove();
-      completionOverlay = null;
-      previous?.focus({ preventScroll: true });
-    };
-    if (film.classList.contains('quiet')) return close();
-    film.classList.add('burn-away');
-    burnCompletionLetter(film, close);
+    if (film.classList.contains('quiet')) return revealHall();
+    burnCompletionLetter(film, revealHall);
   }, { once: true });
 }
 
-function burnCompletionLetter(film, close) {
+function showCompletionHall(film, close) {
+  const data = achievementData();
+  if (!data.completionRead) {
+    data.completionRead = true;
+    achievementRevision++;
+    saveNow('completion-letter');
+  }
+  const completed = Math.max(...ACHIEVEMENTS.map((a) => data.unlocked[a.id] || 0));
+  film.classList.add('hall');
+  film.innerHTML = `<section class="completion-hall">
+    <div class="hall-crest" aria-hidden="true"><b>✦</b></div>
+    <h2 id="completionHeading">Hall of Fame</h2>
+    <div class="hall-record"><strong>100%</strong><span>All achievements complete</span><time></time></div>
+    <p class="hall-shared">The shared Hall of Fame will open on Steam.</p>
+    <button id="completionReturn" type="button" class="btn">RETURN</button>
+    </section>`;
+  const date = new Date(completed);
+  const time = film.querySelector('time');
+  time.dateTime = date.toISOString();
+  time.textContent = new Intl.DateTimeFormat(undefined,{dateStyle:'long'}).format(date);
+  const button = T('completionReturn');
+  button.addEventListener('click', close, { once: true });
+  button.focus({ preventScroll: true });
+}
+
+function burnCompletionLetter(film, revealHall) {
   const canvas = film.querySelector('canvas');
-  const letter = film.querySelector('article').getBoundingClientRect();
-  const scale = 3;
-  canvas.width = Math.ceil(innerWidth / scale);
-  canvas.height = Math.ceil(innerHeight / scale);
+  const article = film.querySelector('article');
+  const letter = article.getBoundingClientRect();
+  const pixel = 3;
+  canvas.width = Math.ceil(innerWidth / pixel);
+  canvas.height = Math.ceil(innerHeight / pixel);
   const ctx = canvas.getContext('2d');
-  const width = letter.width / scale;
-  const height = letter.height / scale;
-  const x = letter.x / scale;
-  const y = letter.y / scale;
+  const y = letter.y / pixel;
+  const height = letter.height / pixel;
+  const lines = [...article.querySelectorAll('h2,p,button')].flatMap((el) => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    return [...range.getClientRects()].map((box) => ({
+      x: box.left / pixel, y: box.top / pixel, bottom: box.bottom / pixel, width: box.width / pixel,
+    }));
+  });
+  const palette = ['#ffe7a4', '#ffbb63', '#e56a3a', '#7d332d'];
+  const sparks = lines.flatMap((line) =>
+    Array.from({length: Math.max(4, Math.floor(line.width / 5))}, (_, i) => ({
+      x: line.x + (line.width * (i + Math.random()) / Math.max(4, Math.floor(line.width / 5))),
+      y: line.y + (line.bottom - line.y) * Math.random(),
+      dx: (Math.random() - .5) * 46,
+      lift: 13 + Math.random() * 31,
+      life: 220 + Math.random() * 410,
+      size: i % 5 ? 1 : 2,
+      color: palette[i % palette.length],
+    }))
+  );
   const start = performance.now();
-  const sparks = Array.from({ length: 128 }, (_, i) => ({
-    x: x + Math.random() * width,
-    y: y + (i / 128) * height,
-    birth: 135 + (1 - i / 128) * 530,
-    dx: (Math.random() - 0.5) * 34,
-    lift: 22 + Math.random() * 74,
-    life: 250 + Math.random() * 490,
-    size: i % 7 ? 1 : 2,
-    color: ['#ffe4a0', '#e89c5e', '#c45435', '#f8bf72'][i % 4],
-  }));
   function draw(now) {
     const elapsed = now - start;
-    if (elapsed >= 1490) return close();
+    if (elapsed >= 1680) return revealHall();
+    const progress = clamp((elapsed - 80) / 1080, 0, 1);
+    const edge = y + height * (1 - progress);
+    article.style.clipPath = 'inset(0 0 ' + (progress * 100) + '%)';
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (progress > 0 && progress < 1) {
+      for (const line of lines) {
+        if (edge < line.y - 5 || edge > line.bottom + 3) continue;
+        for (let x = Math.ceil(line.x); x < line.x + line.width; x += 3) {
+          const wave = Math.sin(x * .24 + elapsed * .018) + Math.cos(x * .49 - elapsed * .028);
+          const top = Math.round(4 + wave * 2 + Math.sin(x * 1.7) * 4);
+          if (top < 1) continue;
+          ctx.fillStyle = palette[2];
+          ctx.fillRect(x, Math.round(edge) - top, 3, top + 2);
+          ctx.fillStyle = top > 5 ? palette[1] : palette[3];
+          ctx.fillRect(x + 1, Math.round(edge) - Math.floor(top * .65), 2, top);
+          ctx.fillStyle = palette[0];
+          if (top > 5) ctx.fillRect(x + 1, Math.round(edge) - 1, 1, 3);
+        }
+      }
+    }
     for (const spark of sparks) {
-      const age = (elapsed - spark.birth) / spark.life;
+      const birth = 80 + 1080 * clamp((y + height - spark.y) / height, 0, 1);
+      const age = (elapsed - birth) / spark.life;
       if (age < 0 || age > 1) continue;
       ctx.fillStyle = spark.color;
       ctx.globalAlpha = 1 - age;
-      ctx.fillRect(
-        Math.round(spark.x + spark.dx * age + Math.sin(age * 7) * 4),
-        Math.round(spark.y - spark.lift * age),
-        spark.size, spark.size
-      );
+      ctx.fillRect(Math.round(spark.x + spark.dx * age), Math.round(spark.y - spark.lift * age), spark.size, spark.size);
     }
+    ctx.globalAlpha = 1;
     requestAnimationFrame(draw);
   }
   requestAnimationFrame(draw);
@@ -580,6 +641,7 @@ function renderAchievements() {
     grid.appendChild(card);
   }
   T('achievementEmpty').hidden = !!list.length;
+  T('achievementHall').hidden = !data.completionRead || !completionEarned(data);
   T('achievementResults').textContent = list.length + ' achievements';
   for (const b of T('achievementCategories').children)
     b.setAttribute('aria-pressed', String(b.dataset.category === achievementCategory));
@@ -629,7 +691,7 @@ function installAchievements() {
   panel.setAttribute('aria-modal', 'true');
   panel.setAttribute('aria-labelledby', 'achievementTitle');
   panel.innerHTML =
-    '<section class="achievement-shell"><header><div><small class="achievement-kicker">THE RECORD OF YOUR FLAME</small><h2 id="achievementTitle">Achievements</h2></div><button class="btn" id="achievementClose" type="button" aria-label="Close achievements">BACK <kbd>Esc</kbd></button></header><div class="achievement-summary"><span>Every descent leaves a mark.</span><b id="achievementCount"></b><div><i id="achievementProgress"></i></div></div><nav id="achievementCategories" aria-label="Achievement categories"></nav><div class="achievement-filters"><label><span>SEARCH</span><input id="achievementSearch" type="search" placeholder="Find an achievement" maxlength="80"></label><label><span>SHOW</span><select id="achievementStatus"><option value="all">All achievements</option><option value="unlocked">Unlocked</option><option value="locked">Locked</option></select></label><span id="achievementResults" aria-live="polite"></span></div><div class="achievement-scroll"><div id="achievementGrid"></div><p id="achievementEmpty" hidden>No achievements match these filters.</p></div><footer>Progress saves with your game. Archive loadouts do not count as discovered blessings.</footer></section>';
+    '<section class="achievement-shell"><header><div><small class="achievement-kicker">THE RECORD OF YOUR FLAME</small><h2 id="achievementTitle">Achievements</h2></div><button class="btn" id="achievementClose" type="button" aria-label="Close achievements">BACK <kbd>Esc</kbd></button></header><div class="achievement-summary"><span>Every descent leaves a mark.</span><b id="achievementCount"></b><div><i id="achievementProgress"></i></div></div><nav id="achievementCategories" aria-label="Achievement categories"></nav><div class="achievement-filters"><label><span>SEARCH</span><input id="achievementSearch" type="search" placeholder="Find an achievement" maxlength="80"></label><label><span>SHOW</span><select id="achievementStatus"><option value="all">All achievements</option><option value="unlocked">Unlocked</option><option value="locked">Locked</option></select></label><span id="achievementResults" aria-live="polite"></span></div><div class="achievement-scroll"><div id="achievementGrid"></div><p id="achievementEmpty" hidden>No achievements match these filters.</p></div><footer>Progress saves with your game. Archive loadouts do not count as discovered blessings.<button id="achievementHall" type="button" class="btn" hidden>HALL OF FAME</button></footer></section>';
   document.body.appendChild(panel);
   for (const [id, name] of [['all', 'All'], ...Object.entries(ACHIEVEMENT_CATEGORIES)]) {
     const tab = document.createElement('button');
@@ -643,6 +705,7 @@ function installAchievements() {
     T('achievementCategories').appendChild(tab);
   }
   on(T('achievementClose'), 'click', closeAchievements);
+  on(T('achievementHall'), 'click', () => openCompletionOverlay(true));
   on(T('achievementSearch'), 'input', renderAchievements);
   on(T('achievementStatus'), 'change', (e) => {
     achievementStatus = e.target.value;
