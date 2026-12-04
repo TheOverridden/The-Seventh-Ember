@@ -92,13 +92,13 @@ const DESCENT_ENDING_LINES = [
 
 const DESCENT_DIALOGUE_COPY = {
   arrival: [
-    'The Hearth',
+    'The locked gate',
     'The Gatehouse',
     [
       ['Wick', 'Easy. You went down on the nursery stairs. Can you stand?'],
-      ['You', 'I think so. Where is everyone?'],
-      ['Wick', 'Up at the Hearth. The outside gate’s locked, so they’re staying by the fire.'],
-      ['You', 'How do we open it?'],
+      ['You', 'I think so. Can we get outside?'],
+      ['Wick', 'The gate’s locked.'],
+      ['You', 'Can you open it?'],
       ['Wick', 'The Keeper has the controls. We’ll have to go down to reach him.'],
     ],
   ],
@@ -142,7 +142,7 @@ const DESCENT_DIALOGUE_COPY = {
       ['The Star Warden', 'Stop there. Where are you going?'],
       ['Wick', 'Down to the Keeper, Mara. We need him to open the outside gate.'],
       ['The Star Warden', 'I let two people down these stairs last week. Neither came back.'],
-      ['You', 'People are still waiting at the Hearth. We have to try.'],
+      ['You', 'I get it. But where else can we go?'],
       ['The Star Warden', 'I’m barring the door. Go back upstairs.'],
     ],
   ],
