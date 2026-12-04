@@ -3,10 +3,7 @@ const needXP = (l) =>
 function setState(s) {
   G.state = s;
   if (s !== 'playing' && s !== 'dying') clearCombatOverlays();
-  if (s !== 'playing') {
-    T('guardianFarewell').hidden = true;
-    clearInput();
-  }
+  if (s !== 'playing') clearInput();
   document.body.classList.toggle('play', s === 'playing' || s === 'dying');
   T('hud').classList.toggle('on', s !== 'menu');
 }

@@ -101,15 +101,7 @@ function saveGuardianRecord(g, difficulty, elapsed, hits) {
   rec.bestHits = rec.bestHits == null ? hits : Math.min(rec.bestHits, hits);
 }
 
-const GUARDIAN_SCENES = new Set(
-  GUARDIAN_ROSTER.flatMap((g) =>
-    g.key === 'warden'
-      ? ['wardenBefore', 'wardenAfter']
-      : g.key === 'matriarch'
-        ? ['matriarchBefore', 'matriarchAfter']
-        : LATE_BOSS_SCENES[g.key] || []
-  )
-);
+const GUARDIAN_SCENES = new Set(GUARDIAN_ROSTER.map((g) => g.key + 'Before'));
 const ARCHIVE_BOONS = [
   {
     id: 'heart',

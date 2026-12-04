@@ -395,11 +395,9 @@ renderSecretRoom = function () {
     T('secretReward').textContent = s.claimed
       ? 'THE COUNTER IS EMPTY'
       : 'EXCLUSIVE GOODS · CHOSEN BLESSINGS · KEPT ASHES';
-    T('secretLine').textContent = [
-      '“That one’s not a paperweight. Learned that myself.”',
-      '“I keep the good stuff below the stairs.”',
-      '“You can look. Looking’s still free.”',
-    ][s.entered % 3];
+    T('secretLine').textContent = s.claimed
+      ? '“That’s everything I had.”'
+      : SECRET_ROOM_TYPES.shop.line;
   }
   return out;
 };

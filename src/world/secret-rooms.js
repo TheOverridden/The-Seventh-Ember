@@ -4,37 +4,37 @@ const SECRET_ROOM_TYPES = {
   cache: {
     name: 'THE HIDDEN CACHE',
     verb: 'OPEN THE CACHE',
-    line: 'A box sits where the room should end.',
+    line: 'A locked chest sits against the back wall.',
     reward: 'A rare blessing, many Marks, and a large Essence cache',
   },
   workshop: {
     name: 'THE LOST WORKSHOP',
     verb: 'USE THE BENCH',
-    line: 'The tools are warm. Nobody has touched them in years.',
+    line: 'The workbench is still set up for repairs.',
     reward: 'Choose one major improvement for this descent',
   },
   quiet: {
     name: 'THE QUIET ROOM',
     verb: 'REST A MOMENT',
-    line: 'Nothing follows you across the threshold.',
+    line: 'You can rest here. The room is clear.',
     reward: 'Fully restore the Ember, gain a ward, and take the room’s Marks',
   },
   shrine: {
     name: 'THE EMBER SHRINE',
     verb: 'MAKE AN OFFERING',
-    line: 'Seven cups. Six are cold.',
+    line: 'One of the offering cups is still warm.',
     reward: 'Trade health for an Epic blessing, power, Marks, and Essence',
   },
   trial: {
     name: 'THE CLOSED TRIAL',
     verb: 'WAKE THE SEAL',
-    line: 'The floor is waiting for your answer.',
+    line: 'Breaking the seal begins the trial.',
     reward: 'Survive an elite trial for an exceptional reward',
   },
   wager: {
     name: 'THE WAGER ROOM',
     verb: 'PLACE THREE MARKS',
-    line: 'The little wheel has no losing spaces. That is suspicious.',
+    line: 'The wheel has slots for three Marks.',
     reward: 'Risk three Marks for an Epic or Mythic prize',
   },
   echo: {
@@ -52,7 +52,7 @@ const SECRET_ROOM_TYPES = {
   armory: {
     name: 'THE FORGOTTEN ARMORY',
     verb: 'BREAK THE SEAL',
-    line: 'No blades. Only shapes an Ember can remember.',
+    line: 'Two Ember sigils are locked behind the seal.',
     reward: 'Strengthen two blessings and recover the room’s hoard',
   },
   false: {
@@ -64,13 +64,13 @@ const SECRET_ROOM_TYPES = {
   deep: {
     name: 'THE DEEP ROOM',
     verb: 'TOUCH THE LOW FLAME',
-    line: 'This chamber was old before the first stair.',
+    line: 'A low flame burns at the foot of the steps.',
     reward: 'A Mythic blessing, fifteen Marks, and a chance at a Seventh Mark',
   },
   shop: {
     name: 'THE BACK ROOM',
     verb: '',
-    line: '“Shut the door, would you? The good stuff’s under the counter.”',
+    line: '“Take a look. Prices are in Marks.”',
     reward: 'Spend Marks on run-changing goods',
   },
 };
@@ -824,15 +824,8 @@ function renderSecretRoom() {
   T('secretRegion').textContent = region.name;
   title.textContent = info.name;
   title.classList.toggle('long', info.name.length > 19);
-  T('secretLine').textContent =
-    s.type === 'shop'
-      ? [
-          '"You found the hinge. Most don’t."',
-          '"Marks first. Questions after."',
-          '"Don’t touch the blue wax."',
-        ][s.entered % 3]
-      : info.line;
-  T('secretReward').textContent = s.claimed ? 'THIS ROOM HAS GIVEN WHAT IT KEPT' : info.reward;
+  T('secretLine').textContent = info.line;
+  T('secretReward').textContent = s.claimed ? 'REWARD CLAIMED' : info.reward;
   T('secretMarks').textContent = run.secretMarks;
   T('secretMarkCount').textContent = secretMarkList().length + ' / 7';
   const action = T('secretAction');

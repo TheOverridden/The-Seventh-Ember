@@ -2,32 +2,32 @@ const STORY_DIALOGUES = {
   wickPointer1: [
     'The portal',
     'An open gate',
-    [['Wick', 'Hey. Have you tried doing that at the portal?']],
+    [['Wick', 'Try that when you reach the portal.']],
   ],
   wickPointer2: [
     'Over there',
     'An open gate',
-    [['Wick', 'The round thing. The one that opens. Keep walking and we’ll find it.']],
+    [['Wick', 'Check the rooms you haven’t been in yet.']],
   ],
   wickPointer3: [
-    'Again',
+    'The map',
     'An open gate',
-    [['Wick', 'All right. I tried it here, too. I can confirm this is a wall.']],
+    [['Wick', 'If you’ve already seen the portal, it’ll be marked on your map.']],
   ],
   wickPointer4: [
-    'Still here',
+    'Still looking',
     'An open gate',
-    [['Wick', 'If there’s a handle, show me. I can’t see one from down here.']],
+    [['Wick', 'Are you having trouble finding it?']],
   ],
   wickPointer5: [
-    'The spare',
+    'A little help',
     'An open gate',
-    [['Wick', 'I should have done this three walls ago. Hang on.']],
+    [['Wick', 'Hang on. I can point you in the right direction.']],
   ],
   wickPointer6: [
     'Take this',
     'An open gate',
-    [['Wick', 'Fine. I’ll point. Just let the wall get some rest.']],
+    [['Wick', 'Here. Watch where I point.']],
   ],
   wickPointerAfter: [
     'The pointer',
@@ -35,15 +35,15 @@ const STORY_DIALOGUES = {
     [
       [
         'Wick',
-        'If I can see something you can hit, I’ll mark it. If a lock is protecting a guardian, I’ll mark that first.',
+        'I’ll mark something you can hit. If a lock’s protecting a Guardian, I’ll mark the lock first.',
       ],
       [
         'Wick',
-        'Hit the mark for more damage. Bring it down and you get a Bolt charge back. You’re doing the aiming.',
+        'Your attacks do more damage to whatever I mark. Take it down and you’ll get a Bolt charge back.',
       ],
       [
         'Wick',
-        'Once it’s quiet, watch where I point. I’ll show you the way to an open portal we’ve already found.',
+        'When the room’s clear, I’ll point toward an open portal if you’ve already found it.',
       ],
     ],
   ],

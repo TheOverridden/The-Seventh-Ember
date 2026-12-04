@@ -352,29 +352,6 @@ kbd {
   letter-spacing: 0.1em;
 }
 
-#guardianFarewell {
-  position: fixed;
-  z-index: 8;
-  bottom: clamp(78px, 13vh, 144px);
-  left: 50%;
-  transform: translateX(-50%);
-  width: max-content;
-  max-width: min(38rem, 76vw);
-  padding: 6px 18px 9px;
-  background: linear-gradient(90deg, transparent, #100f13e8 12%, #100f13e8 88%, transparent);
-  text-align: center;
-  color: #fff1d7;
-  line-height: 1.4;
-  pointer-events: none;
-}
-#guardianFarewell strong {
-  display: block;
-  color: #e5bf86;
-  font-size: .74rem;
-  letter-spacing: .07em;
-}
-body:not(.play) #guardianFarewell, #guardianFarewell[hidden] { display: none; }
-
 body.guardian-mode .xpwrap,
 body.guardian-mode #lvlrow {
   display: none;

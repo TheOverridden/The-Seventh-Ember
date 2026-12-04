@@ -1,30 +1,8 @@
 const DESCENT_CHAPTERS = [
-  {
-    id: 'gate',
-    from: 1,
-    to: 5,
-    title: 'The Hollow Gate',
-    mainFloor: 2,
-    npc: 'wick',
-  },
-  {
-    id: 'garden',
-    from: 6,
-    to: 10,
-    title: 'The Rootbound Gardens',
-  },
-  {
-    id: 'reservoir',
-    from: 11,
-    to: 15,
-    title: 'The Drowned Reservoir',
-  },
-  {
-    id: 'foundry',
-    from: 16,
-    to: 20,
-    title: 'The Ember Foundry',
-  },
+  { id: 'gate', from: 1, to: 5, title: 'The Hollow Gate', mainFloor: 2, npc: 'wick' },
+  { id: 'garden', from: 6, to: 10, title: 'The Rootbound Gardens' },
+  { id: 'reservoir', from: 11, to: 15, title: 'The Drowned Reservoir' },
+  { id: 'foundry', from: 16, to: 20, title: 'The Ember Foundry' },
   {
     id: 'observatory',
     from: 21,
@@ -33,20 +11,12 @@ const DESCENT_CHAPTERS = [
     mainFloor: 22,
     npc: 'wick',
     intro: [
-      [
-        'Wick',
-        'The Astronomer used to swing the little lens down when I asked. We could see who was coming up the road.',
-      ],
-      ['You', 'When was the last time you asked?'],
-      ['Wick', 'The day we saw the wall go. I’d like to look again.'],
+      ['Wick', 'The Astronomer used to let me look through the small scope. It points right at the road.'],
+      ['You', 'When did you last look?'],
+      ['Wick', 'The day the wall fell. I haven’t been up here since.'],
     ],
   },
-  {
-    id: 'archive',
-    from: 26,
-    to: 30,
-    title: 'The Buried Archive',
-  },
+  { id: 'archive', from: 26, to: 30, title: 'The Buried Archive' },
   {
     id: 'court',
     from: 31,
@@ -55,26 +25,13 @@ const DESCENT_CHAPTERS = [
     mainFloor: 32,
     npc: 'wick',
     intro: [
-      [
-        'Wick',
-        'Take the plate to the Regents. They’ll want to see it from the same angle you did.',
-      ],
-      ['You', 'Can either of them open the way through?'],
-      ['Wick', 'Each has a key. They put two locks on every door after the collapse.'],
+      ['Wick', 'Tell the Regents what you saw through the scope. They might let us through.'],
+      ['You', 'Which one has the key?'],
+      ['Wick', 'They both do. It takes two keys to open the stair.'],
     ],
   },
-  {
-    id: 'choir',
-    from: 36,
-    to: 40,
-    title: 'The Choir Spire',
-  },
-  {
-    id: 'citadel',
-    from: 41,
-    to: 45,
-    title: 'The Black Citadel',
-  },
+  { id: 'choir', from: 36, to: 40, title: 'The Choir Spire' },
+  { id: 'citadel', from: 41, to: 45, title: 'The Black Citadel' },
   {
     id: 'heart',
     from: 46,
@@ -83,12 +40,9 @@ const DESCENT_CHAPTERS = [
     mainFloor: 47,
     npc: 'wick',
     intro: [
-      ['Wick', 'Six frames. I used to count those lights on my way past the nursery.'],
-      ['You', 'The empty socket on the end is for me, isn’t it?'],
-      [
-        'Wick',
-        'Yes. Six leads run to the Keeper’s controls. Your lead is the only one he can’t touch.',
-      ],
+      ['You', 'There’s an empty frame at the end. Was that for me?'],
+      ['Wick', 'Yes. I took your plate before the Keeper could wire you in.'],
+      ['You', 'Then let’s get the other six out.'],
     ],
   },
 ];
@@ -96,43 +50,43 @@ const DESCENT_CHAPTERS = [
 const DESCENT_ENDING_LINES = [
   {
     title: 'The release',
-    speaker: 'The First Keeper',
-    text: 'Hold it there. You’ll feel it catch. That’s the outside gate coming off the latch.',
+    speaker: 'Wick',
+    text: 'The gate lever is under that cover. Pull it all the way down.',
   },
   {
     title: 'The supply',
-    speaker: 'The First Keeper',
-    text: 'Both lamps are holding. Go ahead. Open the first frame.',
+    speaker: 'You',
+    text: 'The gate’s open. The Hearth lamp’s still on.',
   },
   {
-    title: 'The maintenance frames',
+    title: 'The frames',
     speaker: 'Wick',
-    text: 'The first one’s sitting up. Get your feet under you, love. I’ll wait.',
+    text: 'They’re waking up. Give them a minute before we move.',
   },
   {
     title: 'The way upstairs',
     speaker: 'You',
-    text: 'The lift’s here. Anyone who needs a ride, get on.',
+    text: 'The lift’s here. There’s room for all of us.',
   },
   {
     title: 'The Hearth',
     speaker: 'Wick',
-    text: 'Come in by the fire. We’ll go out when you’re ready.',
+    text: 'Let’s get everyone warm before we go outside.',
   },
   {
     title: 'The doorway',
-    speaker: 'The Star Warden',
-    text: 'I made it to the bend. You can see the roofs from here. Mind the step at the gate.',
+    speaker: 'You',
+    text: 'The road’s still there. I can see it from the steps.',
   },
   {
     title: 'Outside',
     speaker: 'Wick',
-    text: 'That wall gets sun all the way along. Beans might grow there.',
+    text: 'Stay close until we’ve checked the bend.',
   },
   {
     title: 'The first morning',
     speaker: 'You',
-    text: 'Let’s sit here a minute. The stone’s already warm.',
+    text: 'Can we sit here a minute?',
   },
 ];
 
@@ -141,420 +95,240 @@ const DESCENT_DIALOGUE_COPY = {
     'The Hearth',
     'The Gatehouse',
     [
-      ['Wick', 'Can you stand? You went out halfway up the nursery stairs.'],
-      ['You', 'I can. Where’s everyone else?'],
-      ['Wick', 'They’re in the kitchen. The stove’s still going.'],
-      ['You', 'I want to get them outside.'],
-      [
-        'Wick',
-        'Then we need the Keeper. He’s got the release for the outer gate. I know a way to the garden stairs.',
-      ],
+      ['Wick', 'Easy. You went down on the nursery stairs. Can you stand?'],
+      ['You', 'I think so. Where is everyone?'],
+      ['Wick', 'Up at the Hearth. The outside gate’s locked, so they’re staying by the fire.'],
+      ['You', 'How do we open it?'],
+      ['Wick', 'The Keeper has the controls. We’ll have to go down to reach him.'],
     ],
   ],
   walks: [
     'The way down',
     'The Lantern Walks',
     [
-      [
-        'Wick',
-        'Hear that under the floor? That cable goes back to the Hearth. The kitchen’s still got power.',
-      ],
-      ['You', 'Where do we go from here?'],
-      [
-        'Wick',
-        'Look for a portal like the one we just used. Once you’ve seen it, it’ll show up gold on your map.',
-      ],
+      ['You', 'Is there another way down from here?'],
+      ['Wick', 'There’s a portal on each floor. Once you find one, it stays marked on your map.'],
     ],
   ],
   barracks: [
     'The old coat',
     'The Empty Barracks',
     [
-      ['You', 'There’s a pocket inside the sleeve.'],
-      [
-        'Wick',
-        'That’s where the lamplighter kept the gate key. The nursery made you from their record.',
-      ],
-      ['You', 'Is that how you knew me?'],
-      ['Wick', 'I saw you reach for the rail. You missed the first time. They never did.'],
+      ['You', 'Whose coat was that?'],
+      ['Wick', 'The old lamplighter’s. The nursery used their record when it made you.'],
+      ['You', 'I don’t remember any of this.'],
+      ['Wick', 'You wouldn’t. The record could make another Ember. It couldn’t give you their memories.'],
     ],
   ],
   firstDeath: [
     'Back at the Hearth',
     'The Gatehouse',
     [
-      ['Wick', 'Stay there a second. I brought you back to the Hearth.'],
-      ['You', 'Can I go down again?'],
-      ['Wick', 'When you’re steady. There’s something I ought to show you first.'],
+      ['Wick', 'You’re back at the Hearth. Come look at the Skill Tree before you go down again.'],
     ],
   ],
   firstSigil: [
     'A permanent sigil',
     'The Skill Tree',
     [
-      ['You', 'Does it stay if I come back like that again?'],
-      ['Wick', 'Yes. You only have to buy a sigil once.'],
+      ['You', 'Will I still have it on my next run?'],
+      ['Wick', 'Yes. Anything you buy in the Skill Tree stays with you.'],
     ],
   ],
   wardenBefore: [
     'The barred stair',
     'The Last Watch',
     [
-      ['The Star Warden', 'Stop there. Show me who’s behind you.'],
-      ['Wick', 'It’s just us, Mara. We need the garden stair.'],
-      ['The Star Warden', 'I opened it for the last pair. Their beds upstairs are still made.'],
-      [
-        'You',
-        'The people in the kitchen are waiting for the gate to open. How long do you want them to wait?',
-      ],
-      ['The Star Warden', 'Till I know the one I let through can come back. On your feet, then.'],
-    ],
-  ],
-  wardenAfter: [
-    'The garden stair',
-    'The Last Watch',
-    [
-      ['The Star Warden', 'All right. I’ll lift the bar.'],
-      ['You', 'Will you tell the people upstairs I got through?'],
-      [
-        'The Star Warden',
-        'I will. Keep right on the garden stairs. You put weight on the left rail and it’ll go.',
-      ],
+      ['The Star Warden', 'Stop there. Where are you going?'],
+      ['Wick', 'Down to the Keeper, Mara. We need him to open the outside gate.'],
+      ['The Star Warden', 'I let two people down these stairs last week. Neither came back.'],
+      ['You', 'People are still waiting at the Hearth. We have to try.'],
+      ['The Star Warden', 'I’m barring the door. Go back upstairs.'],
     ],
   ],
   gardenArrival: [
-    'The wet beds',
+    'The flooded nursery',
     'The Overgrown Walk',
     [
-      ['You', 'There’s seed stuck to the wall above the landing.'],
-      ['Wick', 'The nursery flooded that high. Look for the tops of the stones when you cross.'],
+      ['You', 'Did the water get all the way up here?'],
+      ['Wick', 'Right up to that dark line on the wall. Watch for roots under the water.'],
     ],
   ],
   gardenChoice: [
     'The dry shelf',
     'The Still Courtyard',
     [
-      ['You', 'The writing on these pots is still dry.'],
-      ['Wick', 'The shelf stayed dry. Leave that tray up there.'],
+      ['You', 'These seedlings are still alive.'],
+      ['Wick', 'Let’s leave them up here. It’s the only shelf that stayed dry.'],
     ],
   ],
   nurseryTalk: [
     'The nursery frames',
     'The Nursery',
     [
-      ['You', 'The beds have numbers. Where’s seven?'],
-      [
-        'Wick',
-        'Last one on the right. Six Embers were made before you. The bell could pull any of them back to their beds.',
-      ],
-      ['You', 'Why hasn’t it pulled me back?'],
-      ['Wick', 'I took your return plate off. I needed one of you to get all the way down.'],
+      ['You', 'Were all seven of us made here?'],
+      ['Wick', 'Yes. Each Ember had a plate that let the Keeper call them back to a frame.'],
+      ['You', 'Where’s my plate?'],
+      ['Wick', 'I took it off. I needed someone who could reach the Keeper without him calling them back.'],
     ],
   ],
   matriarchBefore: [
     'The nursery',
     'The Root Chamber',
     [
-      ['The Hollow Matriarch', 'Seven. Come over here where I can see what Wick did to you.'],
-      ['You', 'I’m all right. I need the stair to the pumps.'],
-      [
-        'The Hollow Matriarch',
-        'You don’t have a plate. If you fall down there, I can’t call you back.',
-      ],
-      ['Wick', 'She’s closing the stair. Step out of the roots.'],
-    ],
-  ],
-  matriarchAfter: [
-    'The nursery drains',
-    'The Root Chamber',
-    [
-      ['The Hollow Matriarch', 'Did the water get up to the beds?'],
-      ['You', 'They’re dry. We can ask the Bellkeeper to lower the water when we cross.'],
-      ['The Hollow Matriarch', 'Leave enough for the roots. The pump stair is clear.'],
+      ['The Hollow Matriarch', 'Seven, come here. Let me see your plate.'],
+      ['You', 'Wick took it off. I need to get to the pumps.'],
+      ['The Hollow Matriarch', 'Then I can’t call you back if you get hurt. I’m closing the stair.'],
+      ['Wick', 'Seven, back up. The roots are moving.'],
     ],
   ],
   reservoirArrival: [
     'The flooded walkway',
     'The Spillway',
     [
-      ['Wick', 'Take the upper walk. A piece of the lower one’s still hanging off the pipe.'],
-      ['You', 'I can see it moving when the water hits.'],
+      ['Wick', 'Take the upper walk. The water’s already torn part of the lower one loose.'],
     ],
   ],
   bellkeeperBefore: [
     'The closed sluice',
     'The Bell Cistern',
     [
-      ['The Bellkeeper', 'Get back from the wheel. Feel it shaking? That’s the load on the gate.'],
-      ['You', 'The Foundry’s dry. Is there another way to send water down?'],
-      [
-        'The Bellkeeper',
-        'If that gate goes, it’ll take the lower walk with it. Leave the wheel alone.',
-      ],
-    ],
-  ],
-  bellkeeperAfter: [
-    'The bypass',
-    'The Bell Cistern',
-    [
-      [
-        'The Bellkeeper',
-        'See the little lever beside the bell? That feeds the Foundry without touching the lower walk.',
-      ],
-      ['You', 'Why keep it shut?'],
-      [
-        'The Bellkeeper',
-        'I didn’t know anyone was left down there. I’ll open it from this side. You take the stairs.',
-      ],
+      ['The Bellkeeper', 'Don’t touch that wheel. There’s too much water behind the gate.'],
+      ['You', 'Is there another way to the Foundry?'],
+      ['The Bellkeeper', 'The service stair by the bell, but I’ve shut it for now.'],
+      ['You', 'We need to get through.'],
+      ['The Bellkeeper', 'I’m not opening it. Go back the way you came.'],
     ],
   ],
   foundryArrival: [
     'The cooling line',
     'The Cold Forge',
     [
-      ['You', 'Water’s coming through now. I can hear it in the pipe.'],
-      ['Wick', 'Good. Stay off the handrail. The paint’s still soft.'],
+      ['You', 'I can hear water in that pipe.'],
+      ['Wick', 'That’s the cooling line. Follow it to the furnace.'],
     ],
   ],
   colossusBefore: [
     'The furnace platform',
     'The Furnace Crown',
     [
-      ['The Ember Colossus', 'Coolant detected at intake. No pressure at furnace.'],
-      ['You', 'You have water now. Check the other line.'],
-      [
-        'The Ember Colossus',
-        'The backup line is outside the inspection area. Stand behind the yellow rail.',
-      ],
-      ['You', 'The rail melted. Look down.'],
-      ['The Ember Colossus', 'Evacuation in progress. Keep clear of the operator.'],
-    ],
-  ],
-  colossusAfter: [
-    'The cooling cycle',
-    'The Furnace Crown',
-    [
-      ['The Ember Colossus', 'Pressure confirmed at furnace. Emergency cycle cancelled.'],
-      ['You', 'Can we use the stairs?'],
-      [
-        'The Ember Colossus',
-        'Stair gate released. Avoid the lower landing until the steel stops glowing.',
-      ],
+      ['The Ember Colossus', 'Stay clear of the furnace. The cooling line’s failed.'],
+      ['You', 'We heard water coming through the other pipe. Can you try that one?'],
+      ['The Ember Colossus', 'I can’t reach its valve from here. Get back before the floor gives way.'],
+      ['Wick', 'Move. It’s coming this way.'],
     ],
   ],
   obsArrival: [
     'The observation shaft',
     'The Fallen Orrery',
     [
-      ['You', 'I can see daylight through that slit.'],
-      ['Wick', 'It comes out above the road. We need a lens to see past the wall.'],
+      ['You', 'Is that daylight?'],
+      ['Wick', 'Yes. The observatory looks out over the road. We might be able to see how much of it is left.'],
     ],
   ],
   astronomerBefore: [
-    'The secondary shutter',
+    'The road',
     'The Shattered Dome',
     [
-      [
-        'The Glass Astronomer',
-        'Wait. I’m holding that glass up with two screws. Mind where you step.',
-      ],
-      ['You', 'Can you point the little lens toward the road?'],
-      [
-        'The Glass Astronomer',
-        'I took it off that shaft on purpose. I spent a year looking down at the same empty bend. Leave it where it is.',
-      ],
-    ],
-  ],
-  astronomerAfter: [
-    'The observation plate',
-    'The Shattered Dome',
-    [
-      ['The Glass Astronomer', 'It’s in focus. Lower left, past the crack.'],
-      ['You', 'The road’s still there. There’s grass between the stones.'],
-      [
-        'The Glass Astronomer',
-        'Take the plate while the light’s good. Bring me another look when somebody’s walking on it.',
-      ],
+      ['The Glass Astronomer', 'Careful where you step. That glass is barely holding.'],
+      ['You', 'Can I look through the small scope?'],
+      ['The Glass Astronomer', 'It’s still pointed at the bend. You can look from there.'],
+      ['You', 'The road’s still there. I can see the far wall.'],
+      ['The Glass Astronomer', 'You can’t tell if it’ll hold from here. I’m closing the shutters.'],
     ],
   ],
   archiveArrival: [
     'The intake shelves',
     'The Intake Desk',
     [
-      ['You', 'These all have the same date. Even the breakfast roster.'],
-      [
-        'Wick',
-        'That’s the morning the road fell in. Look for a ledger somebody’s written in by hand.',
-      ],
+      ['You', 'Every page here has the same date.'],
+      ['Wick', 'That’s the day the wall came down. Look for anything written after it.'],
     ],
   ],
   scribeBefore: [
-    'The locked records',
+    'The records',
     'The Last Margin',
     [
-      [
-        'The Pale Scribe',
-        'Let go of the drawer. One sheet out of order and the Heart can rebuild somebody in the wrong room.',
-      ],
-      ['You', 'I only need the cable plan and the six names on the repair crew.'],
-      ['The Pale Scribe', 'That list has the Keeper’s seal. I’m under orders to keep it shut.'],
-    ],
-  ],
-  scribeAfter: [
-    'The independent line',
-    'The Last Margin',
-    [
-      [
-        'The Pale Scribe',
-        'I copied the plan. Thick line feeds the Hearth. Thin one calls the Embers back.',
-      ],
-      ['You', 'And the people on the list?'],
-      [
-        'The Pale Scribe',
-        'All six are still hooked up at the Heart. The Keeper signed every shutdown. Read his name at the bottom.',
-      ],
+      ['The Pale Scribe', 'Leave that drawer shut. Those records tell the Heart where to send an Ember back.'],
+      ['You', 'I need to know where the other six went.'],
+      ['The Pale Scribe', 'They never left the Heart. The Keeper ordered me to lock their files.'],
+      ['You', 'I need the wiring plan, too. Can the Hearth stay on if we shut off the return bell?'],
+      ['The Pale Scribe', 'They’re on separate lines. Leave the Hearth line alone. Now let go of the drawer.'],
     ],
   ],
   courtArrival: [
-    'The paired controls',
+    'The paired locks',
     'The Servants’ Door',
     [
-      ['You', 'Those two handles both go to the same door.'],
-      ['Wick', 'One release on each side. If either Regent lets go, the bolt stays put.'],
+      ['You', 'Why are there two keyholes on the same door?'],
+      ['Wick', 'The Regents made it so neither of them could open it alone.'],
     ],
   ],
   regentsBefore: [
     'The evacuation locks',
     'The Audience Chamber',
     [
-      ['The Second Regent', 'Is that the bend? I used to take my daughter there.'],
-      ['The First Regent', 'A picture won’t hold a person’s weight. Put the plate on the desk.'],
-      ['You', 'Then send someone up to check. Let us through so we can open the gate.'],
-      ['The Second Regent', 'I’d give it a try if the key were mine alone.'],
-      ['The First Regent', 'It isn’t. Both doors shut.'],
-    ],
-  ],
-  regentsAfter: [
-    'Both controls',
-    'The Audience Chamber',
-    [
-      ['The First Regent', 'I’ll hold my key down. Can you still turn yours?'],
-      ['The Second Regent', 'Yes. I’ll go up and check the bend myself.'],
-      ['The First Regent', 'Take Mara. She knows which stones are loose.'],
+      ['The Second Regent', 'You saw the road from the observatory?'],
+      ['You', 'As far as the bend. I thought we could send someone out to check it.'],
+      ['The Second Regent', 'I’d go. We can take a rope.'],
+      ['The First Regent', 'Last time we sent people out, the wall came down on them. The stairs stay shut.'],
     ],
   ],
   choirArrival: [
     'The return bells',
     'The Low Refrain',
     [
-      ['You', 'All the bells are moving. I don’t see anyone up there.'],
-      [
-        'Wick',
-        'The Keeper is still sending the return signal. Listen for the big one. We need the line that feeds it.',
-      ],
+      ['You', 'Who’s ringing those bells?'],
+      ['Wick', 'The Keeper. That’s how he calls the Embers back. The big bell’s the one we need to stop.'],
     ],
   ],
   seraphBefore: [
     'The bell junction',
     'The Open Belfry',
     [
-      [
-        'The Void Seraph',
-        'I knew which Ember was coming home by their bell. I haven’t heard a return in years.',
-      ],
-      ['You', 'The six are wired in at the Heart. They can’t answer from there.'],
-      ['The Void Seraph', 'Then who will hear them if you cut it?'],
-      [
-        'You',
-        'I’m going to get them. The kitchen has its own line. You can watch the lamp while I cut this one.',
-      ],
-    ],
-  ],
-  seraphAfter: [
-    'The supply stays on',
-    'The Open Belfry',
-    [
-      ['The Void Seraph', 'The kitchen lamp’s still burning.'],
-      ['Wick', 'Leave that cable alone. The return bell is off.'],
-      [
-        'The Void Seraph',
-        'Take the stairs now. I’m holding the rim up and I can feel it slipping.',
-      ],
+      ['The Void Seraph', 'Leave the bell alone. It’s how I bring them home.'],
+      ['You', 'The six are stuck in their frames. Ringing it won’t get them out.'],
+      ['The Void Seraph', 'Then how are you going to bring them back?'],
+      ['You', 'I’ll open the frames and take them up myself. We can leave the Hearth’s power on.'],
+      ['The Void Seraph', 'I’m not turning off the bell. It’s the only way back I know.'],
     ],
   ],
   citadelArrival: [
     'The inward defenses',
     'The Inward Wall',
     [
-      ['You', 'Why are the weapons pointed at the stairs?'],
-      [
-        'Wick',
-        'People tried to leave after the collapse. The Keeper had the mounts turned around.',
-      ],
+      ['You', 'Why do the cannons face the stairs?'],
+      ['Wick', 'People tried to leave after the collapse. The Keeper turned the guns on them.'],
     ],
   ],
   tyrantBefore: [
-    'The containment order',
+    'The checkpoint',
     'The Siege Hall',
     [
-      ['The Obsidian Tyrant', 'Place your return plate flat against the reader.'],
-      ['You', 'I don’t have one.'],
-      [
-        'The Obsidian Tyrant',
-        'Departure refused. The escort will hold you at the upper checkpoint until an officer arrives.',
-      ],
-      ['Wick', 'The escort is the carriage. Back off.'],
-    ],
-  ],
-  tyrantAfter: [
-    'The carriage stops',
-    'The Siege Hall',
-    [
-      [
-        'The Obsidian Tyrant',
-        'Parking brake engaged. Passage will resume when the officer arrives.',
-      ],
-      ['You', 'I can get under that axle.'],
-      ['Wick', 'Go on. I’ll keep an eye on the wheels.'],
+      ['The Obsidian Tyrant', 'Put your return plate on the reader.'],
+      ['You', 'I don’t have one. I need to see the Keeper.'],
+      ['The Obsidian Tyrant', 'Then you’ll wait here for an officer.'],
+      ['Wick', 'Get out of the way. It’s moving.'],
     ],
   ],
   heartArrival: [
     'The copied rooms',
     'The Borrowed Gate',
     [
-      ['You', 'That looks like our gate. Same chip in the corner.'],
-      ['Wick', 'Look at the steps. Ours are worn down the middle. The Heart remembers them new.'],
+      ['You', 'That looks just like our gate.'],
+      ['Wick', 'It’s a copy. Look at the stairs. Ours are worn down the middle.'],
     ],
   ],
   keeperBefore: [
-    'The final control',
+    'The gate controls',
     'The Heart of the Star',
     [
-      ['The First Keeper', 'Wick, I need the return plate you took. The spare frame’s ready.'],
-      ['Wick', 'It’s staying with me. What did you do with the other six?'],
-      ['The First Keeper', 'I shut their frames down. They kept asking me to open the gate.'],
-      [
-        'You',
-        'I saw the road through the lens. The bend’s still there. Let someone go out and walk it.',
-      ],
-      [
-        'The First Keeper',
-        'I counted twelve on that wall before it came down. I know what it looks like from a window. Away from the release.',
-      ],
-    ],
-  ],
-  keeperAfter: [
-    'The release cover',
-    'The Heart of the Star',
-    [
-      ['The First Keeper', 'Careful with that cover. The Hearth contact’s underneath.'],
-      ['You', 'That line stays on. Show me the one that opens the gate.'],
-      ['The First Keeper', 'What if the road gives way again?'],
-      ['You', 'Mara can walk to the bend. If she says wait, we wait.'],
-      [
-        'The First Keeper',
-        'All right. Get under the cover. I’ll show you which one is the release.',
-      ],
+      ['Wick', 'We came for the six Embers. Are they still in their frames?'],
+      ['The First Keeper', 'Yes. I shut the frames down when they kept asking me to open the gate.'],
+      ['You', 'I saw the road. It’s still there as far as the bend. We could go that far and check.'],
+      ['The First Keeper', 'I watched that wall come down. I’m not sending anyone else out there.'],
+      ['Wick', 'The lever under the cover opens the gate. The Hearth has its own line.'],
+      ['The First Keeper', 'I won’t let you open it.'],
     ],
   ],
 };

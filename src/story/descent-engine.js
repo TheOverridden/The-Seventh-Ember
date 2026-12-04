@@ -115,12 +115,12 @@ function migrateDescentCheckpoint(checkpoint) {
   const world = checkpoint?.world;
   if (!world || !checkpoint.run) return;
   const scene = checkpoint.dialogue?.id;
-  if (
-    typeof scene === 'string' &&
-    scene.startsWith('ds-') &&
-    (Array.isArray(world.descentEvents) || !Object.hasOwn(HOLLOW_SCENES, scene))
-  )
-    checkpoint.dialogue = null;
+  if (typeof scene === 'string') {
+    const retiredGuardianDialogue = scene.endsWith('After') && GUARDIAN_SCENES.has(scene.slice(0, -5) + 'Before');
+    const retiredResident = scene.startsWith('ds-') &&
+      (Array.isArray(world.descentEvents) || !Object.hasOwn(HOLLOW_SCENES, scene));
+    if (retiredGuardianDialogue || retiredResident) checkpoint.dialogue = null;
+  }
   if (Array.isArray(world.torches)) world.torches = world.torches.filter((item) => !item?.descent);
   if (Array.isArray(world.props)) world.props = world.props.filter((item) => !item?.descent);
   delete world.chapterResident;
@@ -174,11 +174,7 @@ finishDialogue = function () {
     replay = dialogue?.replay;
   descentOldFinish();
   if (replay || !inStoryDescent()) return;
-  if (GUARDIAN_SCENES.has(id) && id?.endsWith('After')) {
-    descentGuardianComplete();
-    if (id === 'keeperAfter' && G.floor === 50 && G.world?.lateCleared) beginEnding();
-    saveNow('story-guardian');
-  } else if (id === 'walks' || id?.startsWith('ds-')) {
+  if (id === 'walks' || id?.startsWith('ds-')) {
     const chapter = descentChapter();
     if (
       chapter &&
@@ -286,21 +282,6 @@ if (!DS_DEMO) {
   ENDING_SCENES.splice(0, ENDING_SCENES.length, ...DESCENT_ENDING_LINES);
   const oldBegin = beginEnding;
   beginEnding = function () {
-    if (
-      G.run &&
-      !G.dead &&
-      !G.run.infinite &&
-      !isGuardianMode() &&
-      !isHearthTrial() &&
-      G.floor === 50 &&
-      !G.run.campaignComplete &&
-      !storyData().seen.keeperAfter
-    ) {
-      collectGuardianRewards();
-      if (G.pendingLevels > 0) return oldBegin();
-      if (!dialogue) beginDialogue('keeperAfter', false, 0, 'playing');
-      return;
-    }
     descentGuardianComplete();
     return oldBegin();
   };
@@ -311,7 +292,7 @@ if (!DS_DEMO) {
     'The maintenance frames wake and their lights move out into the room.',
     'The six released flames board the archive lift.',
     'The released flames gather by the Hearth fire with the Ember and Wick.',
-    'The Star Warden waits beside the open gate.',
+    'The released flames pass through the open gate.',
     'The Ember and Wick step out into the daylight.',
     'The Ember and Wick wait in the sunlight.',
   ];

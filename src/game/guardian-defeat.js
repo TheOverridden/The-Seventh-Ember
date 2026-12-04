@@ -168,7 +168,7 @@ function recordGuardianFall(b) {
   if (archive && !trialArchive) countGuardianContact(G.run.guardianMode);
   let scene = guardianFalls.get(G.world);
   if (!scene) {
-    scene = { falls: [], exit: null, lines: null };
+    scene = { falls: [], exit: null };
     guardianFalls.set(G.world, scene);
   }
   const fall = {
@@ -234,18 +234,6 @@ function recordGuardianFall(b) {
   if (!isGuardianMode() && !isHearthTrial()) {
     G.run.guardianClearedFloor = G.floor;
     descentGuardianComplete();
-    const farewell = id + 'After';
-    if (
-      !G.run.infinite &&
-      id !== 'keeper' &&
-      HOLLOW_SCENES[farewell] &&
-      !storyData().seen[farewell]
-    ) {
-      scene.farewell = farewell;
-      scene.lines = storyLines(farewell);
-      scene.lineIndex = -1;
-      scene.lineTime = 0;
-    }
   }
 }
 
@@ -281,11 +269,7 @@ function claimGuardianPortalBlessings() {
 
 function tickGuardianDeaths(dt) {
   const scene = guardianFalls.get(G.world);
-  const subtitle = T('guardianFarewell');
-  if (!scene || G.dead || G.descending) {
-    if (subtitle && !subtitle.hidden) subtitle.hidden = true;
-    return;
-  }
+  if (!scene || G.dead || G.descending) return;
   if (scene.scrubAfterHit) {
     clearGuardianFightEffects();
     scene.scrubAfterHit = false;
@@ -306,26 +290,6 @@ function tickGuardianDeaths(dt) {
     }
     if (!isGuardianMode() && !isHearthTrial()) saveNow('guardian-portal');
   }
-  if (!scene.lines || !subtitle) return;
-  const distance = d2(scene.last.x, scene.last.y, G.player.x, G.player.y);
-  if (distance > 550 * 550 || scene.lineIndex >= scene.lines.length) {
-    subtitle.hidden = true;
-    return;
-  }
-  scene.lineTime -= dt;
-  if (scene.lineTime <= 0) {
-    const line = scene.lines[++scene.lineIndex];
-    if (!line) {
-      subtitle.hidden = true;
-      storyData().seen[scene.farewell] = true;
-      saveNow('guardian-farewell');
-      return;
-    }
-    subtitle.firstElementChild.textContent = line.speaker;
-    subtitle.lastElementChild.textContent = line.text;
-    scene.lineTime = Math.max(2.8, 1.05 + line.text.length / 17);
-  }
-  subtitle.hidden = false;
 }
 
 function drawGuardianDeaths(ctx) {
@@ -415,9 +379,6 @@ function restoreGuardianPortal(r) {
   r.run.guardianClearedFloor = r.floor;
   r.portal.active = !r.ending;
   if (r.chapter) delete r.chapter;
-  const scene = r.dialogue?.id;
-  if (scene && GUARDIAN_SCENES.has(scene) && scene.endsWith('After') && scene !== 'keeperAfter')
-    r.dialogue = null;
 }
 const restoreAfterGuardian = resumeRun;
 resumeRun = function () {

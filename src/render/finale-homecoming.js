@@ -460,8 +460,6 @@ function homecomingGate(ctx, t) {
     descentShadow(ctx, x, y + 5, 16 * scale);
     descentSmallFlame(ctx, x + drift, y, t + i * 0.4, scale);
   }
-  descentShadow(ctx, 432, 293, 63);
-  descentArtSprite(ctx, 'gateWarden', 432, 299, 118, t);
   descentArtEmber(ctx, 313, 315, t, 1.24);
   descentWick(ctx, 273, 287, t + 1, 1.12);
 }

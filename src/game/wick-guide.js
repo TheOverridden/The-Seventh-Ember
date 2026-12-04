@@ -34,7 +34,7 @@ wickStartHint.id = 'wickStartHint';
 wickStartHint.hidden = true;
 wickStartHint.innerHTML =
   '<canvas id="wickStartPortrait" width="48" height="48" aria-hidden="true"></canvas>' +
-  '<p><b>WICK</b>Stay close. I know the first few rooms.</p>';
+  '<p><b>WICK</b>Ready? Stay close when we get downstairs.</p>';
 T('btnStart').after(wickStartHint);
 const wickTourButton = document.createElement('button');
 wickTourButton.id = 'btnWickTour';
@@ -238,7 +238,7 @@ function wickGuideDetail() {
   const node = selectedNode || NODE_BY_ID.awaken,
     state = nodeState(node);
   if (state === 2)
-    return 'That one’s yours. It’ll still be here if I have to carry you back. Follow the branches to see what it opens.';
+    return 'You already own this one. Follow its branches to see what you can buy next.';
   if (state === 0)
     return (
       'Follow the branch back to ' +
@@ -246,8 +246,8 @@ function wickGuideDetail() {
       '. You’ll need that one first.'
     );
   if (state === 1)
-    return 'A little short? Leave it for now. Take a look at the price so you know how much to bring back.';
-  return 'You’ve got enough for this one. Read what it does before you spend anything.';
+    return 'You’re short on Essence for this one. You can save up for it on your next run.';
+  return 'You have enough Essence for this one. Take a look at what it adds.';
 }
 function wickGuideRender() {
   wickGuideRestore(wickGuide.locks);
@@ -270,26 +270,26 @@ function wickGuideRender() {
   if (wickGuide.mode === 'rush') {
     title = 'Boss Rush is open';
     text =
-      'They’re all waiting in there. Pick a blessing combo before you go in. It lasts the whole Rush, and you keep your skills and Form. Catch your breath between fights.';
+      'In Boss Rush, you fight the Guardians back to back. Pick one blessing combo to use for the whole run.';
     button = 'SHOW ME';
     wickGuide.target = T('btnBossRush');
   } else {
     const steps = [
       [
         'Start with the Skill Tree',
-        'Before you go back down, open the Skill Tree. Spend that Essence you brought back. Whatever you buy here comes with you next time.',
+        'Open the Skill Tree to spend the Essence you brought back. These upgrades carry over to your next run.',
         'OPEN THE SKILL TREE',
         T('btnTree'),
       ],
       [
         'Keep your Essence',
-        'See that number? That’s your Essence. The blue shards are XP. Those are only good while you’re downstairs.',
+        'That number is your Essence. The blue XP shards level you up during a run.',
         'SHOW ME THE SIGILS',
         T('treeEss'),
       ],
       [
         'Pick a sigil',
-        'Start in the middle. Look for a branch that helps with what gave you trouble downstairs.',
+        'Start in the middle. Pick a sigil and I’ll show you what it does.',
         'SELECT A SIGIL',
         document.querySelector('.tree-map'),
       ],
@@ -301,51 +301,51 @@ function wickGuideRender() {
       ],
       [
         'Find the Archive here',
-        'When you reach a guardian downstairs, you can practice the fight here as often as you like.',
+        'You can come here to practice a Guardian fight once it’s unlocked.',
         'OPEN THE ARCHIVE',
         T('btnGuardianArchive'),
       ],
       [
         'Guardian Archive',
-        'Pick a build before you go in. You’ll still have your saved descent when you’re done.',
+        'Choose a build for practice. Your saved descent stays where you left it.',
         'BACK TO THE HOMEPAGE',
         T('guardianArchiveGrid'),
       ],
       [
         'The Hearth is here',
-        'The Hearth’s your room upstairs. Come in and I’ll show you around.',
+        'The Hearth’s your room upstairs. Come on in.',
         'OPEN THE HEARTH',
         T('btnHearth'),
       ],
       [
         'Your Hearth',
-        'Move the furniture around if you like. You can change your shards and trail here, too. Come look at the board when you’re done.',
+        'You can change the furniture, your shards, and your trail here. The Trial Board’s next.',
         'SHOW ME THE TRIALS',
         T('hearthCanvas'),
       ],
       [
         'The Trial Board',
-        'Read the rule before you jump in. Some trials only let you use one ability. Win a trial to unlock new things for the room or change how your Ember looks.',
+        'Each trial has a rule. Some let you use only one ability. Win to unlock furniture and new looks for your Ember.',
         'BACK TO THE HOMEPAGE',
         T('hearthTrialsPanel'),
       ],
       [
         'Achievements',
-        'This keeps track of what you’ve done on all your descents. If you need an idea for the next one, look for an achievement you haven’t got yet.',
+        'Achievements keeps track of what you’ve done across all your runs.',
         'GOT IT',
         T('btnAchievements'),
       ],
       [
         'Settings and controls',
-        'Change your controls or back up your save in Settings & Save. The two sound buttons here are quick mutes. You can find me and the controls under How to Play.',
+        'Open Settings & Save to change your controls or back up your progress. You can replay this tour under How to Play.',
         'ONE LAST THING',
         T('btnSettings'),
       ],
       [
         'Back downstairs',
         save.resume
-          ? 'Continue Descent takes you back to your saved run. Begin Descent starts over at the gate. I’ll meet you downstairs.'
-          : 'Begin Descent takes you back to the gate. You’ve still got what you bought in the tree. I’ll meet you downstairs.',
+          ? 'Continue Descent picks up your saved run. Begin Descent starts a new one at the gate.'
+          : 'Begin Descent takes you back to the gate with any upgrades you bought.',
         'FINISH TOUR',
         wickGuideStartAction(),
       ],

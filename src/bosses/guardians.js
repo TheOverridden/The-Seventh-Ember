@@ -85,16 +85,6 @@ function spawnLateBoss(region) {
   G.portal.active = false;
   return b;
 }
-const LATE_BOSS_SCENES = {
-  bellkeeper: ['bellkeeperBefore', 'bellkeeperAfter'],
-  colossus: ['colossusBefore', 'colossusAfter'],
-  astronomer: ['astronomerBefore', 'astronomerAfter'],
-  scribe: ['scribeBefore', 'scribeAfter'],
-  regents: ['regentsBefore', 'regentsAfter'],
-  seraph: ['seraphBefore', 'seraphAfter'],
-  tyrant: ['tyrantBefore', 'tyrantAfter'],
-  keeper: ['keeperBefore', 'keeperAfter'],
-};
 function activateLateBoss(b) {
   const same = G.enemies.filter((e) => e.lateBoss && !e.dead && e.bossKey === b.bossKey);
   for (const e of same) {
@@ -111,7 +101,7 @@ function activateLateBoss(b) {
   T('bossname').textContent = b.name;
   T('bossbar').classList.add('on');
   sfx('boss');
-  const scene = LATE_BOSS_SCENES[b.bossKey][0];
+  const scene = b.bossKey + 'Before';
   if (!storyData().seen[scene]) beginDialogue(scene);
   saveNow();
 }
