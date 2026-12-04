@@ -2,7 +2,7 @@ const STORY_DIALOGUES = {
   wickPointer1: [
     'The portal',
     'An open gate',
-    [['Wick', 'Try that when you reach the portal.']],
+    [['Wick', 'Find the portal to go down a floor. Use that button when you reach it.']],
   ],
   wickPointer2: [
     'Over there',

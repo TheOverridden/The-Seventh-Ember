@@ -621,7 +621,7 @@ function resolveWager(s) {
     secretMarks(12, 'The little pointer lands crooked.');
     grantSecretBlessing(2);
   } else {
-    secretMarks(7, 'Moth would call that a win.');
+    secretMarks(7);
     addEss(35 + Math.floor(G.floor * 1.4));
   }
   s.claimed = true;
