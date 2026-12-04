@@ -494,66 +494,164 @@ function showCompletionHall(film, close) {
   button.focus({ preventScroll: true });
 }
 
+function readLetterInk(article, pixel) {
+  const bounds = article.getBoundingClientRect();
+  const mask = document.createElement('canvas');
+  mask.width = Math.ceil(bounds.width / pixel);
+  mask.height = Math.ceil(bounds.height / pixel);
+  const ink = mask.getContext('2d', { willReadFrequently: true });
+  const walker = document.createTreeWalker(article, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  const body = [];
+  ink.fillStyle = '#fff';
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (!node.textContent.trim()) continue;
+    const style = getComputedStyle(node.parentElement);
+    ink.font = [style.fontStyle, style.fontWeight, parseFloat(style.fontSize) / pixel + 'px', style.fontFamily].join(' ');
+    const metrics = ink.measureText('Hg');
+    const baseline = (metrics.fontBoundingBoxAscent - metrics.fontBoundingBoxDescent) / 2;
+    let offset = 0;
+    for (const char of node.textContent) {
+      range.setStart(node, offset);
+      offset += char.length;
+      range.setEnd(node, offset);
+      if (/\s/.test(char)) continue;
+      const box = range.getBoundingClientRect();
+      if (!box.width || !box.height) continue;
+      const x = (box.left - bounds.left) / pixel;
+      const y = (box.top + box.height / 2 - bounds.top) / pixel + baseline;
+      ink.fillText(style.textTransform === 'uppercase' ? char.toUpperCase() : char, x, y);
+    }
+  }
+  const rgba = ink.getImageData(0, 0, mask.width, mask.height).data;
+  const stride = 4;
+  for (let y = 0; y < mask.height; y += stride) {
+    const pixels = new Uint8Array(mask.width);
+    for (let sample = y; sample < Math.min(mask.height, y + stride); sample++) {
+      for (let x = 0; x < pixels.length; x++) {
+        const index = (sample * mask.width + x) * 4 + 3;
+        pixels[x] = Math.max(pixels[x], rgba[index]);
+      }
+    }
+    body.push({ y, pixels, heat: 0, anchor: 0, edge: 0, emitAt: 0 });
+  }
+  return { body, width: bounds.width / pixel, height: bounds.height / pixel, x: bounds.left / pixel, y: bounds.top / pixel };
+}
+
+function drawLetterFlame(ctx, x, y, heat, seed, time) {
+  const riffle = 0.63 + 0.21 * Math.sin(time * 0.012 + seed) + 0.12 * Math.sin(time * 0.023 - seed * 2);
+  const height = Math.max(1, Math.ceil((7 + riffle * 13) * heat));
+  const spread = 2.4 + 2.6 * heat * riffle;
+  const lean = 2.3 + Math.sin(seed * 0.7 + time * 0.012) * 2.1;
+  const colors = ['#702725', '#b63a24', '#ea602c', '#ff9941', '#ffd079', '#fff0b2'];
+  for (let j = 0; j <= height; j++) {
+    const t = j / height;
+    const wind = t * lean + Math.sin(seed + j * 0.46 - time * 0.012) * t * 1.3;
+    const width = Math.max(1, Math.round(spread * (1 - t ** 0.74)));
+    const px = Math.round(x + wind);
+    const py = Math.round(y - j);
+    ctx.fillStyle = colors[Math.min(4, Math.floor((1 - t) * 4.4))];
+    ctx.fillRect(px - Math.floor(width / 2), py, width, 1);
+    if (t < 0.54 && width > 2 && heat > 0.48) {
+      ctx.fillStyle = t < 0.27 ? colors[5] : colors[4];
+      ctx.fillRect(px, py, 1, 1);
+    }
+  }
+}
+
 function burnCompletionLetter(film, revealHall) {
   const canvas = film.querySelector('canvas');
   const article = film.querySelector('article');
-  const letter = article.getBoundingClientRect();
-  const pixel = 3;
+  const pixel = 2;
+  const ink = readLetterInk(article, pixel);
   canvas.width = Math.ceil(innerWidth / pixel);
   canvas.height = Math.ceil(innerHeight / pixel);
   const ctx = canvas.getContext('2d');
-  const y = letter.y / pixel;
-  const height = letter.height / pixel;
-  const lines = [...article.querySelectorAll('h2,p,button')].flatMap((el) => {
-    const range = document.createRange();
-    range.selectNodeContents(el);
-    return [...range.getClientRects()].map((box) => ({
-      x: box.left / pixel, y: box.top / pixel, bottom: box.bottom / pixel, width: box.width / pixel,
-    }));
-  });
-  const palette = ['#ffe7a4', '#ffbb63', '#e56a3a', '#7d332d'];
-  const sparks = lines.flatMap((line) =>
-    Array.from({length: Math.max(4, Math.floor(line.width / 5))}, (_, i) => ({
-      x: line.x + (line.width * (i + Math.random()) / Math.max(4, Math.floor(line.width / 5))),
-      y: line.y + (line.bottom - line.y) * Math.random(),
-      dx: (Math.random() - .5) * 46,
-      lift: 13 + Math.random() * 31,
-      life: 220 + Math.random() * 410,
-      size: i % 5 ? 1 : 2,
-      color: palette[i % palette.length],
-    }))
-  );
+  const palette = ['#ffe4a2', '#ffaf55', '#f17034', '#b74930', '#65272b'];
+  const sparks = [];
   const start = performance.now();
+  let previous = start;
+
   function draw(now) {
     const elapsed = now - start;
-    if (elapsed >= 1680) return revealHall();
-    const progress = clamp((elapsed - 80) / 1080, 0, 1);
-    const edge = y + height * (1 - progress);
-    article.style.clipPath = 'inset(0 0 ' + (progress * 100) + '%)';
+    if (elapsed >= 2240) return revealHall();
+    const step = Math.min(40, now - previous);
+    previous = now;
+    const p = clamp((elapsed - 55) / 1690, 0, 1);
+    const travel = (ink.width + 20) * (p - 0.042 * Math.sin(p * Math.PI * 2)) - 10;
+    const uneven = 0.25 + 0.7 * Math.sin(Math.PI * p);
+    const fade = clamp((2240 - elapsed) / 300, 0, 1);
+    const edgePoints = [];
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    if (progress > 0 && progress < 1) {
-      for (const line of lines) {
-        if (edge < line.y - 5 || edge > line.bottom + 3) continue;
-        for (let x = Math.ceil(line.x); x < line.x + line.width; x += 3) {
-          const wave = Math.sin(x * .24 + elapsed * .018) + Math.cos(x * .49 - elapsed * .028);
-          const top = Math.round(4 + wave * 2 + Math.sin(x * 1.7) * 4);
-          if (top < 1) continue;
-          ctx.fillStyle = palette[2];
-          ctx.fillRect(x, Math.round(edge) - top, 3, top + 2);
-          ctx.fillStyle = top > 5 ? palette[1] : palette[3];
-          ctx.fillRect(x + 1, Math.round(edge) - Math.floor(top * .65), 2, top);
-          ctx.fillStyle = palette[0];
-          if (top > 5) ctx.fillRect(x + 1, Math.round(edge) - 1, 1, 3);
+    for (let i = 0; i < ink.body.length; i++) {
+      const row = ink.body[i];
+      const ripple = Math.sin(i * 0.13) * 4.7 + Math.sin(i * 0.28 - elapsed * 0.004) * 2.6;
+      const before = row.edge;
+      row.edge = Math.max(before, clamp(travel + ripple * uneven, 0, ink.width));
+      const edge = row.edge;
+      edgePoints.push([
+        (edge / ink.width * 100).toFixed(2) + '%',
+        (row.y / ink.height * 100).toFixed(2) + '%',
+      ]);
+
+      let glowing = -1;
+      if (p > 0 && p < 1) {
+        const left = Math.max(0, Math.floor(Math.min(before, edge - 3)));
+        const right = Math.min(row.pixels.length - 1, Math.ceil(edge + 1));
+        for (let x = left; x <= right; x++)
+          if (row.pixels[x] > 85) glowing = x;
+      }
+      const targetHeat = glowing >= 0 ? 0.62 + row.pixels[glowing] / 670 : 0;
+      const warmth = 1 - Math.exp(-step / (targetHeat ? 34 : 103));
+      const wasCold = row.heat < 0.075;
+      row.heat += (targetHeat - row.heat) * warmth;
+      if (glowing >= 0) {
+        row.anchor = wasCold ? glowing : row.anchor + (glowing - row.anchor) * (1 - Math.exp(-step / 28));
+        if (elapsed >= row.emitAt && edge > before && sparks.length < 165) {
+          const roll = Math.random();
+          row.emitAt = elapsed + 78 + roll * 125;
+          if (roll > 0.39) sparks.push({
+            start: elapsed,
+            x: ink.x + glowing,
+            y: ink.y + row.y + 2,
+            dx: (Math.random() - 0.54) * 27,
+            lift: 13 + roll * 24,
+            seed: i * 1.79,
+            life: 380 + Math.random() * 290,
+            size: roll > 0.89 ? 2 : 1,
+          });
         }
       }
+      if (row.heat < 0.06) continue;
+      ctx.globalAlpha = fade * Math.min(1, row.heat * 1.26);
+      drawLetterFlame(ctx, ink.x + row.anchor, ink.y + row.y + 2, row.heat, i * 1.7, elapsed);
     }
-    for (const spark of sparks) {
-      const birth = 80 + 1080 * clamp((y + height - spark.y) / height, 0, 1);
-      const age = (elapsed - birth) / spark.life;
-      if (age < 0 || age > 1) continue;
-      ctx.fillStyle = spark.color;
-      ctx.globalAlpha = 1 - age;
-      ctx.fillRect(Math.round(spark.x + spark.dx * age), Math.round(spark.y - spark.lift * age), spark.size, spark.size);
+    if (p > 0 && p < 1) {
+      const top = edgePoints[0][0];
+      const bottom = edgePoints.at(-1)[0];
+      const clip = [top + ' 0', '100% 0', '100% 100%', bottom + ' 100%'];
+      for (let i = edgePoints.length - 1; i >= 0; i--) clip.push(edgePoints[i].join(' '));
+      article.style.clipPath = 'polygon(' + clip.join(',') + ')';
+    } else if (p === 1) {
+      article.style.clipPath = 'inset(0 0 0 100%)';
+    }
+
+    for (let j = sparks.length - 1; j >= 0; j--) {
+      const spark = sparks[j];
+      const age = (elapsed - spark.start) / spark.life;
+      if (age > 1) {
+        sparks.splice(j, 1);
+        continue;
+      }
+      const x = Math.round(spark.x + spark.dx * age + Math.sin(age * 8 + spark.seed) * 3 * age);
+      const y = Math.round(spark.y - spark.lift * age ** 0.72);
+      ctx.globalAlpha = fade * (1 - age) ** 1.25;
+      ctx.fillStyle = palette[Math.min(palette.length - 1, Math.floor(age * palette.length))];
+      ctx.fillRect(x, y, spark.size, spark.size);
+      if (spark.size === 2 && age < 0.4) {
+        ctx.fillStyle = '#c14b2c';
+        ctx.fillRect(x, y + 2, 1, 2);
+      }
     }
     ctx.globalAlpha = 1;
     requestAnimationFrame(draw);
