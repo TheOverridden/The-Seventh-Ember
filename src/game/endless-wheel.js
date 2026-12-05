@@ -7,8 +7,8 @@ const ENDLESS_BURDENS = [
     unlock: 1,
     r: [
       'A hunter enters every third room you cross.',
-      'Hunters arrive in pairs and enter more often.',
-      'The hunt never cools; surviving hunters follow through open rooms.',
+      'Two hunters arrive every second room.',
+      'Three hunters arrive every second room.',
     ],
   },
   {
@@ -18,9 +18,9 @@ const ENDLESS_BURDENS = [
     mark: '⌖',
     unlock: 1,
     r: [
-      'One creature on each floor always knows where you are.',
-      'Two marked creatures ignore distance and closed doors.',
-      'Marked creatures gain speed whenever you Dash.',
+      'One marked creature stays alert on each floor.',
+      'Two marked creatures stay alert on each floor.',
+      'Your Dash briefly speeds up marked creatures.',
     ],
   },
   {
@@ -30,9 +30,9 @@ const ENDLESS_BURDENS = [
     mark: '⋔',
     unlock: 1,
     r: [
-      'Spectral hounds cut through rooms from the edges.',
-      'The pack grows and approaches from opposing sides.',
-      'A final hound follows the space your first dodge leaves open.',
+      'Two spectral hounds cut in from opposite room edges.',
+      'Three spectral hounds cross the room.',
+      'Four spectral hounds cross the room.',
     ],
   },
   {
@@ -42,9 +42,9 @@ const ENDLESS_BURDENS = [
     mark: '◒',
     unlock: 25,
     r: [
-      'Wounded Embers draw faster pursuit.',
-      'Below half health, creatures strike and recover sooner.',
-      'Below one third health, the room calls another hunter.',
+      'Creatures act faster when your health drops below 70%.',
+      'Below half health, creatures attack and recover faster.',
+      'The first hit that takes you below one third health calls a hunter.',
     ],
   },
   {
@@ -54,9 +54,9 @@ const ENDLESS_BURDENS = [
     mark: '▥',
     unlock: 50,
     r: [
-      'A hardened creature waits near the way down.',
+      'A hardened elite waits near the exit.',
       'The Gatekeeper brings two escorts.',
-      'The Gatekeeper inherits a trait from the floor’s Guardian.',
+      'The Gatekeeper gains more health and keeps its two escorts.',
     ],
   },
   {
@@ -78,9 +78,9 @@ const ENDLESS_BURDENS = [
     mark: '◐',
     unlock: 1,
     r: [
-      'Some enemy shots return as pale echoes.',
-      'Every third volley leaves an echo.',
-      'Echoes return from the opposite direction as well.',
+      'Every fourth enemy volley repeats with pale shots.',
+      'Every third enemy volley repeats with pale shots.',
+      'Every second volley repeats twice, including one echo fired backward.',
     ],
   },
   {
@@ -138,9 +138,9 @@ const ENDLESS_BURDENS = [
     mark: '◫',
     unlock: 75,
     r: [
-      'Some hostile shots stop briefly before continuing.',
-      'Stopped shots turn toward your new position.',
-      'A second wave freezes while the first begins moving.',
+      'Every fourth enemy volley pauses briefly in flight.',
+      'Every third volley pauses, then turns toward you.',
+      'Every second volley pauses longer and turns toward you.',
     ],
   },
   {
@@ -150,9 +150,9 @@ const ENDLESS_BURDENS = [
     mark: '◇',
     unlock: 1,
     r: [
-      'Small patches of floor smolder under recent footsteps.',
-      'The patches spread before fading.',
-      'Safe ground shifts whenever the room’s rhythm changes.',
+      'Two scorched patches open around your recent position.',
+      'Three wider patches open and linger longer.',
+      'Four wide patches open around you and linger.',
     ],
   },
   {
@@ -162,9 +162,9 @@ const ENDLESS_BURDENS = [
     mark: '▤',
     unlock: 1,
     r: [
-      'Nearby walls occasionally loose a straight volley.',
-      'Opposing walls answer one another.',
-      'The wall volley sweeps across the room.',
+      'Room edges fire a row of darts.',
+      'The row is wider and the darts move faster.',
+      'Nine darts sweep in from a room edge.',
     ],
   },
   {
@@ -174,9 +174,9 @@ const ENDLESS_BURDENS = [
     mark: '⋈',
     unlock: 1,
     r: [
-      'Two narrow lanes close across the room.',
+      'Two parallel lanes leave space between them.',
       'A second bite follows at a right angle.',
-      'The gaps move between bites.',
+      'The space between lanes narrows and shifts between bites.',
     ],
   },
   {
@@ -186,9 +186,9 @@ const ENDLESS_BURDENS = [
     mark: '≋',
     unlock: 25,
     r: [
-      'A weak current moves across every room.',
-      'The current turns and strengthens during combat.',
-      'Creatures resist it while the Ember does not.',
+      'A current drifts across every room.',
+      'The current pushes the Ember and creatures harder.',
+      'The current is strongest. Creatures still feel less of the pull.',
     ],
   },
   {
@@ -222,9 +222,9 @@ const ENDLESS_BURDENS = [
     mark: '♛',
     unlock: 1,
     r: [
-      'One creature carries a crown and strengthens nearby allies.',
-      'The crown passes to the nearest survivor.',
-      'The bearer gains an attack from the creature it succeeds.',
+      'Crowned enemies speed up nearby enemies.',
+      'A fallen crown passes to the nearest survivor.',
+      'Nearby enemies gain a larger speed boost while a crown survives.',
     ],
   },
   {
@@ -258,9 +258,9 @@ const ENDLESS_BURDENS = [
     mark: '☷',
     unlock: 25,
     r: [
-      'Some creatures imitate an Ember Bolt.',
-      'Imitators copy short volleys after you attack.',
-      'An imitator also copies the direction of your Dash.',
+      'Some creatures add an imitation Bolt to enemy fire.',
+      'Imitators add two Bolts to their special volleys.',
+      'Imitators add three Bolts to their special volleys.',
     ],
   },
   {
@@ -270,9 +270,9 @@ const ENDLESS_BURDENS = [
     mark: 'Ⅰ',
     unlock: 50,
     r: [
-      'The last creature in a room becomes stronger.',
-      'The Witness restores part of its health.',
-      'The Witness inherits two traits from the fallen.',
+      'The last creature in each room grows stronger.',
+      'The last creature also recovers health.',
+      'The last creature gains more health, speed, and damage.',
     ],
   },
   {
@@ -282,9 +282,9 @@ const ENDLESS_BURDENS = [
     mark: '✥',
     unlock: 75,
     r: [
-      'Some fallen creatures leave a small brood.',
-      'Broods hatch sooner and arrive in larger groups.',
-      'Living broods feed strength back to their parent kind.',
+      'Some fallen creatures hatch two broodlings.',
+      'Broods hatch sooner and arrive in groups of three.',
+      'Broods hatch quickest and arrive in groups of four.',
     ],
   },
   {
@@ -294,9 +294,9 @@ const ENDLESS_BURDENS = [
     mark: '♨',
     unlock: 1,
     r: [
-      'Some Resting Flames demand a short ambush before healing.',
-      'Every Resting Flame demands stronger keepers.',
-      'A keeper must be defeated without leaving the room.',
+      'Some Resting Flames summon two keepers before healing.',
+      'Every Resting Flame summons three keepers.',
+      'Every Resting Flame summons four keepers.',
     ],
   },
   {
@@ -306,9 +306,9 @@ const ENDLESS_BURDENS = [
     mark: '♜',
     unlock: 1,
     r: [
-      'A creature gathers unclaimed experience and Essence.',
-      'The Collector moves faster and stores health drops.',
-      'Stored rewards strengthen it until they are recovered.',
+      'A Collector grabs loose XP and Essence. Defeat it to recover the drops.',
+      'Collectors draw drops in faster and can steal healing drops.',
+      'Stored drops help the Collector heal and move faster.',
     ],
   },
   {
@@ -342,9 +342,9 @@ const ENDLESS_BURDENS = [
     mark: '●',
     unlock: 50,
     r: [
-      'Unclaimed rewards dim the edge of your sight.',
-      'Collectors carry the stolen light into nearby rooms.',
-      'Darkness remains until every stolen reward is recovered.',
+      'Loose rewards nearby dim the edge of your sight.',
+      'A Collector carrying stolen drops also dims your sight.',
+      'Loose and stolen drops cause deeper darkness until recovered.',
     ],
   },
   {
@@ -367,8 +367,8 @@ const ENDLESS_BURDENS = [
     unlock: 1,
     r: [
       'A distant bell releases an expanding ring.',
-      'The ring returns from the room’s edge.',
-      'The debt sounds twice with different gaps.',
+      'A second ring travels back from the room’s edge.',
+      'A third ring expands after the returning toll.',
     ],
   },
   {
@@ -402,9 +402,9 @@ const ENDLESS_BURDENS = [
     mark: '◈',
     unlock: 25,
     r: [
-      'Some room hazards repeat after a short silence.',
-      'The repeated hazard turns a quarter circle.',
-      'The second toll is followed by a quieter third.',
+      'A room-wide line strikes twice after a short silence.',
+      'The second strike turns a quarter circle.',
+      'A third strike leaves a sigil at your position.',
     ],
   },
   {
@@ -414,9 +414,9 @@ const ENDLESS_BURDENS = [
     mark: '◴',
     unlock: 50,
     r: [
-      'Occasional enemy volleys repeat after a delay.',
-      'Repeated volleys travel faster.',
-      'The echo aims at where you moved after the first volley.',
+      'Every fifth enemy volley sends one delayed shot.',
+      'Every fourth volley sends two faster shots.',
+      'Every third volley sends three delayed shots aimed at where you moved.',
     ],
   },
   {
@@ -426,9 +426,9 @@ const ENDLESS_BURDENS = [
     mark: '𝄂',
     unlock: 75,
     r: [
-      'The last ordinary death in a room releases a short coda.',
-      'The coda gains a second expanding ring.',
-      'The final note wakes a distant creature.',
+      'The last ordinary death in a room releases a ring.',
+      'The ring rebounds from the room’s edge.',
+      'The final note also calls a hunter.',
     ],
   },
   {
@@ -438,9 +438,9 @@ const ENDLESS_BURDENS = [
     mark: '◑',
     unlock: 1,
     r: [
-      'Combat narrows the visible edge of the room.',
-      'The darkness gathers sooner.',
-      'Bright attacks briefly reveal shapes hiding inside it.',
+      'Your light narrows in Endless.',
+      'A smaller ring of light surrounds you.',
+      'Your light narrows further, but using Flare briefly opens it up.',
     ],
   },
   {
@@ -450,9 +450,9 @@ const ENDLESS_BURDENS = [
     mark: '♧',
     unlock: 1,
     r: [
-      'Some creatures cast harmless moving doubles.',
-      'Doubles survive longer and mirror attacks.',
-      'One double per room becomes real when struck.',
+      'Some creatures have two harmless doubles.',
+      'More creatures have doubles.',
+      'Striking a creature with a double can bring a shade to life once per room.',
     ],
   },
   {
@@ -462,9 +462,9 @@ const ENDLESS_BURDENS = [
     mark: '⌒',
     unlock: 1,
     r: [
-      'Endless hazards reveal themselves later.',
-      'Guardian warnings shorten slightly.',
-      'Some warnings begin at half brightness.',
+      'Wheel hazards give less warning before they strike.',
+      'The warning is shorter again.',
+      'The warning is shortest, and its opening cue is dimmer.',
     ],
   },
   {
@@ -474,9 +474,9 @@ const ENDLESS_BURDENS = [
     mark: '☾',
     unlock: 25,
     r: [
-      'One ordinary room on each floor loses most of its light.',
-      'Two rooms become moonless.',
-      'The darkness follows the largest surviving group.',
+      'One ordinary room on each floor falls into shadow.',
+      'Two rooms on each floor fall into shadow.',
+      'Three rooms on each floor fall into shadow.',
     ],
   },
   {
@@ -486,9 +486,9 @@ const ENDLESS_BURDENS = [
     mark: '⇆',
     unlock: 50,
     r: [
-      'Some floor hazards appear again across the room.',
-      'Reflections arrive sooner.',
-      'The reflected shape moves in the opposite direction.',
+      'A sigil appears opposite your position across the room.',
+      'The reflection appears sooner and a second sigil marks your position.',
+      'The reflected sigil drifts while it is active.',
     ],
   },
   {
@@ -510,9 +510,9 @@ const ENDLESS_BURDENS = [
     mark: '♚',
     unlock: 1,
     r: [
-      'Guardians collect an extra Endless attack.',
-      'The extra attack arrives more often.',
-      'It joins the Guardian’s final phase permanently.',
+      'Guardians add an expanding ring to their attacks.',
+      'The ring strikes more often.',
+      'The ring strikes even more often below half Guardian health.',
     ],
   },
   {
@@ -522,9 +522,9 @@ const ENDLESS_BURDENS = [
     mark: '⌑',
     unlock: 1,
     r: [
-      'Guardian arenas wake two old firing points.',
-      'Four firing points wake in sequence.',
-      'Destroyed firing points rebuild once.',
+      'Two firing points volley from the arena corners.',
+      'Three firing points volley from the arena corners.',
+      'Four firing points volley from the arena corners.',
     ],
   },
   {
@@ -546,9 +546,9 @@ const ENDLESS_BURDENS = [
     mark: '⬡',
     unlock: 25,
     r: [
-      'One creature carries armor that passes on death.',
-      'More armor passes and reduces more damage.',
-      'The armor returns to its first bearer as a shade.',
+      'One armored creature passes its armor on when it falls.',
+      'Passed armor absorbs more damage.',
+      'The strongest armor stays in play until there’s no survivor to inherit it.',
     ],
   },
   {
@@ -558,9 +558,9 @@ const ENDLESS_BURDENS = [
     mark: '♙',
     unlock: 50,
     r: [
-      'Guardians summon a small audience during the fight.',
-      'The audience attacks in measured volleys.',
-      'The last spectator strengthens the Guardian until defeated.',
+      'Guardians summon two spectators into the fight.',
+      'Guardians summon three spectators into the fight.',
+      'Guardians summon four spectators. The last living spectator protects the Guardian.',
     ],
   },
   {
@@ -570,9 +570,9 @@ const ENDLESS_BURDENS = [
     mark: '✺',
     unlock: 75,
     r: [
-      'Guardians raise two thorn nodes that soften incoming damage.',
-      'Three nodes return once at half health.',
-      'The crown closes completely while any node survives.',
+      'Two thorn nodes reduce damage to the Guardian.',
+      'Three nodes return once the Guardian drops below half health.',
+      'The Guardian takes very little damage while any node survives.',
     ],
   },
 ];
@@ -624,7 +624,7 @@ const ENDLESS_CALAMITIES = [
     name: 'THE WEIGHT OF SEVEN',
     cat: 'Calamity',
     mark: 'Ⅶ',
-    desc: 'Every seventh room wakes three collected hazards in sequence.',
+    desc: 'Every seventh room wakes up to three collected hazards in sequence.',
   },
   {
     id: 'handBeneath',
@@ -656,8 +656,18 @@ const ENDLESS_CATEGORIES = [
   'Crown',
   'Calamity',
 ];
+const ENDLESS_TONES = {
+  Hunt: ['#493124', '#f1b783'],
+  Echo: ['#443437', '#e4aeb7'],
+  Ground: ['#473a27', '#e6c17b'],
+  Swarm: ['#364032', '#bbc58e'],
+  Hunger: ['#493723', '#efac64'],
+  Bell: ['#4a3c2b', '#efd096'],
+  Veil: ['#3d3543', '#d0b2dc'],
+  Crown: ['#4b2e29', '#f3a391'],
+  Calamity: ['#542629', '#ffaaa2'],
+};
 const ENDLESS_PERIODIC = [
-  'longHunt',
   'closingHounds',
   'cutoff',
   'writtenAsh',
@@ -670,15 +680,16 @@ const ENDLESS_PERIODIC = [
   'doubleToll',
   'wrongReflection',
   'watcher',
-  'guardianDue',
   'siegeMemory',
   'finalAudience',
 ];
 let endlessWheelAnimation = 0,
   endlessWheelAngle = 0,
   endlessWheelFilter = 'All',
+  endlessLedgerCatalog = false,
+  endlessLedgerOrigin = null,
+  endlessWheelBuildingFloor = false,
   endlessWheelDamageLink = false,
-  endlessWheelLastBoss = false,
   endlessWheelHealGuard = false;
 
 function endlessWheelHash(value) {
@@ -718,7 +729,8 @@ function endlessWheelData() {
   }
   w.burdens = w.burdens && typeof w.burdens === 'object' ? w.burdens : {};
   w.calamities = w.calamities && typeof w.calamities === 'object' ? w.calamities : {};
-  w.spins = Array.isArray(w.spins) ? w.spins.slice(-256) : [];
+  if (!Array.isArray(w.spins)) w.spins = [];
+  else if (w.spins.length > 256) w.spins = w.spins.slice(-256);
   w.spinCount = Math.max(0, Math.floor(Number(w.spinCount) || 0));
   return w;
 }
@@ -731,7 +743,9 @@ function endlessCalamity(id) {
 function endlessBurdenRank(id) {
   const w = endlessWheelData();
   if (!w) return 0;
-  return Math.min(3, Math.max(0, (w.burdens[id] || 0) + (w.runtime?.tempRanks?.[id] || 0)));
+  const rt = w.runtime?.floor === G.floor ? w.runtime : null;
+  const rank = (w.burdens[id] || 0) + (rt?.tempRanks?.[id] || 0) + Number(rt?.handBurden === id);
+  return rt?.guardianBurden === id ? 3 : Math.min(3, rank);
 }
 function endlessBurdenWeight() {
   const w = endlessWheelData();
@@ -782,7 +796,8 @@ function endlessWheelCandidates(floor, spin) {
   const calamities = ENDLESS_CALAMITIES.filter(function (c) {
     return !w.calamities[c.id];
   });
-  if (depth >= 100 && calamities.length && spin % 4 === 3) {
+  if (!result.length && !calamities.length) return [];
+  if ((!result.length || (depth >= 100 && spin % 4 === 3)) && calamities.length) {
     const c =
       calamities[
         Math.floor(endlessWheelRandom('calamity|' + floor + '|' + spin) * calamities.length)
@@ -793,11 +808,8 @@ function endlessWheelCandidates(floor, spin) {
       )
     ] = c;
   }
-  while (result.length < 12) {
-    const fallback = ENDLESS_BURDENS[(result.length * 7 + spin) % ENDLESS_BURDENS.length];
-    if (!result.includes(fallback)) result.push(fallback);
-    else result.push(ENDLESS_BURDENS[(result.length * 11 + floor) % ENDLESS_BURDENS.length]);
-  }
+  const eligible = result.slice();
+  while (result.length < 12) result.push(eligible[result.length % eligible.length]);
   return result.slice(0, 12);
 }
 function endlessWheelBuildUI() {
@@ -808,8 +820,32 @@ function endlessWheelBuildUI() {
   overlay.setAttribute('role', 'dialog');
   overlay.setAttribute('aria-modal', 'true');
   overlay.setAttribute('aria-labelledby', 'endlessWheelTitle');
-  overlay.innerHTML =
-    '<section class="wheel-shell"><div class="wheel-sparks" aria-hidden="true"></div><div class="wheel-stage"><i class="wheel-chain left"></i><i class="wheel-chain right"></i><div class="wheel-halo"></div><canvas id="endlessWheelCanvas" width="720" height="720" aria-label="The Endless wheel"></canvas><div class="wheel-pointer" aria-hidden="true"></div></div><div class="wheel-copy"><div class="wheel-kicker" id="endlessWheelKicker">ENDLESS DEPTH</div><h2 id="endlessWheelTitle">The Wheel Below</h2><p id="endlessWheelIntro">The Hollow keeps what it learns. Every turn adds another law to this descent.</p><article class="wheel-result" id="endlessWheelResult"><span class="wheel-result-mark" id="endlessWheelResultMark">◆</span><small id="endlessWheelResultType">THE WHEEL IS WAITING</small><h3 id="endlessWheelResultName">Another law will follow you.</h3><div class="wheel-rank" id="endlessWheelRank" aria-label="Burden rank"><i></i><i></i><i></i></div><p id="endlessWheelResultText">Turn the wheel to bind the next Burden.</p></article><div class="wheel-actions"><button class="btn primary" id="endlessWheelAction">TURN THE WHEEL</button><button class="btn wheel-ledger-button" id="endlessWheelLedger">VIEW THE WEIGHT</button></div><div class="wheel-count"><span><b id="endlessWheelBurdenCount">0</b> BURDENS</span><span>·</span><span><b id="endlessWheelCalamityCount">0</b> CALAMITIES</span><span>·</span><span>WEIGHT <b id="endlessWheelWeight">0</b></span></div></div></section>';
+  overlay.innerHTML = `
+    <section class="wheel-shell">
+      <div class="wheel-stage">
+        <i class="wheel-hanger left" aria-hidden="true"></i><i class="wheel-hanger right" aria-hidden="true"></i>
+        <canvas id="endlessWheelCanvas" width="720" height="720" aria-label="The Endless wheel"></canvas>
+        <div class="wheel-pointer" aria-hidden="true"></div>
+      </div>
+      <div class="wheel-copy">
+        <div class="wheel-kicker" id="endlessWheelKicker"></div>
+        <h2 id="endlessWheelTitle">The Wheel Below</h2>
+        <p>Every spin adds a Burden to this descent.</p>
+        <article class="wheel-result" id="endlessWheelResult" aria-live="polite">
+          <span class="wheel-result-mark" id="endlessWheelResultMark" aria-hidden="true">◆</span>
+          <small id="endlessWheelResultType"></small>
+          <h3 id="endlessWheelResultName"></h3>
+          <div class="wheel-rank" id="endlessWheelRank" aria-hidden="true"><i></i><i></i><i></i></div>
+          <p id="endlessWheelResultText"></p>
+        </article>
+        <div class="wheel-actions"><button class="btn primary" id="endlessWheelAction">TURN THE WHEEL</button><button class="btn" id="endlessWheelLedger">VIEW WEIGHT</button></div>
+        <div class="wheel-count">
+          <span><b id="endlessWheelBurdenCount">0</b> BURDENS</span>
+          <span><b id="endlessWheelCalamityCount">0</b> CALAMITIES</span>
+          <span><b id="endlessWheelWeight">0</b> WEIGHT</span>
+        </div>
+      </div>
+    </section>`;
   document.body.appendChild(overlay);
   const ledger = document.createElement('div');
   ledger.id = 'burdenLedger';
@@ -817,41 +853,56 @@ function endlessWheelBuildUI() {
   ledger.setAttribute('role', 'dialog');
   ledger.setAttribute('aria-modal', 'true');
   ledger.setAttribute('aria-labelledby', 'burdenLedgerTitle');
-  ledger.innerHTML =
-    '<section class="burden-shell"><header class="burden-head"><div><small>THE LAWS OF THIS DESCENT</small><h2 id="burdenLedgerTitle">The Weight</h2></div><button class="btn" id="burdenLedgerClose">RETURN</button></header><div class="burden-summary"><span><b id="burdenLedgerOwned">0</b>BURDENS</span><span><b id="burdenLedgerCalamities">0</b>CALAMITIES</span><span><b id="burdenLedgerWeight">0</b>TOTAL WEIGHT</span></div><nav class="burden-filters" id="burdenFilters" aria-label="Burden categories"></nav><div class="burden-grid" id="burdenGrid"></div></section>';
+  ledger.innerHTML = `
+    <section class="burden-shell">
+      <header class="burden-head">
+        <div><small>ENDLESS</small><h2 id="burdenLedgerTitle">The Weight</h2></div>
+        <button class="btn" id="burdenLedgerClose">RETURN</button>
+      </header>
+      <div class="burden-summary">
+        <span><b id="burdenLedgerWeight">0</b>PERMANENT WEIGHT</span>
+        <span><b id="burdenLedgerOwned">0</b>BURDENS</span>
+        <span><b id="burdenLedgerCalamities">0</b>CALAMITIES</span>
+      </div>
+      <div class="burden-tabs" aria-label="View burdens">
+        <button type="button" id="burdenActive">ACTIVE</button>
+        <button type="button" id="burdenCatalog">CATALOGUE</button>
+      </div>
+      <nav class="burden-filters" id="burdenFilters" aria-label="Burden categories"></nav>
+      <div class="burden-grid" id="burdenGrid"></div>
+    </section>`;
   document.body.appendChild(ledger);
   const quick = document.createElement('button');
   quick.id = 'endlessWeightButton';
   quick.type = 'button';
   quick.setAttribute('aria-label', 'View collected Endless Burdens');
-  quick.innerHTML = '◆<span id="endlessWeightBadge">0</span>';
-  document.body.appendChild(quick);
+  quick.setAttribute('aria-controls', 'burdenLedger');
+  quick.innerHTML =
+    '<i class="weight-stack" aria-hidden="true"></i><span>Weight</span><b id="endlessWeightBadge">0</b>';
+  T('mm').after(quick);
   const pauseButton = document.createElement('button');
   pauseButton.id = 'endlessWeightPause';
   pauseButton.type = 'button';
   pauseButton.className = 'btn endless-weight-pause';
   pauseButton.textContent = 'THE WEIGHT';
   T('btnPauseSettings')?.after(pauseButton);
-  const sparks = overlay.querySelector('.wheel-sparks');
-  for (let i = 0; i < 34; i++) {
-    const s = document.createElement('i');
-    s.style.setProperty('--x', 3 + (endlessWheelHash('spark' + i) % 95) + '%');
-    s.style.setProperty('--d', 5 + (endlessWheelHash('spark-d' + i) % 8) + 's');
-    s.style.setProperty('--delay', (-endlessWheelHash('spark-l' + i) % 100) / 10 + 's');
-    sparks.appendChild(s);
-  }
   on(T('endlessWheelAction'), 'click', endlessWheelAction);
-  on(T('endlessWheelLedger'), 'click', function () {
-    endlessWheelOpenLedger(true);
-  });
+  on(T('endlessWheelLedger'), 'click', () => endlessWheelOpenLedger(T('endlessWheelLedger')));
   on(T('burdenLedgerClose'), 'click', endlessWheelCloseLedger);
-  on(quick, 'click', function () {
-    if (G.state === 'playing') setState('paused');
-    endlessWheelOpenLedger(false);
+  on(quick, 'mousedown', (event) => event.stopPropagation());
+  on(quick, 'click', () => {
+    if (!endlessWheelActive() || G.state !== 'playing' || anyBlockingOverlay()) return;
+    pauseGame(true);
+    endlessWheelOpenLedger(quick);
   });
-  on(pauseButton, 'click', function () {
-    hide('pause');
-    endlessWheelOpenLedger(false);
+  on(pauseButton, 'click', () => endlessWheelOpenLedger(pauseButton));
+  on(T('burdenActive'), 'click', () => {
+    endlessLedgerCatalog = false;
+    endlessWheelRenderLedger();
+  });
+  on(T('burdenCatalog'), 'click', () => {
+    endlessLedgerCatalog = true;
+    endlessWheelRenderLedger();
   });
   const filters = T('burdenFilters');
   for (const cat of ENDLESS_CATEGORIES) {
@@ -866,213 +917,346 @@ function endlessWheelBuildUI() {
     filters.appendChild(b);
   }
 }
-function endlessWheelDraw(angle, lineup, landed) {
-  const cv = T('endlessWheelCanvas');
-  if (!cv) return;
-  const ctx = cv.getContext('2d'),
-    cx = 360,
-    cy = 360,
-    r = 294,
-    step = TAU / 12;
+function endlessWheelDraw(angle, lineup = ENDLESS_BURDENS.slice(0, 12), landed = -1) {
+  const canvas = T('endlessWheelCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const step = TAU / 12;
+  const ring = (radius, width, color) => {
+    ctx.beginPath();
+    ctx.arc(0, 0, radius, 0, TAU);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.stroke();
+  };
+  const polygon = (points, color) => {
+    ctx.beginPath();
+    points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+  };
   ctx.clearRect(0, 0, 720, 720);
-  ctx.imageSmoothingEnabled = false;
   ctx.save();
-  ctx.translate(cx, cy);
-  const glow = ctx.createRadialGradient(0, 0, 80, 0, 0, 350);
-  glow.addColorStop(0, 'rgba(255,143,58,.22)');
-  glow.addColorStop(0.52, 'rgba(122,68,39,.11)');
-  glow.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = glow;
-  ctx.fillRect(-360, -360, 720, 720);
+  ctx.translate(360, 360);
+  const iron = ctx.createLinearGradient(0, -340, 0, 342);
+  iron.addColorStop(0, '#73523b');
+  iron.addColorStop(0.34, '#3b2b25');
+  iron.addColorStop(0.71, '#1b1517');
+  iron.addColorStop(1, '#63432e');
+  ring(320, 46, '#0b090a');
+  ring(317, 39, iron);
+  ring(334, 2, '#a27b54');
+  ring(325, 3, '#30201b');
+  ring(310, 2, '#b38d5d');
+
   for (let i = 0; i < 24; i++) {
     ctx.save();
-    ctx.rotate((i * TAU) / 24);
-    ctx.fillStyle = i % 2 ? '#32221a' : '#5f412b';
-    ctx.fillRect(-4, -342, 8, 27);
-    ctx.fillStyle = '#b58452';
-    ctx.fillRect(-2, -339, 3, 19);
+    ctx.rotate(angle + (i * TAU) / 24);
+    if (i % 2 === 0) {
+      polygon(
+        [
+          [-18, -333],
+          [-14, -350],
+          [13, -350],
+          [18, -333],
+        ],
+        '#513526'
+      );
+      polygon(
+        [
+          [-13, -348],
+          [13, -348],
+          [9, -344],
+          [-14, -344],
+        ],
+        '#bb8c57'
+      );
+    }
+    ctx.fillStyle = '#1c1413';
+    ctx.fillRect(-5, -324, 10, 10);
+    ctx.fillStyle = i % 2 ? '#8f6849' : '#e2bb81';
+    ctx.fillRect(-3, -322, 6, 6);
+    ctx.fillStyle = '#39251b';
+    ctx.fillRect(-1, -319, 4, 3);
     ctx.restore();
   }
-  ctx.beginPath();
-  ctx.arc(0, 0, 330, 0, TAU);
-  ctx.lineWidth = 25;
-  ctx.strokeStyle = '#171315';
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(0, 0, 328, 0, TAU);
-  ctx.lineWidth = 4;
-  ctx.strokeStyle = '#8b6844';
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(0, 0, 309, 0, TAU);
-  ctx.lineWidth = 5;
-  ctx.strokeStyle = '#38271f';
-  ctx.stroke();
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
   for (let i = 0; i < 12; i++) {
-    const item = lineup?.[i] || ENDLESS_BURDENS[i],
-      start = angle + i * step,
-      end = start + step,
-      isCal = !!ENDLESS_CALAMITY_BY_ID[item.id],
-      active = i === landed;
+    const item = lineup[i];
+    const start = angle + i * step;
+    const mid = start + step / 2;
+    const [base, light] = ENDLESS_TONES[item.cat];
+    const active = i === landed;
+    const slab = ctx.createRadialGradient(0, 0, 103, 0, 0, 297);
+    slab.addColorStop(0, '#171214');
+    slab.addColorStop(0.54, base);
+    slab.addColorStop(1, active ? light : '#211819');
     ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.arc(0, 0, r, start, end);
+    ctx.arc(0, 0, 298, start + 0.009, start + step - 0.009);
+    ctx.arc(0, 0, 109, start + step - 0.009, start + 0.009, true);
     ctx.closePath();
-    const shade = (i % 2 ? 18 : 25) + (active ? 22 : 0);
-    ctx.fillStyle = isCal
-      ? 'hsl(354 47% ' + (shade + 2) + '%)'
-      : 'hsl(' + (22 + (i % 3) * 5) + ' 31% ' + shade + '%)';
+    ctx.fillStyle = slab;
     ctx.fill();
-    ctx.strokeStyle = active ? '#ffd291' : isCal ? '#a85756' : '#4f392c';
-    ctx.lineWidth = active ? 5 : 3;
+    ctx.strokeStyle = active ? '#ffda99' : '#110d10';
+    ctx.lineWidth = active ? 3 : 4;
     ctx.stroke();
+
     ctx.save();
-    ctx.rotate(start + step / 2);
-    ctx.translate(0, -205);
-    ctx.rotate(Math.PI / 2);
-    ctx.fillStyle = active ? '#fff0ca' : isCal ? '#e3a0a0' : '#d0a878';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.font = 'bold 21px Georgia';
-    ctx.fillText(item.mark, 0, -24);
-    ctx.font = '700 12px system-ui';
-    const name = item.name.length > 18 ? item.name.slice(0, 17) + '…' : item.name;
-    ctx.fillText(name, 0, 5);
-    const rank = ENDLESS_CALAMITY_BY_ID[item.id]
-      ? 0
-      : (endlessWheelData()?.burdens?.[item.id] || 0) + 1;
-    if (rank) {
-      ctx.fillStyle = '#e17939';
-      ctx.font = '700 9px system-ui';
-      ctx.fillText('RANK ' + Math.min(3, rank), 0, 27);
+    ctx.rotate(mid);
+    polygon(
+      [
+        [270, -11],
+        [283, 0],
+        [270, 11],
+        [257, 0],
+      ],
+      active ? '#fff0bf' : light + '97'
+    );
+    polygon(
+      [
+        [270, -6],
+        [276, 0],
+        [270, 6],
+        [264, 0],
+      ],
+      base
+    );
+    ctx.fillStyle = light;
+    ctx.fillRect(287, -2, 5, 4);
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(Math.round(207 * Math.cos(mid)), Math.round(207 * Math.sin(mid)));
+    ctx.fillStyle = active ? '#fff2cf' : light;
+    ctx.shadowColor = '#080607';
+    ctx.shadowBlur = 5;
+    ctx.font = '700 25px "Segoe UI Symbol", Georgia, serif';
+    ctx.fillText(item.mark + '\uFE0E', 0, -22);
+    ctx.font = '700 13px system-ui';
+    const words = item.name.split(' ');
+    let name = words.shift();
+    let rest = words.join(' ');
+    while (words.length > 1 && name.length + words[0].length + 1 <= 11) {
+      name += ' ' + words.shift();
+      rest = words.join(' ');
+    }
+    ctx.fillText(name, 0, rest ? 2 : 8, 91);
+    if (rest) ctx.fillText(rest, 0, 17, 91);
+    ctx.shadowBlur = 0;
+    ctx.translate(0, 32);
+    const isCalamity = item.cat === 'Calamity';
+    if (isCalamity)
+      polygon(
+        [
+          [0, -4],
+          [7, 0],
+          [0, 4],
+          [-7, 0],
+        ],
+        '#ffaaa2'
+      );
+    else {
+      const level = Math.min(3, (endlessWheelData()?.burdens[item.id] || 0) + Number(!active));
+      for (let j = 1; j <= 3; j++) {
+        ctx.fillStyle = j <= level ? light : '#171115';
+        ctx.fillRect((j - 2) * 11 - 3, 0, 7, 3);
+      }
     }
     ctx.restore();
   }
+
+  ring(300, 5, '#785239');
+  ring(298, 1, '#c2915e');
+  ring(108, 10, '#151013');
+  ring(105, 2, '#c49664');
+  ring(92, 7, '#37251e');
+  const core = ctx.createRadialGradient(0, -10, 0, 0, 0, 86);
+  core.addColorStop(0, landed >= 0 ? '#6b3828' : '#47271f');
+  core.addColorStop(1, '#141015');
+  ctx.fillStyle = core;
   ctx.beginPath();
-  ctx.arc(0, 0, 111, 0, TAU);
-  ctx.fillStyle = '#0b0c10';
+  ctx.arc(0, 0, 88, 0, TAU);
   ctx.fill();
-  ctx.lineWidth = 12;
-  ctx.strokeStyle = '#503627';
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(0, 0, 91, 0, TAU);
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = '#ba7e47';
-  ctx.stroke();
-  const pulse = 1 + Math.sin(performance.now() / 240) * 0.04;
-  ctx.save();
-  ctx.scale(pulse, pulse);
-  ctx.globalCompositeOperation = 'lighter';
-  const ember = ctx.createRadialGradient(0, 5, 2, 0, 5, 67);
-  ember.addColorStop(0, 'rgba(255,248,198,.95)');
-  ember.addColorStop(0.18, 'rgba(255,190,82,.9)');
-  ember.addColorStop(0.52, 'rgba(231,77,31,.38)');
-  ember.addColorStop(1, 'rgba(231,77,31,0)');
-  ctx.fillStyle = ember;
-  ctx.beginPath();
-  ctx.arc(0, 5, 67, 0, TAU);
-  ctx.fill();
-  ctx.restore();
-  ctx.fillStyle = '#ffe7a7';
-  ctx.beginPath();
-  ctx.moveTo(0, -49);
-  ctx.lineTo(22, -9);
-  ctx.lineTo(12, 35);
-  ctx.lineTo(0, 51);
-  ctx.lineTo(-14, 31);
-  ctx.lineTo(-21, -8);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle = '#f36b32';
-  ctx.beginPath();
-  ctx.moveTo(0, -34);
-  ctx.lineTo(12, -4);
-  ctx.lineTo(5, 29);
-  ctx.lineTo(-9, 10);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle = '#fff8cf';
-  ctx.fillRect(-4, -17, 8, 28);
-  for (let i = 0; i < 7; i++) {
+  for (let i = 0; i < 8; i++) {
     ctx.save();
-    ctx.rotate(performance.now() / 1700 + (i * TAU) / 7);
-    ctx.translate(0, -73);
-    ctx.rotate(-performance.now() / 1700 - (i * TAU) / 7);
-    ctx.fillStyle = i % 2 ? '#cc6d34' : '#e9a357';
-    ctx.fillRect(-4, -9, 8, 18);
-    ctx.fillStyle = '#ffcf7f';
-    ctx.fillRect(-2, -7, 3, 9);
+    ctx.rotate((i * TAU) / 8 + angle * 0.45);
+    polygon(
+      [
+        [0, -80],
+        [7, -70],
+        [0, -57],
+        [-7, -70],
+      ],
+      i % 2 ? '#98704c' : '#c18a52'
+    );
+    ctx.fillStyle = '#f7ce8b';
+    ctx.fillRect(-1, -75, 2, 7);
     ctx.restore();
   }
+  polygon(
+    [
+      [0, -55],
+      [14, -31],
+      [14, -22],
+      [32, 1],
+      [32, 18],
+      [23, 30],
+      [23, 39],
+      [0, 51],
+      [-20, 43],
+      [-31, 29],
+      [-33, 11],
+      [-20, -7],
+      [-22, -25],
+      [-13, -21],
+    ],
+    '#702c22'
+  );
+  polygon(
+    [
+      [0, -48],
+      [10, -28],
+      [10, -17],
+      [24, 2],
+      [26, 21],
+      [14, 36],
+      [0, 43],
+      [-15, 35],
+      [-24, 20],
+      [-25, 11],
+      [-13, -2],
+      [-15, -17],
+      [-7, -12],
+    ],
+    '#e87942'
+  );
+  polygon(
+    [
+      [0, -28],
+      [1, -8],
+      [13, 6],
+      [15, 21],
+      [8, 33],
+      [-2, 37],
+      [-12, 27],
+      [-13, 13],
+      [-5, 5],
+    ],
+    '#ffc978'
+  );
+  polygon(
+    [
+      [-1, 4],
+      [7, 17],
+      [2, 30],
+      [-5, 22],
+      [-5, 17],
+    ],
+    '#fff2cf'
+  );
   ctx.restore();
 }
+
 function endlessWheelRenderLedger() {
   const w = endlessWheelData();
   if (!w) return;
-  const owned = Object.keys(w.burdens).filter(function (id) {
-      return w.burdens[id] > 0;
-    }).length,
-    cal = Object.keys(w.calamities).length,
-    weight = endlessBurdenWeight();
-  setTxt('burdenLedgerOwned', owned);
-  setTxt('burdenLedgerCalamities', cal);
-  setTxt('burdenLedgerWeight', weight);
-  for (const b of T('burdenFilters').children)
-    b.classList.toggle('on', b.dataset.cat === endlessWheelFilter);
-  const grid = T('burdenGrid');
-  grid.replaceChildren();
-  const all = ENDLESS_BURDENS.concat(ENDLESS_CALAMITIES).filter(function (b) {
-    return endlessWheelFilter === 'All' || b.cat === endlessWheelFilter;
-  });
-  for (const b of all) {
-    const calItem = !!ENDLESS_CALAMITY_BY_ID[b.id],
-      rank = calItem ? (w.calamities[b.id] ? 1 : 0) : w.burdens[b.id] || 0,
-      card = document.createElement('article');
-    card.className = 'burden-card' + (rank ? ' active' : '') + (calItem ? ' calamity' : '');
-    const text = rank
-      ? calItem
-        ? b.desc
-        : b.r[Math.max(0, rank - 1)]
-      : calItem
-        ? 'Unclaimed Calamity.'
-        : 'Not yet bound to this descent.';
-    let pips = '';
-    if (!calItem)
-      for (let i = 1; i <= 3; i++) pips += '<i class="' + (i <= rank ? 'on' : '') + '"></i>';
+  setTxt('burdenLedgerOwned', Object.keys(w.burdens).length);
+  setTxt('burdenLedgerCalamities', Object.keys(w.calamities).length);
+  setTxt('burdenLedgerWeight', endlessBurdenWeight());
+  T('burdenActive').setAttribute('aria-pressed', String(!endlessLedgerCatalog));
+  T('burdenCatalog').setAttribute('aria-pressed', String(endlessLedgerCatalog));
+  const filters = T('burdenFilters');
+  filters.hidden = !endlessLedgerCatalog;
+  for (const b of filters.children)
+    b.setAttribute('aria-pressed', String(b.dataset.cat === endlessWheelFilter));
+
+  const runtime = w.runtime?.floor === G.floor ? w.runtime : null;
+  const cards = [];
+  for (const burden of [...ENDLESS_BURDENS, ...ENDLESS_CALAMITIES]) {
+    const { id, cat, name, mark } = burden;
+    const calamity = cat === 'Calamity';
+    const permanent = w.burdens[id] || 0;
+    const rank = calamity
+      ? Number(Boolean(w.calamities[id]))
+      : runtime?.guardianBurden === id
+        ? 3
+        : Math.min(3, permanent + (runtime?.tempRanks?.[id] || 0));
+    if (endlessLedgerCatalog ? endlessWheelFilter !== 'All' && cat !== endlessWheelFilter : !rank)
+      continue;
+    const temp = !calamity && rank > permanent;
+    const detail = calamity ? burden.desc : burden.r[Math.max(0, rank - 1)];
+    const status = calamity
+      ? rank
+        ? '+4 weight'
+        : 'Unbound'
+      : rank
+        ? 'Rank ' +
+          rank +
+          (temp ? (runtime?.guardianBurden === id ? ' · Guardian fight' : ' · This floor') : '')
+        : 'Rank 1 preview';
+    const pips = calamity
+      ? ''
+      : '<div class="pips" aria-hidden="true">' +
+        [1, 2, 3]
+          .map(
+            (i) => '<i class="' + (i <= permanent ? 'on' : i <= rank ? 'temporary' : '') + '"></i>'
+          )
+          .join('') +
+        '</div>';
+    const card = document.createElement('article');
+    card.className = 'burden-card' + (rank ? ' active' : '') + (calamity ? ' calamity' : '');
+    card.style.setProperty('--burden-tone', ENDLESS_TONES[cat][1]);
     card.innerHTML =
-      '<span class="sigil">' +
-      b.mark +
-      '</span><small>' +
-      b.cat +
-      (calItem ? '' : ' · ' + (rank ? 'RANK ' + rank : 'DORMANT')) +
-      '</small><strong>' +
-      b.name +
-      '</strong><p>' +
-      text +
+      '<span class="sigil" aria-hidden="true">' +
+      mark +
+      '\uFE0E</span><div class="burden-card-copy"><small>' +
+      cat +
+      ' · ' +
+      status +
+      '</small><h3>' +
+      name +
+      '</h3><p>' +
+      detail +
       '</p>' +
-      (calItem ? '' : '<div class="pips">' + pips + '</div>');
-    grid.appendChild(card);
+      pips +
+      '</div>';
+    cards.push(card);
+  }
+  const grid = T('burdenGrid');
+  grid.replaceChildren(...cards);
+  if (!cards.length) {
+    const empty = document.createElement('p');
+    empty.className = 'burden-empty';
+    empty.textContent = 'No Burdens bound yet. The wheel adds one when you spin.';
+    grid.appendChild(empty);
   }
 }
-function endlessWheelOpenLedger(fromWheel) {
-  endlessWheelBuildUI();
-  T('burdenLedger').dataset.fromWheel = fromWheel ? '1' : '0';
+function endlessWheelOpenLedger(origin) {
+  if (T('burdenLedger').classList.contains('open')) return;
+  endlessLedgerOrigin = origin;
+  endlessLedgerCatalog = false;
+  endlessWheelFilter = 'All';
+  if (origin !== T('endlessWheelLedger')) hide('pause');
   endlessWheelRenderLedger();
+  T('burdenGrid').scrollTop = 0;
   show('burdenLedger');
   T('burdenLedgerClose').focus({ preventScroll: true });
 }
 function endlessWheelCloseLedger() {
-  const from = T('burdenLedger').dataset.fromWheel === '1';
+  const origin = endlessLedgerOrigin;
+  endlessLedgerOrigin = null;
   hide('burdenLedger');
-  if (from) {
-    T('endlessWheelAction').focus({ preventScroll: true });
-    return;
-  }
-  if (G.run && G.state === 'paused') {
+  if (origin === T('endlessWeightButton')) {
+    pauseGame(false);
+    endlessWheelRefreshUI();
+  } else if (origin === T('endlessWeightPause') && G.run && G.state === 'paused') {
     show('pause');
-    T('endlessWeightPause')?.focus({ preventScroll: true });
   }
+  if (origin && !origin.disabled) origin.focus({ preventScroll: true });
+  else T('endlessWheelAction')?.focus({ preventScroll: true });
 }
 function endlessWheelRefreshCounts() {
   const w = endlessWheelData();
@@ -1084,7 +1268,11 @@ function endlessWheelRefreshCounts() {
   setTxt('endlessWheelBurdenCount', owned);
   setTxt('endlessWheelCalamityCount', cal);
   setTxt('endlessWheelWeight', endlessBurdenWeight());
-  setTxt('endlessWeightBadge', endlessBurdenWeight());
+  const weight = endlessBurdenWeight();
+  setTxt('endlessWeightBadge', weight);
+  const quick = T('endlessWeightButton');
+  const label = 'View Weight, ' + weight + ' total';
+  if (quick.getAttribute('aria-label') !== label) quick.setAttribute('aria-label', label);
 }
 function endlessWheelOffer(floor) {
   if (!G.run?.infinite || floor <= 50) return;
@@ -1092,10 +1280,11 @@ function endlessWheelOffer(floor) {
   const w = endlessWheelData();
   if (w.lastSpinFloor === floor && !w.pending) return;
   if (!w.pending) {
-    const lineup = endlessWheelCandidates(floor, w.spinCount),
-      outcome = Math.floor(
-        endlessWheelRandom('outcome|' + floor + '|' + w.spinCount) * lineup.length
-      );
+    const lineup = endlessWheelCandidates(floor, w.spinCount);
+    if (!lineup.length) return;
+    const outcome = Math.floor(
+      endlessWheelRandom('outcome|' + floor + '|' + w.spinCount) * lineup.length
+    );
     w.pending = {
       floor,
       lineup: lineup.map(function (b) {
@@ -1125,14 +1314,9 @@ function endlessWheelOffer(floor) {
     'endlessWheelKicker',
     'ENDLESS ' + Math.max(1, floor - 50) + ' · SPIN ' + (w.spinCount + 1)
   );
-  setTxt('endlessWheelTitle', 'The Wheel Below');
-  setTxt(
-    'endlessWheelIntro',
-    'The Hollow keeps what it learns. Every turn adds another law to this descent.'
-  );
-  setTxt('endlessWheelResultType', 'THE WHEEL IS WAITING');
-  setTxt('endlessWheelResultName', 'Another law will follow you.');
-  setTxt('endlessWheelResultText', 'Turn the wheel to bind the next Burden.');
+  setTxt('endlessWheelResultType', 'NEXT BURDEN');
+  setTxt('endlessWheelResultName', 'Ready to spin');
+  setTxt('endlessWheelResultText', 'Each lit segment can add a Burden or raise its rank.');
   setTxt('endlessWheelResultMark', '◆');
   T('endlessWheelResult').dataset.kind = 'burden';
   for (const i of T('endlessWheelRank').children) i.classList.remove('on');
@@ -1143,7 +1327,7 @@ function endlessWheelOffer(floor) {
   show('endlessWheel');
   T('endlessWheelAction').focus({ preventScroll: true });
   saveNow();
-  if (p.status === 'result') endlessWheelShowResult(p.awards || []);
+  if (p.status === 'result') endlessWheelShowResult(p.awards || [], false);
 }
 function offerEndlessOath(milestone) {
   endlessWheelOffer(milestone);
@@ -1154,6 +1338,7 @@ function endlessWheelApplyOne(id) {
     b = ENDLESS_BURDEN_BY_ID[id];
   if (cal) {
     w.calamities[id] = true;
+    if (id === 'forkedNeedle') w.forkedAt = w.spinCount + 1;
     return { id: id, old: 0, rank: 1, calamity: true };
   }
   if (!b) return null;
@@ -1166,11 +1351,11 @@ function endlessWheelApplyOne(id) {
 function endlessWheelFinishSpin() {
   const w = endlessWheelData(),
     p = w.pending;
-  if (!p) return;
+  if (!p || p.status === 'result') return;
   const ids = [p.lineup[p.outcome]],
-    double = endlessCalamity('forkedNeedle') && (w.spinCount + 1) % 3 === 0;
+    double = endlessCalamity('forkedNeedle') && (w.spinCount + 1 - (w.forkedAt || 0)) % 3 === 0;
   if (double) {
-    const options = p.lineup.filter(function (id) {
+    const options = [...new Set(p.lineup)].filter(function (id) {
       return id !== ids[0] && !ENDLESS_CALAMITY_BY_ID[id] && (w.burdens[id] || 0) < 3;
     });
     if (options.length)
@@ -1190,7 +1375,7 @@ function endlessWheelFinishSpin() {
   endlessWheelShowResult(awards);
   saveNow();
 }
-function endlessWheelShowResult(awards) {
+function endlessWheelShowResult(awards, sound = true) {
   const first = awards[0];
   if (!first) return;
   const data = ENDLESS_BURDEN_BY_ID[first.id] || ENDLESS_CALAMITY_BY_ID[first.id],
@@ -1202,7 +1387,14 @@ function endlessWheelShowResult(awards) {
     cal ? 'CALAMITY BOUND' : first.old ? 'BURDEN DEEPENED' : 'BURDEN BOUND'
   );
   setTxt('endlessWheelResultName', data.name);
-  setTxt('endlessWheelResultMark', data.mark);
+  setTxt('endlessWheelResultMark', data.mark + '\uFE0E');
+  endlessWheelAngle = -Math.PI / 2 - ((endlessWheelData().pending.outcome + 0.5) * TAU) / 12;
+  const p = endlessWheelData().pending;
+  endlessWheelDraw(
+    endlessWheelAngle,
+    p.lineup.map((id) => ENDLESS_BURDEN_BY_ID[id] || ENDLESS_CALAMITY_BY_ID[id]),
+    p.outcome
+  );
   let text = cal ? data.desc : data.r[first.rank - 1];
   if (awards.length > 1) {
     const second = ENDLESS_BURDEN_BY_ID[awards[1].id];
@@ -1217,13 +1409,7 @@ function endlessWheelShowResult(awards) {
   T('endlessWheelAction').textContent = 'CARRY THE WEIGHT';
   T('endlessWheelAction').disabled = false;
   endlessWheelRefreshCounts();
-  try {
-    sfx(cal ? 'boss' : 'mythic');
-  } catch (_) {
-    try {
-      sfx('boss');
-    } catch (__) {}
-  }
+  if (sound) sfx(cal ? 'boss' : 'mythic');
   T('endlessWheelAction').focus({ preventScroll: true });
 }
 function endlessWheelAction() {
@@ -1243,7 +1429,8 @@ function endlessWheelAction() {
   p.status = 'spinning';
   T('endlessWheelAction').disabled = true;
   setTxt('endlessWheelResultType', 'THE WHEEL IS TURNING');
-  setTxt('endlessWheelResultName', 'Listen for the iron.');
+  T('endlessWheel').dataset.phase = 'spinning';
+  setTxt('endlessWheelResultName', 'Spinning');
   setTxt('endlessWheelResultText', 'What lands will remain until this descent ends.');
   const lineup = p.lineup.map(function (id) {
       return ENDLESS_BURDEN_BY_ID[id] || ENDLESS_CALAMITY_BY_ID[id];
@@ -1251,9 +1438,10 @@ function endlessWheelAction() {
     step = TAU / 12,
     target = -Math.PI / 2 - (p.outcome + 0.5) * step,
     start = endlessWheelAngle,
-    turns = save.motion ? 1 : 6,
-    destination = target + turns * TAU;
-  const duration = save.motion ? 900 : G.run?.runner?.timerEnabled ? 2700 : 4600,
+    reduced = save.motion || matchMedia('(prefers-reduced-motion: reduce)').matches,
+    distance = (((target - start) % TAU) + TAU) % TAU,
+    destination = start + distance + (reduced ? 0 : 5 * TAU);
+  const duration = reduced ? 350 : save.runTimer ? 2200 : 3300,
     began = performance.now();
   let lastTick = -1;
   cancelAnimationFrame(endlessWheelAnimation);
@@ -1316,30 +1504,58 @@ function endlessWheelTemporaryBurden(rt, key, count) {
     return endlessBurdenRank(b.id) < 3;
   });
   if (!owned.length) return;
-  for (let i = 0; i < count; i++) {
-    const b = owned[Math.floor(endlessWheelRandom(key + '|' + i) * owned.length)];
-    rt.tempRanks[b.id] = Math.min(1, (rt.tempRanks[b.id] || 0) + 1);
-  }
+  for (const b of endlessWheelShuffle(owned, key).slice(0, count))
+    rt.tempRanks[b.id] = (rt.tempRanks[b.id] || 0) + 1;
 }
 function endlessWheelPrepareFloor(reset) {
   if (!endlessWheelActive() || !G.world || !G.player) return;
   const rt = endlessWheelRuntime(reset);
-  if (reset) {
-    if (endlessCalamity('handBeneath')) endlessWheelTemporaryBurden(rt, 'hand|' + G.floor, 1);
-    if (endlessCalamity('shatteredSpoke')) endlessWheelTemporaryBurden(rt, 'spoke|' + G.floor, 1);
-    if (endlessCalamity('convergence')) {
-      const owned = ENDLESS_BURDENS.filter(function (b) {
-        return (
-          (endlessWheelData().burdens[b.id] || 0) > 0 && (endlessWheelData().burdens[b.id] || 0) < 3
-        );
-      });
-      for (const b of endlessWheelShuffle(owned, 'converge|' + G.floor).slice(0, 2))
-        rt.tempRanks[b.id] = 1;
-    }
+  const legacy = !reset && !rt.calamitiesStarted;
+  const started = (rt.calamitiesStarted ??= {});
+  if (endlessCalamity('handBeneath') && !started.handBeneath) {
+    started.handBeneath = true;
+    const eligible = [
+      'oldFootsteps',
+      'deepCurrent',
+      'rootedStone',
+      'watcher',
+      'stolenGround',
+      'writtenAsh',
+    ].filter((id) => endlessBurdenRank(id) === 0);
+    if (rt.rooms <= 1) rt.handBurden ||= endlessWheelShuffle(eligible, 'hand|' + G.floor)[0];
   }
-  let index = 0;
-  for (const e of G.enemies)
-    if (!e.dead && !e.isBoss && !e.mechanism) endlessWheelMarkEnemy(e, index++);
+  if (endlessCalamity('shatteredSpoke') && !started.shatteredSpoke) {
+    started.shatteredSpoke = true;
+    if (!legacy || !Object.keys(rt.tempRanks).length)
+      endlessWheelTemporaryBurden(rt, 'spoke|' + G.floor, 1);
+  }
+  if (endlessCalamity('convergence') && !started.convergence) {
+    started.convergence = true;
+    const { burdens } = endlessWheelData();
+    const owned = ENDLESS_BURDENS.filter((b) => burdens[b.id] && burdens[b.id] < 3);
+    for (const b of endlessWheelShuffle(owned, 'converge|' + G.floor).slice(0, 2))
+      rt.tempRanks[b.id] = Math.max(rt.tempRanks[b.id] || 0, 1);
+  }
+  const stamp = [
+    'markedEmber',
+    'crownedBlood',
+    'sharedBreath',
+    'funeralPair',
+    'borrowedFaces',
+    'ashCollector',
+    'blackStandard',
+    'inheritedArmor',
+    'falseShapes',
+  ]
+    .map(endlessBurdenRank)
+    .join('');
+  if (rt.enemyMarks !== stamp) {
+    rt.enemyMarks = stamp;
+    rt.pair = 0;
+    let index = 0;
+    for (const e of G.enemies)
+      if (!e.dead && !e.isBoss && !e.mechanism) endlessWheelMarkEnemy(e, index++);
+  }
   if (endlessBurdenRank('gatekeeper') && !rt.gatekeeper) endlessWheelSpawnGatekeeper(rt);
   endlessWheelRefreshUI();
 }
@@ -1351,40 +1567,38 @@ function endlessWheelSpawnGatekeeper(rt) {
   const x = (room.x + 1.7) * TILE,
     y = (room.y + room.h * 0.5) * TILE,
     type = roster[Math.floor(endlessWheelRandom('gate|' + G.floor) * roster.length)],
-    e = spawnEnemy(type, x, y, true);
+    pos = safePosition(G.world, x, y, ETYPES[type].r);
+  if (!pos) return;
+  const e = spawnEnemy(type, pos.x, pos.y, true);
   e.aggro = false;
   e.wheelGatekeeper = true;
   e.max *= 1 + 0.3 * rank;
   e.hp = e.max;
   rt.gatekeeper = true;
-  for (let i = 1; i < rank; i++) {
-    const a = (i * TAU) / rank,
-      escort = spawnEnemy(
-        roster[(i + 2) % roster.length],
-        x + Math.cos(a) * 62,
-        y + Math.sin(a) * 62,
-        false
-      );
+  for (let i = 0; rank >= 2 && i < 2; i++) {
+    const kind = roster[(i + 2) % roster.length];
+    const spot = safePosition(G.world, x + 64, y + (i ? 64 : -64), ETYPES[kind].r);
+    if (!spot) continue;
+    const escort = spawnEnemy(kind, spot.x, spot.y, false);
     escort.aggro = false;
     escort.wheelEscort = true;
   }
 }
 function endlessWheelMarkEnemy(e, index) {
-  if (!e || e.wheelMarked) return;
+  if (!e) return;
   const key = 'enemy|' + G.floor + '|' + (e.uid || index),
     rankMarked = endlessBurdenRank('markedEmber'),
     rankCrown = endlessBurdenRank('crownedBlood'),
     rankPair = endlessBurdenRank('sharedBreath'),
     rankFuneral = endlessBurdenRank('funeralPair');
-  e.wheelMarked = true;
-  if (rankMarked && endlessWheelRandom(key + '|mark') < 0.07 * rankMarked) e.wheelQuarry = true;
+  if (rankMarked && index < Math.min(2, rankMarked)) e.wheelQuarry = true;
   if (rankCrown && index % Math.max(4, 9 - rankCrown) === 0) e.wheelCrown = true;
   if (
     endlessBurdenRank('borrowedFaces') &&
     endlessWheelRandom(key + '|face') < 0.05 * endlessBurdenRank('borrowedFaces')
   )
     e.wheelMimic = true;
-  if (endlessBurdenRank('ashCollector') && index === 1) {
+  if (endlessBurdenRank('ashCollector') && index === 1 && !e.wheelCollector) {
     e.wheelCollector = true;
     e.wheelStore = 0;
     e.max *= 1 + 0.18 * endlessBurdenRank('ashCollector');
@@ -1403,10 +1617,10 @@ function endlessWheelMarkEnemy(e, index) {
   )
     e.wheelFalse = true;
   const rt = endlessWheelRuntime();
-  if (rankPair && index % Math.max(4, 7 - rankPair) === 0) rt.pair = e.uid;
-  else if (rankPair && rt.pair) {
+  if (rankPair && !e.wheelLink && index % Math.max(4, 7 - rankPair) === 0) rt.pair = e.uid;
+  else if (rankPair && !e.wheelLink && rt.pair) {
     const other = G.enemies.find(function (o) {
-      return o.uid === rt.pair && !o.dead;
+      return o !== e && o.uid === rt.pair && !o.dead && !o.wheelLink;
     });
     if (other) {
       e.wheelLink = other.uid;
@@ -1414,11 +1628,13 @@ function endlessWheelMarkEnemy(e, index) {
     }
     rt.pair = 0;
   }
-  if (rankFuneral && index % Math.max(5, 8 - rankFuneral) === 1) e.wheelFuneral = 'waiting';
+  if (rankFuneral && !e.wheelFuneral && index % Math.max(5, 8 - rankFuneral) === 1)
+    e.wheelFuneral = 'waiting';
   else if (
     rankFuneral &&
+    !e.wheelFuneral &&
     G.enemies.some(function (o) {
-      return o.wheelFuneral === 'waiting' && !o.dead;
+      return o !== e && o.wheelFuneral === 'waiting' && !o.dead;
     })
   ) {
     const other = G.enemies.find(function (o) {
@@ -1490,6 +1706,7 @@ function endlessWheelHazard(type, options) {
       },
       options
     );
+  if (rt.handBurden && rt.firingBurden === rt.handBurden) h.fromHand = true;
   if (endlessBurdenRank('veiledIntent')) h.delay *= 1 - 0.12 * endlessBurdenRank('veiledIntent');
   rt.hazards.push(h);
   if (rt.hazards.length > 72) rt.hazards.splice(0, rt.hazards.length - 72);
@@ -1497,13 +1714,32 @@ function endlessWheelHazard(type, options) {
 }
 function endlessWheelQueue(time, type, data) {
   const rt = endlessWheelRuntime();
-  rt.events.push({ t: Math.max(0.05, time), type: type, data: data || {} });
+  const fromHand = Boolean(
+    data?.options?.fromHand || (rt.handBurden && rt.firingBurden === rt.handBurden)
+  );
+  rt.events.push({ t: Math.max(0.05, time), type: type, data: data || {}, fromHand });
   if (rt.events.length > 96) rt.events.splice(0, rt.events.length - 96);
 }
 function endlessWheelSpawnHunter(count) {
   const roster = LATE_ROSTERS?.[lateRegion(G.floor).key] || [],
     rooms = G.world?.rooms || [];
   if (!roster.length || !rooms.length) return;
+  const current = endlessWheelRoom()?.room;
+  const spots = current
+    ? [
+        [current.x + 1.7, current.y + 1.7],
+        [current.x + current.w - 1.7, current.y + 1.7],
+        [current.x + 1.7, current.y + current.h - 1.7],
+        [current.x + current.w - 1.7, current.y + current.h - 1.7],
+      ]
+        .map(([x, y]) => ({
+          x: x * TILE,
+          y: y * TILE,
+          distance: d2(x * TILE, y * TILE, G.player.x, G.player.y),
+        }))
+        .filter((point) => point.distance > 96 ** 2)
+        .sort((a, b) => b.distance - a.distance)
+    : [];
   const candidates = rooms.filter(function (r) {
     return d2(r.cx * TILE, r.cy * TILE, G.player.x, G.player.y) > 300 * 300;
   });
@@ -1518,10 +1754,11 @@ function endlessWheelSpawnHunter(count) {
             Math.max(1, candidates.length)
         ] || rooms[0],
       type = roster[(i + endlessWheelRuntime().step) % roster.length],
+      spot = spots[i] || { x: room.cx * TILE, y: room.cy * TILE },
       pos = safePosition(
         G.world,
-        room.cx * TILE + rand(-35, 35),
-        room.cy * TILE + rand(-35, 35),
+        spot.x + rand(-16, 16),
+        spot.y + rand(-16, 16),
         ETYPES[type]?.r || 12
       );
     if (pos) {
@@ -1558,6 +1795,7 @@ function endlessWheelFirePulse(id, rank) {
     rt = endlessWheelRuntime(),
     boss = G.bossActive && G.boss && !G.boss.dead,
     base = Math.atan2(p.y - b.cy, p.x - b.cx);
+  rt.firingBurden = id;
   if (id === 'longHunt') {
     endlessWheelSpawnHunter(Math.min(3, rank));
     fieldNote('The hunt has found this room.', 1.8);
@@ -1611,10 +1849,23 @@ function endlessWheelFirePulse(id, rank) {
       x: rt.lastX,
       y: rt.lastY,
       radius: 30 + rank * 9,
-      delay: 0.62,
+      delay: rank === 1 ? 0.62 : 0.45,
       life: 0.5,
       rank: rank,
     });
+    if (rank > 1)
+      for (let i = 0; i < 3; i++) {
+        const a = base + (i - 1) * 0.58;
+        endlessWheelHazard('dart', {
+          x: rt.lastX,
+          y: rt.lastY,
+          vx: Math.cos(a) * 165,
+          vy: Math.sin(a) * 165,
+          delay: 0.65,
+          life: 1.8,
+          rank,
+        });
+      }
     if (rank === 3)
       endlessWheelQueue(0.55, 'hazard', {
         type: 'sigil',
@@ -1726,6 +1977,19 @@ function endlessWheelFirePulse(id, rank) {
         life: 0.3,
         rank: rank,
       });
+      if (rank === 3 && i === rank + 1)
+        for (let j = 0; j < 4; j++) {
+          const a = (j * Math.PI) / 2;
+          endlessWheelHazard('dart', {
+            x,
+            y,
+            vx: Math.cos(a) * 195,
+            vy: Math.sin(a) * 195,
+            delay: 1.27,
+            life: 1.5,
+            rank,
+          });
+        }
     }
   } else if (id === 'bellDebt') {
     endlessWheelHazard('ring', {
@@ -1738,7 +2002,7 @@ function endlessWheelFirePulse(id, rank) {
       life: 1.45 - rank * 0.08,
       rank: rank,
     });
-    if (rank === 3)
+    if (rank > 1)
       endlessWheelQueue(1.6, 'hazard', {
         type: 'ring',
         options: {
@@ -1750,6 +2014,20 @@ function endlessWheelFirePulse(id, rank) {
           delay: 0.25,
           life: 1.1,
           rank: rank,
+        },
+      });
+    if (rank === 3)
+      endlessWheelQueue(2.95, 'hazard', {
+        type: 'ring',
+        options: {
+          x: b.cx,
+          y: b.cy,
+          radius: 20,
+          endRadius: Math.min(b.right - b.left, b.bottom - b.top) * 0.67,
+          width: 12,
+          delay: 0.37,
+          life: 1,
+          rank,
         },
       });
   } else if (id === 'doubleToll') {
@@ -1788,8 +2066,10 @@ function endlessWheelFirePulse(id, rank) {
       x: x,
       y: y,
       radius: 30 + rank * 5,
-      delay: 0.54,
-      life: 0.45,
+      delay: rank === 1 ? 0.62 : 0.48,
+      life: rank === 3 ? 0.75 : 0.45,
+      vx: rank === 3 ? Math.cos(base) * 90 : 0,
+      vy: rank === 3 ? Math.sin(base) * 90 : 0,
       rank: rank,
     });
     if (rank > 1)
@@ -1813,6 +2093,21 @@ function endlessWheelFirePulse(id, rank) {
         life: 0.46,
         rank: rank,
       });
+      if (rank === 3) {
+        const x = edge.x === b.left ? b.right : b.left;
+        const y = b.bottom;
+        const aim = Math.atan2(p.y + (p.y - b.cy) * 0.36 - y, p.x + (p.x - b.cx) * 0.36 - x);
+        endlessWheelHazard('line', {
+          x,
+          y,
+          angle: aim,
+          length: Math.hypot(b.right - b.left, b.bottom - b.top) * 1.9,
+          width: 10,
+          delay: 0.85,
+          life: 0.42,
+          rank,
+        });
+      }
     }
   } else if (id === 'guardianDue' && boss) {
     const a = arenaBounds();
@@ -1874,6 +2169,7 @@ function endlessWheelFirePulse(id, rank) {
     endlessWheelRandom('double|' + rt.step) < 0.12 * endlessBurdenRank('doubleToll')
   )
     endlessWheelQueue(1.25, 'pulse', { id: id, rank: Math.max(1, rank - 1) });
+  rt.firingBurden = null;
 }
 function endlessWheelPeriodic() {
   const rt = endlessWheelRuntime(),
@@ -1900,7 +2196,8 @@ function endlessWheelPeriodic() {
 }
 function endlessWheelProcessEvent(event) {
   const d = event.data || {};
-  if (event.type === 'hazard') endlessWheelHazard(d.type, d.options || {});
+  if (event.type === 'hazard')
+    endlessWheelHazard(d.type, { ...d.options, fromHand: event.fromHand });
   else if (event.type === 'pulse') endlessWheelFirePulse(d.id, d.rank);
   else if (event.type === 'hunter') endlessWheelSpawnHunter(d.count || 1);
   else if (event.type === 'brood') endlessWheelSpawnBrood(d.x, d.y, d.count || 2);
@@ -1908,12 +2205,13 @@ function endlessWheelProcessEvent(event) {
     const e = G.enemies.find(function (o) {
       return o.uid === d.uid;
     });
-    if (e && e.dead) {
-      e.dead = false;
-      e.hp = Math.max(1, e.max * (d.elite ? 0.42 : 0.3));
-      e.wheelReturned = true;
-      e.aggro = true;
-      burst(e.x, e.y, 18, '#b9dcff', 150, 0.7, 2.5, true);
+    const origin = e?.dead ? e : !e ? d : null;
+    if (origin?.type && ETYPES[origin.type]) {
+      const shade = spawnEnemy(origin.type, origin.x, origin.y, Boolean(d.elite));
+      shade.max = shade.hp = Math.max(1, shade.max * (d.elite ? 0.42 : 0.5));
+      shade.wheelReturned = true;
+      shade.aggro = true;
+      burst(shade.x, shade.y, 18, '#b9dcff', 150, 0.7, 2.5, true);
     }
   } else if (event.type === 'volley') {
     const e = G.enemies.find(function (o) {
@@ -1921,7 +2219,8 @@ function endlessWheelProcessEvent(event) {
     });
     if (e) {
       for (let i = 0; i < d.count; i++) {
-        const a = d.angle + (i - (d.count - 1) / 2) * 0.13;
+        const aim = d.track ? Math.atan2(G.player.y - e.y, G.player.x - e.x) : d.angle;
+        const a = aim + (i - (d.count - 1) / 2) * 0.13;
         G.ebul.push({
           x: e.x,
           y: e.y,
@@ -1982,7 +2281,7 @@ function endlessWheelTickHazards(dt) {
     const h = rt.hazards[i];
     h.age += dt;
     h.hit = Math.max(0, (h.hit || 0) - dt);
-    if ((h.type === 'hound' || h.type === 'dart') && h.age >= h.delay) {
+    if (h.vx !== undefined && h.vy !== undefined && h.age >= h.delay) {
       h.x += h.vx * dt;
       h.y += h.vy * dt;
     }
@@ -2034,11 +2333,15 @@ function endlessWheelRoomStep(dt) {
   if (now && now.index !== rt.room) {
     rt.room = now.index;
     rt.rooms++;
+    if (rt.rooms > 1 && rt.handBurden) {
+      delete rt.handBurden;
+      rt.hazards = rt.hazards.filter((h) => !h.fromHand);
+      rt.events = rt.events.filter((event) => !event.fromHand);
+    }
     rt.roomAge = 0;
-    rt.coda = false;
     rt.famineExpired = false;
     const long = endlessBurdenRank('longHunt');
-    if (long && rt.rooms % Math.max(2, 4 - long) === 0)
+    if (long && rt.rooms % (long === 1 ? 3 : 2) === 0)
       endlessWheelQueue(0.9, 'hunter', { count: Math.min(3, long) });
     if (endlessCalamity('weightSeven') && rt.rooms % 7 === 0) {
       const pool = ENDLESS_PERIODIC.filter(function (id) {
@@ -2046,8 +2349,8 @@ function endlessWheelRoomStep(dt) {
       });
       for (let i = 0; i < Math.min(3, pool.length); i++)
         endlessWheelQueue(0.6 + i * 1.15, 'pulse', {
-          id: pool[(rt.step + i * 3) % pool.length],
-          rank: endlessBurdenRank(pool[(rt.step + i * 3) % pool.length]),
+          id: pool[(rt.step + i) % pool.length],
+          rank: endlessBurdenRank(pool[(rt.step + i) % pool.length]),
         });
       fieldNote('The seventh room bears the whole weight.', 2.2);
     }
@@ -2055,15 +2358,18 @@ function endlessWheelRoomStep(dt) {
   rt.roomAge = (rt.roomAge || 0) + dt;
   if (
     rankClock &&
-    rt.roomAge > Math.max(13, 25 - rankClock * 4) &&
+    now &&
+    rt.roomAge >
+      Math.max(9, 25 - rankClock * 4 - (rankClock === 3 ? (rt.famineCount || 0) * 2 : 0)) &&
     !rt.famineExpired &&
     G.enemies.some(function (e) {
-      return !e.dead && !e.isBoss && d2(e.x, e.y, G.player.x, G.player.y) < 650 * 650;
+      return !e.dead && !e.isBoss && !e.mechanism && roomHasPoint(now.room, e.x, e.y);
     })
   ) {
     rt.famineExpired = true;
+    rt.famineCount = (rt.famineCount || 0) + 1;
     for (const e of G.enemies)
-      if (!e.dead && !e.isBoss) {
+      if (!e.dead && !e.isBoss && roomHasPoint(now.room, e.x, e.y)) {
         e.wheelFamine = true;
         if (!e.wheelFamineBase) {
           e.wheelFamineBase = e.spd;
@@ -2076,19 +2382,15 @@ function endlessWheelRoomStep(dt) {
 }
 function endlessWheelTickEnemies(dt) {
   const rt = endlessWheelRuntime(),
-    p = G.player,
-    blood = endlessBurdenRank('bloodScent'),
     currentBoss = !!(G.bossActive && G.boss && !G.boss.dead);
+  const collectorRank = endlessBurdenRank('ashCollector');
+  if (rt.fallenStandards)
+    rt.fallenStandards = rt.fallenStandards.filter((mark) => (mark.time -= dt) > 0);
   for (const e of G.enemies) {
     if (e.dead) continue;
     if (e.wheelQuarry) {
       e.aggro = true;
-      if (!e.wheelQuarryBase) e.wheelQuarryBase = e.spd;
-      e.spd = e.wheelQuarryBase * (1 + (blood && p.hp < p.maxHp * 0.5 ? 0.08 * blood : 0));
-    }
-    if (blood && p.hp < p.maxHp * 0.5) {
-      if (!e.wheelBloodBase) e.wheelBloodBase = e.spd;
-      e.spd = Math.max(e.spd, e.wheelBloodBase * (1 + 0.06 * blood));
+      e.wheelQuarryHaste = Math.max(0, (e.wheelQuarryHaste || 0) - dt);
     }
     if (e.wheelStandard) {
       for (const o of G.enemies)
@@ -2100,18 +2402,20 @@ function endlessWheelTickEnemies(dt) {
           o.hitT = Math.max(o.hitT || 0, 0.02);
         }
     }
-    if (e.wheelCollector && G.picks.length) {
+    if (collectorRank && e.wheelCollector && G.picks.length) {
       const nearest = G.picks.reduce(function (a, o) {
+        if (!['xp', 'ess'].includes(o.kind) && collectorRank < 2) return a;
         return !a || d2(o.x, o.y, e.x, e.y) < d2(a.x, a.y, e.x, e.y) ? o : a;
       }, null);
       if (nearest) {
         const d = Math.sqrt(d2(nearest.x, nearest.y, e.x, e.y)) || 1;
-        nearest.x += ((e.x - nearest.x) / d) * 90 * dt;
-        nearest.y += ((e.y - nearest.y) / d) * 90 * dt;
+        const pull = Math.min(d, (66 + 24 * collectorRank) * dt);
+        nearest.x += ((e.x - nearest.x) / d) * pull;
+        nearest.y += ((e.y - nearest.y) / d) * pull;
         if (d < e.r + 10) {
-          e.wheelStore += nearest.val || 1;
-          e.max *= 1.008;
-          e.hp = Math.min(e.max, e.hp + e.max * 0.012);
+          e.wheelCargo ??= {};
+          e.wheelCargo[nearest.kind] = (e.wheelCargo[nearest.kind] || 0) + (nearest.val || 1);
+          if (collectorRank === 3) e.hp = Math.min(e.max, e.hp + e.max * 0.022);
           G.picks.splice(G.picks.indexOf(nearest), 1);
         }
       }
@@ -2120,16 +2424,14 @@ function endlessWheelTickEnemies(dt) {
   if (currentBoss && !rt.bossStarted) {
     rt.bossStarted = true;
     if (endlessCalamity('guardianChoice')) {
-      const owned = ENDLESS_BURDENS.filter(function (b) {
-        return (endlessWheelData().burdens[b.id] || 0) > 0;
-      });
+      const owned = ENDLESS_BURDENS.filter(
+        (b) => (endlessWheelData().burdens[b.id] || 0) > 0 && endlessBurdenRank(b.id) < 3
+      );
       if (owned.length) {
         const choice =
           owned[Math.floor(endlessWheelRandom('guardian-choice|' + G.floor) * owned.length)];
-        rt.tempRanks[choice.id] = Math.max(
-          rt.tempRanks[choice.id] || 0,
-          3 - (endlessWheelData().burdens[choice.id] || 0)
-        );
+        rt.guardianBurden = choice.id;
+        endlessWheelPrepareFloor(false);
         fieldNote('The Guardian chose ' + choice.name + '.', 2.4);
       }
     }
@@ -2146,6 +2448,7 @@ function endlessWheelTickEnemies(dt) {
         rank: 3,
         turn: 0.62,
         arms: 2,
+        guardianOnly: true,
         damage: endlessWheelDamage(3, 1.15),
       });
     }
@@ -2163,8 +2466,42 @@ function endlessWheelTickEnemies(dt) {
     rt.thornsReturned = true;
     endlessWheelSpawnThorns();
   }
-  if (!currentBoss && endlessWheelLastBoss) rt.bossStarted = false;
-  endlessWheelLastBoss = currentBoss;
+  const due = endlessBurdenRank('guardianDue');
+  if (currentBoss && due) {
+    rt.guardianDueClock = (rt.guardianDueClock ?? 4.5) - dt;
+    if (rt.guardianDueClock <= 0) {
+      endlessWheelFirePulse('guardianDue', due);
+      rt.guardianDueClock = G.boss.hp < G.boss.max * 0.5 && due === 3 ? 4.5 : 11 - due * 1.4;
+    }
+  }
+  const rhythm = endlessBurdenRank('brokenRhythm');
+  if (rhythm === 3) {
+    const rushed = endlessRhythmRushed(rhythm);
+    if (rt.rhythmRushed !== undefined && rushed !== rt.rhythmRushed) {
+      const nearby = G.enemies
+        .filter(
+          (e) =>
+            !e.dead && !e.isBoss && !e.mechanism && d2(e.x, e.y, G.player.x, G.player.y) < 380 ** 2
+        )
+        .slice(0, 3);
+      for (const e of nearby)
+        endlessWheelHazard('ring', {
+          x: e.x,
+          y: e.y,
+          delay: 0.38,
+          life: 0.62,
+          endRadius: 82,
+          rank: 3,
+        });
+    }
+    rt.rhythmRushed = rushed;
+  }
+  if (!currentBoss && rt.bossStarted) {
+    rt.bossStarted = false;
+    delete rt.guardianBurden;
+    rt.hazards = rt.hazards.filter((h) => !h.guardianOnly && h.type !== 'rotor');
+    delete rt.guardianDueClock;
+  }
 }
 function endlessWheelSpawnThorns() {
   const rank = endlessBurdenRank('crownThorns'),
@@ -2189,6 +2526,8 @@ function endlessWheelTick(dt) {
   const rt = endlessWheelRuntime();
   const moved = Math.hypot(G.player.x - rt.lastX, G.player.y - rt.lastY);
   rt.still = moved < 0.8 ? rt.still + dt : 0;
+  if (!rt.still) rt.nextRoots = rt.nextWatcher = 0;
+  endlessWheelRoomStep(dt);
   const dashing = G.player.dashT > 0;
   if (dashing && !rt.lastDash) {
     rt.dash++;
@@ -2198,7 +2537,7 @@ function endlessWheelTick(dt) {
         G.player.vigilVY || G.player.y - rt.lastY,
         G.player.vigilVX || G.player.x - rt.lastX
       );
-      endlessWheelQueue(0.48, 'hazard', {
+      endlessWheelQueue(0.57 - rank * 0.09, 'hazard', {
         type: 'line',
         options: {
           x: G.player.x,
@@ -2209,6 +2548,7 @@ function endlessWheelTick(dt) {
           delay: 0.25,
           life: 0.32,
           rank: rank,
+          fromHand: rt.handBurden === 'oldFootsteps',
         },
       });
       if (rank === 3 && rt.dash % 3 === 0)
@@ -2223,11 +2563,12 @@ function endlessWheelTick(dt) {
             delay: 0.24,
             life: 0.34,
             rank: rank,
+            fromHand: rt.handBurden === 'oldFootsteps',
           },
         });
     }
     if (endlessBurdenRank('markedEmber') === 3)
-      for (const e of G.enemies) if (!e.dead && e.wheelQuarry) e.spd *= 1.025;
+      for (const e of G.enemies) if (!e.dead && e.wheelQuarry) e.wheelQuarryHaste = 2.2;
   }
   rt.lastDash = dashing;
   rt.clock -= dt;
@@ -2242,7 +2583,6 @@ function endlessWheelTick(dt) {
   }
   endlessWheelTickHazards(dt);
   endlessWheelTickProjectiles(dt);
-  endlessWheelRoomStep(dt);
   endlessWheelTickEnemies(dt);
   const current = endlessWheelRoom(),
     currentRoom = current?.index ?? -1,
@@ -2255,13 +2595,15 @@ function endlessWheelTick(dt) {
       if (!e.dead && !e.isBoss)
         moveEnt(G.world, e, Math.cos(a) * force * 0.3, Math.sin(a) * force * 0.3);
   }
-  if (endlessBurdenRank('rootedStone') && rt.still > 1.2 && rt.clock > 2.2) {
-    endlessWheelFirePulse('rootedStone', endlessBurdenRank('rootedStone'));
-    rt.still = 0;
+  const roots = endlessBurdenRank('rootedStone'),
+    watcher = endlessBurdenRank('watcher');
+  if (roots && rt.still > Math.max(rt.nextRoots || 0, 1.5 - roots * 0.2) && rt.clock > 2.2) {
+    endlessWheelFirePulse('rootedStone', roots);
+    rt.nextRoots = rt.still + 2.4;
   }
-  if (endlessBurdenRank('watcher') && rt.still > 1.65 && rt.clock > 1.8) {
-    endlessWheelFirePulse('watcher', endlessBurdenRank('watcher'));
-    rt.still = 0;
+  if (watcher && rt.still > Math.max(rt.nextWatcher || 0, 2 - watcher * 0.23) && rt.clock > 1.8) {
+    endlessWheelFirePulse('watcher', watcher);
+    rt.nextWatcher = rt.still + 2.6;
   }
   rt.lastX = G.player.x;
   rt.lastY = G.player.y;
@@ -2275,6 +2617,7 @@ function endlessWheelRegisterShots(e, start) {
     moment = endlessBurdenRank('borrowedMoment'),
     late = endlessBurdenRank('lateChime'),
     seventh = endlessBurdenRank('seventhBeat');
+  if (!shots.length) return;
   rt.shot++;
   if (moment && rt.shot % Math.max(2, 5 - moment) === 0)
     for (const b of shots) b.wheelFreeze = 0.32 + moment * 0.14;
@@ -2282,13 +2625,15 @@ function endlessWheelRegisterShots(e, start) {
     for (const b of shots.slice(0, 4)) {
       const speed = Math.hypot(b.vx, b.vy),
         angle = Math.atan2(b.vy, b.vx);
-      endlessWheelQueue(0.55, 'volley', {
+      const data = {
         uid: e.uid,
         count: 1,
-        angle: angle + (shadow === 3 ? Math.PI : 0),
+        angle,
         speed: speed * 0.92,
         damage: b.dmg * 0.7,
-      });
+      };
+      endlessWheelQueue(0.55, 'volley', data);
+      if (shadow === 3) endlessWheelQueue(0.85, 'volley', { ...data, angle: angle + Math.PI });
     }
   if (late && rt.shot % Math.max(2, 6 - late) === 0 && shots[0])
     endlessWheelQueue(0.7, 'volley', {
@@ -2297,6 +2642,7 @@ function endlessWheelRegisterShots(e, start) {
       angle: Math.atan2(G.player.y - e.y, G.player.x - e.x),
       speed: Math.hypot(shots[0].vx, shots[0].vy) * (1 + late * 0.06),
       damage: shots[0].dmg * 0.65,
+      track: late === 3,
     });
   if (seventh && rt.shot % 7 === 0) {
     const count = seventh === 1 ? 1 : seventh === 2 ? 3 : 8,
@@ -2350,11 +2696,12 @@ function endlessWheelOnHeal(amount) {
   endlessWheelHealGuard = false;
 }
 function endlessWheelReleaseStored(e) {
-  if (!e.wheelStore) return;
-  const count = Math.min(14, Math.max(2, Math.ceil(e.wheelStore / 6))),
-    each = Math.max(1, Math.ceil(e.wheelStore / count));
-  for (let i = 0; i < count; i++)
-    spawnPick(i % 4 === 0 ? 'ess' : 'xp', e.x + rand(-18, 18), e.y + rand(-18, 18), each);
+  const cargo = { ...e.wheelCargo };
+  if (e.wheelStore) cargo.xp = (cargo.xp || 0) + e.wheelStore;
+  for (const [kind, amount] of Object.entries(cargo))
+    if (amount > 0) spawnPick(kind, e.x + rand(-18, 18), e.y + rand(-18, 18), amount);
+  delete e.wheelCargo;
+  delete e.wheelStore;
 }
 function endlessWheelAfterDeath(e) {
   if (!endlessWheelActive() || !e?.dead) return;
@@ -2364,8 +2711,11 @@ function endlessWheelAfterDeath(e) {
     brood = endlessBurdenRank('broodLaw'),
     final = endlessBurdenRank('finalMeasure');
   endlessWheelReleaseStored(e);
-  if (grave && (e.elite || grave === 3 || endlessWheelRandom('grave|' + e.uid) < 0.18 * grave)) {
-    const n = 5 + grave * 3;
+  if (
+    grave &&
+    (e.elite || grave === 3 || (grave === 2 && endlessWheelRandom('grave|' + e.uid) < 0.36))
+  ) {
+    const n = 5 + grave * 3 + (grave === 3 ? (rt.grave || 0) % 4 : 0);
     for (let i = 0; i < n; i++) {
       const a = (i * TAU) / n;
       G.ebul.push({
@@ -2386,11 +2736,17 @@ function endlessWheelAfterDeath(e) {
     !e.isBoss &&
     !e.mechanism &&
     !e.wheelReturned &&
-    rt.revived < unfinished + (unfinished === 3 ? 1 : 0) &&
-    ((unfinished === 3 && e.elite) || !e.elite)
+    (e.elite ? unfinished === 3 && !rt.eliteReturned : rt.revived < (unfinished === 1 ? 1 : 3))
   ) {
-    rt.revived++;
-    endlessWheelQueue(1.4, 'resurrect', { uid: e.uid, elite: e.elite });
+    if (e.elite) rt.eliteReturned = true;
+    else rt.revived++;
+    endlessWheelQueue(1.4, 'resurrect', {
+      uid: e.uid,
+      elite: e.elite,
+      x: e.x,
+      y: e.y,
+      type: e.type,
+    });
   }
   if (
     brood &&
@@ -2399,8 +2755,8 @@ function endlessWheelAfterDeath(e) {
     !e.wheelBrood &&
     endlessWheelRandom('brood|' + e.uid) < 0.13 * brood
   )
-    endlessWheelQueue(0.7, 'brood', { x: e.x, y: e.y, count: 1 + brood });
-  if (e.wheelCrown) {
+    endlessWheelQueue(0.85 - brood * 0.14, 'brood', { x: e.x, y: e.y, count: 1 + brood });
+  if (e.wheelCrown && endlessBurdenRank('crownedBlood') >= 2) {
     const next = G.enemies
       .filter(function (o) {
         return !o.dead && !o.isBoss && !o.mechanism;
@@ -2409,6 +2765,10 @@ function endlessWheelAfterDeath(e) {
         return d2(a.x, a.y, e.x, e.y) - d2(b.x, b.y, e.x, e.y);
       })[0];
     if (next) next.wheelCrown = true;
+  }
+  if (e.wheelStandard && endlessBurdenRank('blackStandard') === 3) {
+    rt.fallenStandards ??= [];
+    rt.fallenStandards.push({ x: e.x, y: e.y, time: 5 });
   }
   if (e.wheelArmor) {
     const next = G.enemies.find(function (o) {
@@ -2420,16 +2780,29 @@ function endlessWheelAfterDeath(e) {
     const mate = G.enemies.find(function (o) {
       return o.uid === e.wheelFuneral && !o.dead;
     });
-    if (mate) {
-      mate.spd *= 1 + 0.12 * endlessBurdenRank('funeralPair');
-      mate.dmg *= 1 + 0.1 * endlessBurdenRank('funeralPair');
+    const rank = endlessBurdenRank('funeralPair');
+    if (mate && rank) {
+      mate.spd *= 1 + 0.12 * rank;
+      mate.dmg *= 1 + 0.1 * rank;
       mate.wheelMourning = true;
-      if (endlessBurdenRank('funeralPair') === 3)
-        endlessWheelQueue(1, 'brood', { x: e.x, y: e.y, count: 1 });
+      if (rank === 3 && !e.wheelReturned && !mate.wheelReturned)
+        endlessWheelQueue(1, 'resurrect', { uid: e.uid, type: e.type, x: e.x, y: e.y });
     }
   }
+  if (e.wheelLink && endlessBurdenRank('sharedBreath') === 3) {
+    const next = G.enemies.find(
+      (other) =>
+        !other.dead &&
+        other.wheelLink &&
+        other.uid !== e.wheelLink &&
+        G.enemies.some((mate) => mate.uid === other.wheelLink && !mate.dead)
+    );
+    if (next) next.hp = Math.min(next.max, next.hp + next.max * 0.15);
+  }
+  const room = G.world?.rooms?.find((r) => roomHasPoint(r, e.x, e.y));
+  if (!room || e.isBoss || e.mechanism) return;
   const ordinary = G.enemies.filter(function (o) {
-    return !o.dead && !o.isBoss && !o.mechanism;
+    return !o.dead && !o.isBoss && !o.mechanism && roomHasPoint(room, o.x, o.y);
   });
   if (ordinary.length === 1 && endlessBurdenRank('lastWitness')) {
     const last = ordinary[0],
@@ -2437,20 +2810,26 @@ function endlessWheelAfterDeath(e) {
     if (!last.wheelWitness) {
       last.wheelWitness = true;
       last.max *= 1 + 0.22 * rank;
-      last.hp = Math.min(last.max, last.hp + last.max * 0.22 * rank);
+      if (rank > 1) last.hp = Math.min(last.max, last.hp + last.max * 0.22 * rank);
       last.spd *= 1 + 0.08 * rank;
       last.dmg *= 1 + 0.1 * rank;
       fieldNote('The last witness remains.', 1.5);
     }
   }
-  if (!ordinary.length && final && !rt.coda) {
-    rt.coda = true;
-    const b = endlessWheelBounds();
+  const roomIndex = G.world.rooms.indexOf(room);
+  const coda = (rt.codaRooms ??= {});
+  if (!ordinary.length && final && !coda[roomIndex]) {
+    coda[roomIndex] = true;
+    const b = {
+      cx: (room.x + room.w / 2) * TILE,
+      cy: (room.y + room.h / 2) * TILE,
+      width: Math.max(room.w, room.h) * TILE,
+    };
     endlessWheelHazard('ring', {
       x: b.cx,
       y: b.cy,
       radius: 12,
-      endRadius: Math.max(b.right - b.left, b.bottom - b.top) * 0.7,
+      endRadius: b.width * 0.7,
       width: 8 + final,
       delay: 0.55,
       life: 1.2,
@@ -2462,7 +2841,7 @@ function endlessWheelAfterDeath(e) {
         options: {
           x: b.cx,
           y: b.cy,
-          radius: Math.max(b.right - b.left, b.bottom - b.top) * 0.7,
+          radius: b.width * 0.7,
           endRadius: 10,
           width: 9,
           delay: 0.2,
@@ -2470,6 +2849,7 @@ function endlessWheelAfterDeath(e) {
           rank: final,
         },
       });
+    if (final === 3) endlessWheelQueue(2, 'hunter', { count: 1 });
   }
 }
 function endlessWheelDrawLinks(ctx) {
@@ -2573,12 +2953,13 @@ function endlessWheelDrawMarks(ctx) {
 function endlessWheelDrawHazards(ctx) {
   if (!endlessWheelActive()) return;
   const rt = endlessWheelRuntime();
+  const veiled = endlessBurdenRank('veiledIntent') === 3;
   for (const h of rt.hazards) {
     const active = h.age >= h.delay,
       q = active
         ? clamp((h.age - h.delay) / Math.max(0.01, h.life), 0, 1)
         : clamp(h.age / Math.max(0.01, h.delay), 0, 1),
-      alpha = active ? 0.72 : 0.13 + 0.2 * q;
+      alpha = active ? 0.72 : (0.13 + 0.2 * q) * (veiled && q < 0.5 ? 0.62 : 1);
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.strokeStyle = active ? '#ef7b4a' : '#c7a17c';
@@ -2651,20 +3032,33 @@ function endlessWheelScreen(ctx) {
   const dark = endlessBurdenRank('gatheringDark'),
     moon = endlessBurdenRank('moonlessRoom'),
     hoard = endlessBurdenRank('hoardedLight'),
-    room = endlessWheelRoom(),
-    moonlit =
-      moon &&
-      room &&
-      endlessWheelHash('moon|' + G.floor + '|' + room.index) % Math.max(1, 5 - moon) === 0,
-    collector = G.enemies.some(function (e) {
-      return !e.dead && e.wheelCollector && e.wheelStore > 0;
-    });
-  let opacity = dark * 0.065 + (moonlit ? 0.2 : 0) + (hoard && collector ? 0.08 * hoard : 0);
+    room = moon ? endlessWheelRoom() : null;
+  const rt = endlessWheelRuntime();
+  if (moon && rt.moonRank !== moon) {
+    rt.moonRank = moon;
+    const rooms = G.world.rooms.flatMap((r, index) =>
+      index > 0 && r !== G.world.exit ? [index] : []
+    );
+    rt.moonRooms = endlessWheelShuffle(rooms, 'moon|' + G.floor).slice(0, moon);
+  }
+  const moonlit = moon && room && rt.moonRooms?.includes(room.index);
+  const nearbyPicks = hoard
+    ? G.picks.some((o) => d2(o.x, o.y, G.player.x, G.player.y) < 460 ** 2)
+    : false;
+  const collector =
+    hoard > 1 &&
+    G.enemies.some(
+      (e) => !e.dead && e.wheelCollector && (e.wheelStore || Object.keys(e.wheelCargo || {}).length)
+    );
+  let opacity = dark * 0.08 + (moonlit ? 0.23 : 0) + (nearbyPicks || collector ? 0.1 * hoard : 0);
   if (G.bossActive) opacity *= 0.7;
   if (opacity <= 0.01) return;
   const x = G.player.x - G.cam.x,
     y = G.player.y - G.cam.y,
-    radius = Math.max(125, 300 - dark * 30 - (moonlit ? 55 : 0));
+    radius = Math.max(
+      125,
+      305 - dark * 37 - (moonlit ? 55 : 0) + (dark === 3 && G.player.meleeHitT > 0 ? 58 : 0)
+    );
   ctx.save();
   ctx.setTransform(G.dpr, 0, 0, G.dpr, 0, 0);
   const g = ctx.createRadialGradient(x, y, radius * 0.42, x, y, radius);
@@ -2677,7 +3071,13 @@ function endlessWheelScreen(ctx) {
 
 const endlessWheelSetup = setupFloor;
 setupFloor = function (f) {
-  const out = endlessWheelSetup(f);
+  let out;
+  endlessWheelBuildingFloor = true;
+  try {
+    out = endlessWheelSetup(f);
+  } finally {
+    endlessWheelBuildingFloor = false;
+  }
   if (G.run?.infinite && f > 50) {
     endlessWheelPrepareFloor(true);
     if ((f - 51) % 5 === 0) endlessWheelOffer(f);
@@ -2688,7 +3088,7 @@ const endlessWheelEnter = enterInfinite;
 enterInfinite = function () {
   const out = endlessWheelEnter();
   if (G.run?.infinite) {
-    endlessWheelPrepareFloor(true);
+    endlessWheelPrepareFloor(false);
     endlessWheelOffer(51);
   }
   return out;
@@ -2706,7 +3106,7 @@ resumeRun = function () {
 const endlessWheelSpawn = spawnEnemy;
 spawnEnemy = function (type, x, y, elite) {
   const e = endlessWheelSpawn(type, x, y, elite);
-  if (endlessWheelActive() && e && !e.isBoss && !e.mechanism)
+  if (endlessWheelActive() && !endlessWheelBuildingFloor && e && !e.isBoss && !e.mechanism)
     endlessWheelMarkEnemy(e, G.enemies.length - 1);
   return e;
 };
@@ -2735,18 +3135,25 @@ damageEnemy = function (e, dmg, ang, crit, kb, kind) {
       })
     )
       dmg *= endlessBurdenRank('crownThorns') === 3 ? 0.08 : 0.48;
-    const standard = G.enemies.some(function (o) {
-      return (
-        !o.dead &&
-        o.wheelStandard &&
-        d2(o.x, o.y, e.x, e.y) < Math.pow(150 + endlessBurdenRank('blackStandard') * 35, 2)
-      );
-    });
-    if (standard) dmg *= 1 - 0.08 * endlessBurdenRank('blackStandard');
-    if (e.wheelFalse && !e.wheelFalseWoke && endlessBurdenRank('falseShapes') === 3) {
+    const banner = endlessBurdenRank('blackStandard');
+    if (banner && endlessStandardNear(e, banner)) dmg *= 1 - 0.08 * banner;
+    if (
+      e.isBoss &&
+      endlessBurdenRank('finalAudience') === 3 &&
+      G.enemies.filter((other) => !other.dead && other.wheelAudience).length === 1
+    )
+      dmg *= 0.77;
+    const rt = endlessWheelRuntime();
+    rt.falseRooms ??= {};
+    const roomIndex =
+      e.wheelFalse && endlessBurdenRank('falseShapes') === 3
+        ? G.world.rooms.findIndex((room) => roomHasPoint(room, e.x, e.y))
+        : -1;
+    if (roomIndex >= 0 && !e.wheelFalseDouble && !rt.falseRooms[roomIndex]) {
       e.wheelFalseWoke = true;
       const pos = safePosition(G.world, e.x + rand(-35, 35), e.y + rand(-35, 35), e.r);
       if (pos) {
+        rt.falseRooms[roomIndex] = true;
         const double = spawnEnemy(e.type, pos.x, pos.y, false);
         double.aggro = true;
         double.wheelFalseDouble = true;
@@ -2762,9 +3169,9 @@ damageEnemy = function (e, dmg, ang, crit, kb, kind) {
     endlessWheelActive() &&
     !endlessWheelDamageLink &&
     e &&
-    !e.dead &&
     before > e.hp &&
-    e.wheelLink
+    e.wheelLink &&
+    endlessBurdenRank('sharedBreath')
   ) {
     const mate = G.enemies.find(function (o) {
       return o.uid === e.wheelLink && !o.dead;
@@ -2824,9 +3231,10 @@ useRestingFlame = function (o) {
     rank > 1 ||
     endlessWheelHash('flame|' + G.floor + '|' + Math.round(o.x) + '|' + Math.round(o.y)) % 2 === 0;
   if (!chosen) return endlessWheelFlame(o);
-  const living = G.enemies.some(function (e) {
-    return !e.dead && e.wheelFlameKeeper;
-  });
+  const origin = o.x + ':' + o.y;
+  const living = G.enemies.some(
+    (e) => !e.dead && (e.wheelFlameKeeper === origin || e.wheelFlameKeeper === true)
+  );
   if (o.wheelTrial === 'pending' && living) {
     fieldNote('The Hollow Flame is still guarded.', 1.8);
     return;
@@ -2851,7 +3259,7 @@ useRestingFlame = function (o) {
     if (pos) {
       const e = spawnEnemy(type, pos.x, pos.y, true);
       e.aggro = true;
-      e.wheelFlameKeeper = true;
+      e.wheelFlameKeeper = origin;
     }
   }
   fieldNote('The flame asks for proof.', 2);
@@ -2863,18 +3271,26 @@ updatePicks = function (dt) {
   if (endlessWheelActive()) {
     const rank = endlessBurdenRank('witheringHarvest'),
       ttl = Math.max(7, 17 - rank * 3);
-    for (let i = G.picks.length - 1; i >= 0; i--) {
+    for (let i = G.picks.length - 1; rank && i >= 0; i--) {
       const o = G.picks[i];
       o.wheelAge = (o.wheelAge || 0) + dt;
-      if (rank && o.wheelAge > ttl) {
-        const enemy = G.enemies
-          .filter(function (e) {
-            return !e.dead && !e.isBoss;
-          })
-          .sort(function (a, b) {
-            return d2(a.x, a.y, o.x, o.y) - d2(b.x, b.y, o.x, o.y);
-          })[0];
-        if (enemy && d2(enemy.x, enemy.y, o.x, o.y) < 260 * 260) {
+      let enemy = null;
+      let distance = 260 ** 2;
+      if (rank > 1 && o.wheelAge > ttl / 2)
+        for (const e of G.enemies) {
+          if (e.dead || e.isBoss || e.mechanism) continue;
+          const near = d2(e.x, e.y, o.x, o.y);
+          if (near >= distance) continue;
+          distance = near;
+          enemy = e;
+        }
+      if (enemy) {
+        const pull = Math.min(1, (65 * dt) / Math.max(1, Math.sqrt(distance)));
+        o.x += (enemy.x - o.x) * pull;
+        o.y += (enemy.y - o.y) * pull;
+      }
+      if (o.wheelAge > ttl) {
+        if (rank === 3 && enemy) {
           enemy.hp = Math.min(enemy.max, enemy.hp + enemy.max * 0.04 * rank);
           enemy.dmg *= 1 + 0.008 * rank;
         }
@@ -2885,24 +3301,38 @@ updatePicks = function (dt) {
   return endlessWheelPicks(dt);
 };
 const endlessWheelLateAI = lateEnemyAI;
+function endlessRhythmRushed(rank) {
+  return G.run.t % (5 - rank * 0.25) < 1.45 + rank * 0.42;
+}
+function endlessStandardNear(e, rank) {
+  const range = (150 + rank * 35) ** 2;
+  return (
+    G.enemies.some((o) => !o.dead && o.wheelStandard && d2(o.x, o.y, e.x, e.y) < range) ||
+    endlessWheelRuntime().fallenStandards?.some((o) => d2(o.x, o.y, e.x, e.y) < range)
+  );
+}
 lateEnemyAI = function (e, dt, d, dx, dy) {
-  const rank = endlessWheelActive() ? endlessBurdenRank('brokenRhythm') : 0,
-    phase = rank ? Math.sin(G.tAll * (1.15 + rank * 0.12)) > 0 : 0;
-  let factor = rank ? (phase ? 1 + 0.09 * rank : Math.max(0.72, 1 - 0.08 * rank)) : 1;
-  if (endlessWheelActive()) {
-    const crown = G.enemies.some(function (o) {
-        return !o.dead && o.wheelCrown && d2(o.x, o.y, e.x, e.y) < 190 * 190;
-      }),
-      standard = G.enemies.some(function (o) {
-        return (
-          !o.dead &&
-          o.wheelStandard &&
-          d2(o.x, o.y, e.x, e.y) < Math.pow(150 + endlessBurdenRank('blackStandard') * 35, 2)
-        );
-      });
-    if (crown) factor *= 1 + 0.04 * endlessBurdenRank('crownedBlood');
-    if (standard) factor *= 1 + 0.035 * endlessBurdenRank('blackStandard');
-  }
+  if (!endlessWheelActive()) return endlessWheelLateAI(e, dt, d, dx, dy);
+  const rhythm = endlessBurdenRank('brokenRhythm'),
+    crown = endlessBurdenRank('crownedBlood');
+  const standard = endlessBurdenRank('blackStandard'),
+    blood = endlessBurdenRank('bloodScent');
+  let factor = rhythm
+    ? endlessRhythmRushed(rhythm)
+      ? 1 + 0.09 * rhythm
+      : Math.max(0.72, 1 - 0.08 * rhythm)
+    : 1;
+  if (crown && G.enemies.some((o) => !o.dead && o.wheelCrown && d2(o.x, o.y, e.x, e.y) < 190 ** 2))
+    factor *= 1 + 0.04 * crown;
+  if (standard && endlessStandardNear(e, standard)) factor *= 1 + 0.035 * standard;
+  if (blood && G.player.hp < G.player.maxHp * (blood === 1 ? 0.7 : 0.5)) factor *= 1 + 0.07 * blood;
+  if (e.wheelQuarryHaste > 0) factor *= 1.22;
+  if (
+    e.wheelCollector &&
+    endlessBurdenRank('ashCollector') === 3 &&
+    Object.keys(e.wheelCargo || {}).length
+  )
+    factor *= 1.13;
   return endlessWheelLateAI(e, dt * factor, d, dx, dy);
 };
 const endlessWheelBeforeUpdate = hollowBeforeUpdate;
@@ -3034,10 +3464,3 @@ validateCheckpoint = function (r) {
   }
   return r;
 };
-window.addEventListener('keydown', function (event) {
-  if (!T('endlessWheel')?.classList.contains('open') || event.repeat) return;
-  if (event.code === 'Enter' || event.code === 'Space') {
-    event.preventDefault();
-    endlessWheelAction();
-  }
-});
