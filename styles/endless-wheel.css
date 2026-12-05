@@ -337,7 +337,7 @@
 .burden-card {
   --burden-tone: #d5a972;
   display: grid;
-  grid-template-columns: 42px minmax(0, 1fr);
+  grid-template-columns: 46px minmax(0, 1fr);
   gap: 10px;
   padding: 15px 12px;
   border: 1px solid #52392e;
@@ -353,13 +353,38 @@
 .burden-card .sigil {
   display: grid;
   place-items: center;
+  position: relative;
   aspect-ratio: 1;
   align-self: start;
   color: var(--burden-tone);
+  border: 1px solid color-mix(in srgb, var(--burden-tone) 58%, #26160f);
+  background: radial-gradient(ellipse at 37% 25%, #39262b, #171015 75%);
+  box-shadow:
+    inset 0 0 0 2px #20161b,
+    0 2px #100c0e;
+}
+.weight-icon {
+  display: block;
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
+}
+.burden-card .weight-icon {
+  margin: -3px 2px 0 0;
+}
+.weight-engraving {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  background: #1c1317;
   border: 1px solid color-mix(in srgb, var(--burden-tone) 60%, #26160f);
-  background: #1a1113;
   font:
-    24px Georgia,
+    10px/1 'Segoe UI Symbol',
+    Georgia,
     serif;
 }
 .burden-card small {
@@ -397,14 +422,14 @@
 #endlessWeightButton {
   display: none;
   align-self: flex-end;
-  grid-template-columns: 17px auto 28px;
+  grid-template-columns: 20px auto minmax(28px, auto);
   align-items: center;
   gap: 6px;
-  padding: 4px 5px 4px 7px;
+  padding: 4px 5px 4px 6px;
   min-height: 31px;
   border: 1px solid #a2724c;
   background: linear-gradient(119deg, #3f281c, #171014 76%);
-  color: #f9dfbb;
+  color: #fff0d4;
   box-shadow:
     inset 0 0 0 2px #291921,
     0 4px 12px #0008;
@@ -430,36 +455,16 @@
 #endlessWeightBadge {
   min-width: 26px;
   padding: 4px 2px;
-  color: #ffe1b4;
-  background: #6b3b27;
-  border: 1px solid #93583a;
+  color: #fff1d3;
+  background: #573322;
+  border: 1px solid #b1764b;
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
-.weight-stack {
-  width: 16px;
-  height: 16px;
-  display: block;
-  position: relative;
-}
-.weight-stack::before,
-.weight-stack::after {
-  content: '';
-  position: absolute;
-  background: #c9925f;
-  border-top: 2px solid #f1cb9e;
-  box-shadow: 1px 2px #27191a;
-  height: 4px;
-}
-.weight-stack::before {
-  left: 4px;
-  right: 4px;
-  top: 2px;
-}
-.weight-stack::after {
-  left: 1px;
-  right: 1px;
-  top: 9px;
+#endlessWeightButton .weight-icon {
+  width: 20px;
+  height: 20px;
+  filter: drop-shadow(0 1px #130a0c);
 }
 .endless-weight-pause {
   display: none;

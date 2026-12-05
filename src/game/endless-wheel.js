@@ -877,8 +877,8 @@ function endlessWheelBuildUI() {
   quick.type = 'button';
   quick.setAttribute('aria-label', 'View collected Endless Burdens');
   quick.setAttribute('aria-controls', 'burdenLedger');
-  quick.innerHTML =
-    '<i class="weight-stack" aria-hidden="true"></i><span>Weight</span><b id="endlessWeightBadge">0</b>';
+  quick.innerHTML = '<span>Weight</span><b id="endlessWeightBadge">0</b>';
+  quick.prepend(endlessWeightIcon('Weight'));
   T('mm').after(quick);
   const pauseButton = document.createElement('button');
   pauseButton.id = 'endlessWeightPause';
@@ -1211,8 +1211,9 @@ function endlessWheelRenderLedger() {
     card.style.setProperty('--burden-tone', ENDLESS_TONES[cat][1]);
     card.innerHTML =
       '<span class="sigil" aria-hidden="true">' +
+      '<span class="weight-engraving">' +
       mark +
-      '\uFE0E</span><div class="burden-card-copy"><small>' +
+      '\uFE0E</span></span><div class="burden-card-copy"><small>' +
       cat +
       ' · ' +
       status +
@@ -1223,6 +1224,7 @@ function endlessWheelRenderLedger() {
       '</p>' +
       pips +
       '</div>';
+    card.firstElementChild.prepend(endlessWeightIcon(cat));
     cards.push(card);
   }
   const grid = T('burdenGrid');
