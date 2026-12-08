@@ -2597,7 +2597,7 @@ function endlessWheelTick(dt) {
     currentRoom = current?.index ?? -1,
     deep = endlessBurdenRank('deepCurrent');
   if (deep) {
-    const a = (G.floor * 0.71 + (currentRoom + 1) * 1.37 + Math.sin(G.tAll * 0.12)) * 1.9,
+    const a = endlessCurrentAngle(currentRoom),
       force = (9 + deep * 7) * dt;
     moveEnt(G.world, G.player, Math.cos(a) * force, Math.sin(a) * force);
     for (const e of G.enemies)
@@ -2617,6 +2617,9 @@ function endlessWheelTick(dt) {
   rt.lastX = G.player.x;
   rt.lastY = G.player.y;
   rt.lastHp = G.player.hp;
+}
+function endlessCurrentAngle(roomIndex) {
+  return (G.floor * 0.71 + (roomIndex + 1) * 1.37 + Math.sin(G.tAll * 0.12)) * 1.9;
 }
 function endlessWheelRegisterShots(e, start) {
   if (!endlessWheelActive() || !e) return;
@@ -2861,224 +2864,8 @@ function endlessWheelAfterDeath(e) {
     if (final === 3) endlessWheelQueue(2, 'hunter', { count: 1 });
   }
 }
-function endlessWheelDrawLinks(ctx) {
-  ctx.save();
-  ctx.lineWidth = 2;
-  for (const e of G.enemies) {
-    if (e.dead || !e.wheelLink || e.uid > e.wheelLink) continue;
-    const mate = G.enemies.find(function (o) {
-      return o.uid === e.wheelLink && !o.dead;
-    });
-    if (!mate) continue;
-    ctx.setLineDash([5, 7]);
-    ctx.lineDashOffset = -G.tAll * 18;
-    ctx.strokeStyle = 'rgba(193,217,238,.48)';
-    ctx.beginPath();
-    ctx.moveTo(e.x, e.y);
-    ctx.lineTo(mate.x, mate.y);
-    ctx.stroke();
-  }
-  ctx.restore();
-}
-function endlessWheelDrawMarks(ctx) {
-  const t = G.tAll;
-  for (const e of G.enemies) {
-    if (e.dead) continue;
-    ctx.save();
-    ctx.translate(e.x, e.y);
-    if (e.wheelQuarry) {
-      ctx.strokeStyle = 'rgba(255,104,72,.85)';
-      ctx.lineWidth = 2;
-      ctx.rotate(t * 0.8);
-      for (let i = 0; i < 4; i++) {
-        ctx.rotate(Math.PI / 2);
-        ctx.beginPath();
-        ctx.moveTo(e.r + 7, 0);
-        ctx.lineTo(e.r + 15, 0);
-        ctx.stroke();
-      }
-    }
-    if (e.wheelCrown) {
-      ctx.fillStyle = '#e5a153';
-      ctx.beginPath();
-      ctx.moveTo(-11, -e.r - 11);
-      ctx.lineTo(-6, -e.r - 23);
-      ctx.lineTo(0, -e.r - 15);
-      ctx.lineTo(7, -e.r - 24);
-      ctx.lineTo(12, -e.r - 11);
-      ctx.closePath();
-      ctx.fill();
-    }
-    if (e.wheelCollector) {
-      ctx.strokeStyle = '#b994d2';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(0, 0, e.r + 8, t, t + 4.5);
-      ctx.stroke();
-    }
-    if (e.wheelStandard) {
-      ctx.fillStyle = '#171219';
-      ctx.fillRect(e.r + 5, -e.r - 24, 3, 38);
-      ctx.fillStyle = '#9a493c';
-      ctx.beginPath();
-      ctx.moveTo(e.r + 8, -e.r - 22);
-      ctx.lineTo(e.r + 29, -e.r - 15);
-      ctx.lineTo(e.r + 8, -e.r - 7);
-      ctx.closePath();
-      ctx.fill();
-    }
-    if (e.wheelArmor) {
-      ctx.strokeStyle = 'rgba(218,191,141,.75)';
-      ctx.lineWidth = 3;
-      ctx.setLineDash([7, 4]);
-      ctx.beginPath();
-      ctx.arc(0, 0, e.r + 5, 0, TAU);
-      ctx.stroke();
-    }
-    if (e.wheelThorn) {
-      ctx.strokeStyle = '#c25c4f';
-      ctx.lineWidth = 2;
-      for (let i = 0; i < 7; i++) {
-        const a = (i * TAU) / 7 + t * 0.18;
-        ctx.beginPath();
-        ctx.moveTo(Math.cos(a) * (e.r + 2), Math.sin(a) * (e.r + 2));
-        ctx.lineTo(Math.cos(a) * (e.r + 11), Math.sin(a) * (e.r + 11));
-        ctx.stroke();
-      }
-    }
-    if (e.wheelFalse) {
-      ctx.globalAlpha = 0.18;
-      ctx.fillStyle = '#cce7ff';
-      for (let i = 0; i < 2; i++) {
-        const a = t * 0.7 + i * Math.PI;
-        ctx.beginPath();
-        ctx.arc(Math.cos(a) * (e.r + 22), Math.sin(a) * (e.r + 14), e.r * 0.65, 0, TAU);
-        ctx.fill();
-      }
-    }
-    ctx.restore();
-  }
-}
 function endlessSpikeLength(hazard) {
   return hazard.length * clamp((hazard.age - hazard.delay) / 0.16, 0, 1);
-}
-function drawBurdenBeam(ctx, hazard, active, progress) {
-  const half = (hazard.length || 600) / 2;
-  const width = hazard.width || 9;
-  if (hazard.skin === 'wall-spike') {
-    ctx.fillStyle = '#392126';
-    ctx.fillRect(-half - 6, -width - 4, 13, 2 * width + 8);
-    ctx.fillStyle = '#cb855e';
-    ctx.fillRect(-half - 4, -width - 2, 3, 2 * width + 4);
-    if (active) {
-      const end = -half + endlessSpikeLength(hazard);
-      for (let x = -half; x < end; x += 29) {
-        const tip = Math.min(x + 35, end);
-        ctx.fillStyle = '#723546';
-        ctx.beginPath();
-        ctx.moveTo(x, width);
-        ctx.lineTo(x, -width);
-        ctx.lineTo(tip, 0);
-        ctx.fill();
-        ctx.fillStyle = '#ffa77e';
-        ctx.beginPath();
-        ctx.moveTo(x + 2, -width + 2);
-        ctx.lineTo(tip, 0);
-        ctx.lineTo(x + 2, 1);
-        ctx.fill();
-      }
-      return;
-    }
-  }
-  const bands = active
-    ? [
-        [width * 2, '#8e3542'],
-        [Math.max(5, width), '#ff885e'],
-        [2, '#fff3c6'],
-      ]
-    : [
-        [width * 2, '#7e4a45'],
-        [2, progress > 0.65 ? '#f0ba86' : '#98695f'],
-      ];
-  for (const [size, color] of bands) {
-    ctx.beginPath();
-    ctx.moveTo(-half, 0);
-    ctx.lineTo(half, 0);
-    ctx.lineWidth = size;
-    ctx.strokeStyle = color;
-    ctx.setLineDash(!active && size === 2 ? [9, 8] : []);
-    ctx.stroke();
-  }
-}
-function endlessWheelDrawHazards(ctx) {
-  if (!endlessWheelActive()) return;
-  const rt = endlessWheelRuntime();
-  const veiled = endlessBurdenRank('veiledIntent') === 3;
-  for (const h of rt.hazards) {
-    const active = h.age >= h.delay,
-      q = active
-        ? clamp((h.age - h.delay) / Math.max(0.01, h.life), 0, 1)
-        : clamp(h.age / Math.max(0.01, h.delay), 0, 1),
-      alpha = active ? 0.72 : (0.13 + 0.2 * q) * (veiled && q < 0.5 ? 0.62 : 1);
-    ctx.save();
-    ctx.globalAlpha = alpha;
-    ctx.strokeStyle = active ? '#ef7b4a' : '#c7a17c';
-    ctx.fillStyle = active ? 'rgba(214,72,42,.18)' : 'rgba(202,153,99,.055)';
-    ctx.lineWidth = active ? 3 : 2;
-    ctx.setLineDash(active ? [] : [4, 7]);
-    if (['circle', 'sigil', 'roots', 'fall', 'zone'].includes(h.type)) {
-      ctx.beginPath();
-      ctx.arc(h.x, h.y, h.radius || 24, 0, TAU);
-      ctx.fill();
-      ctx.stroke();
-      if (h.type === 'sigil' || h.type === 'roots') {
-        for (let i = 0; i < 6; i++) {
-          const a = (i * TAU) / 6 + G.tAll * 0.12,
-            inner = (h.radius || 24) * 0.35,
-            outer = (h.radius || 24) * 0.9;
-          ctx.beginPath();
-          ctx.moveTo(h.x + Math.cos(a) * inner, h.y + Math.sin(a) * inner);
-          ctx.lineTo(h.x + Math.cos(a) * outer, h.y + Math.sin(a) * outer);
-          ctx.stroke();
-        }
-      }
-      if (h.type === 'fall' && !active) {
-        ctx.beginPath();
-        ctx.moveTo(h.x, h.y - 80 * (1 - q));
-        ctx.lineTo(h.x, h.y - (h.radius || 20));
-        ctx.stroke();
-      }
-    } else if (h.type === 'ring') {
-      const rr = active ? lerp(h.radius || 0, h.endRadius || 180, q) : h.radius || 10;
-      ctx.lineWidth = h.width || 9;
-      ctx.beginPath();
-      ctx.arc(h.x, h.y, rr, 0, TAU);
-      ctx.stroke();
-    } else if (h.type === 'line') {
-      ctx.translate(h.x, h.y);
-      ctx.rotate(h.angle || 0);
-      drawBurdenBeam(ctx, h, active, q);
-    } else if (h.type === 'rotor') {
-      ctx.translate(h.x, h.y);
-      ctx.rotate((h.angle || 0) + h.age * (h.turn || 0.6));
-      const arms = h.arms || 2;
-      for (let i = 0; i < (arms % 2 ? arms : arms / 2); i++) {
-        drawBurdenBeam(ctx, h, active, q);
-        ctx.rotate(TAU / arms);
-      }
-    } else if (h.type === 'hound' || h.type === 'dart') {
-      ctx.translate(h.x, h.y);
-      ctx.rotate(Math.atan2(h.vy || 0, h.vx || 1));
-      ctx.fillStyle = active ? '#f19a65' : '#a47f67';
-      ctx.beginPath();
-      ctx.moveTo((h.radius || 7) * 1.5, 0);
-      ctx.lineTo(-(h.radius || 7), -(h.radius || 7) * 0.7);
-      ctx.lineTo(-(h.radius || 7), (h.radius || 7) * 0.7);
-      ctx.closePath();
-      ctx.fill();
-    }
-    ctx.restore();
-  }
 }
 function endlessWheelScreen(ctx) {
   if (!endlessWheelActive() || !G.player) return;
@@ -3116,7 +2903,9 @@ function endlessWheelScreen(ctx) {
   ctx.setTransform(G.dpr, 0, 0, G.dpr, 0, 0);
   const g = ctx.createRadialGradient(x, y, radius * 0.42, x, y, radius);
   g.addColorStop(0, 'rgba(2,3,7,0)');
-  g.addColorStop(1, 'rgba(1,2,5,' + Math.min(0.76, opacity) + ')');
+  g.addColorStop(0.56, 'rgba(29,14,28,' + opacity * 0.3 + ')');
+  const edge = moonlit ? '8,10,23' : hoard && (nearbyPicks || collector) ? '21,8,18' : '8,4,15';
+  g.addColorStop(1, 'rgba(' + edge + ',' + Math.min(0.76, opacity) + ')');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, G.w, G.h);
   ctx.restore();
@@ -3396,14 +3185,20 @@ hollowBeforeUpdate = function (dt) {
 };
 const endlessWheelDrawEnemiesBase = drawEnemies;
 drawEnemies = function (ctx) {
-  if (endlessWheelActive()) endlessWheelDrawLinks(ctx);
+  if (endlessWheelActive()) {
+    drawBurdenCurrent(ctx);
+    endlessWheelDrawLinks(ctx);
+  }
   endlessWheelDrawEnemiesBase(ctx);
   if (endlessWheelActive()) endlessWheelDrawMarks(ctx);
 };
 const endlessWheelCombatFX = drawCombatFX;
 drawCombatFX = function (ctx) {
   endlessWheelCombatFX(ctx);
-  endlessWheelDrawHazards(ctx);
+  if (endlessWheelActive()) {
+    drawBurdenProjectiles(ctx);
+    endlessWheelDrawHazards(ctx);
+  }
 };
 const endlessWheelRenderBase = render;
 render = function () {
