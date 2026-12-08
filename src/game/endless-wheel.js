@@ -162,9 +162,9 @@ const ENDLESS_BURDENS = [
     mark: '▤',
     unlock: 1,
     r: [
-      'Room edges fire a row of darts.',
-      'The row is wider and the darts move faster.',
-      'Nine darts sweep in from a room edge.',
+      'Five spike lanes extend from a room edge.',
+      'Seven lanes of spikes rise in quicker succession.',
+      'Nine lanes of spikes reach farther into the room.',
     ],
   },
   {
@@ -1889,22 +1889,25 @@ function endlessWheelFirePulse(id, rank) {
     }
   } else if (id === 'unquietWalls') {
     const horizontal = (rt.step + rank) % 2 === 0,
-      n = 3 + rank * 2;
+      n = 3 + rank * 2,
+      length = (horizontal ? b.right - b.left : b.bottom - b.top) * (0.4 + rank * 0.1),
+      fromFarSide = rt.step % 4 >= 2;
     for (let i = 0; i < n; i++) {
       const t = (i + 0.5) / n,
-        x = horizontal ? b.left : b.left + (b.right - b.left) * t,
-        y = horizontal ? b.top + (b.bottom - b.top) * t : b.top,
-        a = horizontal ? 0 : Math.PI / 2;
-      endlessWheelHazard('dart', {
-        x: x,
-        y: y,
-        vx: Math.cos(a) * (235 + rank * 24),
-        vy: Math.sin(a) * (235 + rank * 24),
-        radius: 5,
-        delay: 0.42 + i * 0.045,
-        life: 2.6,
+        x = horizontal ? (fromFarSide ? b.right : b.left) : lerp(b.left, b.right, t),
+        y = horizontal ? lerp(b.top, b.bottom, t) : fromFarSide ? b.bottom : b.top,
+        a = (horizontal ? 0 : Math.PI / 2) + (fromFarSide ? Math.PI : 0);
+      endlessWheelHazard('line', {
+        x: x + (Math.cos(a) * length) / 2,
+        y: y + (Math.sin(a) * length) / 2,
+        angle: a,
+        length,
+        width: 7 + rank,
+        skin: 'wall-spike',
+        delay: 0.68 + i * (0.09 - rank * 0.012),
+        life: 0.48 + rank * 0.1,
         rank: rank,
-        damage: endlessWheelDamage(rank, 0.6),
+        damage: endlessWheelDamage(rank, 0.89),
       });
     }
   } else if (id === 'closingTeeth') {
@@ -2257,9 +2260,11 @@ function endlessWheelHazardCollision(h, p) {
     const dx = p.x - h.x,
       dy = p.y - h.y,
       a = h.angle || 0,
-      along = Math.abs(dx * Math.cos(a) + dy * Math.sin(a)),
+      along = dx * Math.cos(a) + dy * Math.sin(a),
       across = Math.abs(-dx * Math.sin(a) + dy * Math.cos(a));
-    return along < (h.length || 600) / 2 + p.r && across < (h.width || 10) + p.r;
+    const half = (h.length || 600) / 2;
+    const end = h.skin === 'wall-spike' ? -half + endlessSpikeLength(h) : half;
+    return along > -half - p.r && along < end + p.r && across < (h.width || 10) + p.r;
   }
   if (h.type === 'rotor') {
     const dx = p.x - h.x,
@@ -2297,8 +2302,10 @@ function endlessWheelTickHazards(dt) {
       !h.hit &&
       endlessWheelHazardCollision(h, p)
     ) {
-      h.hit = 0.6;
+      const hp = p.hp,
+        cooldown = p.hitCd;
       hurtPlayer(h.damage || endlessWheelDamage(h.rank || 1, 1), h.x, h.y);
+      if (p.hp !== hp || p.hitCd > cooldown) h.hit = 0.6;
     }
     if (h.age > h.delay + h.life + 0.1) rt.hazards.splice(i, 1);
   }
@@ -2952,6 +2959,57 @@ function endlessWheelDrawMarks(ctx) {
     ctx.restore();
   }
 }
+function endlessSpikeLength(hazard) {
+  return hazard.length * clamp((hazard.age - hazard.delay) / 0.16, 0, 1);
+}
+function drawBurdenBeam(ctx, hazard, active, progress) {
+  const half = (hazard.length || 600) / 2;
+  const width = hazard.width || 9;
+  if (hazard.skin === 'wall-spike') {
+    ctx.fillStyle = '#392126';
+    ctx.fillRect(-half - 6, -width - 4, 13, 2 * width + 8);
+    ctx.fillStyle = '#cb855e';
+    ctx.fillRect(-half - 4, -width - 2, 3, 2 * width + 4);
+    if (active) {
+      const end = -half + endlessSpikeLength(hazard);
+      for (let x = -half; x < end; x += 29) {
+        const tip = Math.min(x + 35, end);
+        ctx.fillStyle = '#723546';
+        ctx.beginPath();
+        ctx.moveTo(x, width);
+        ctx.lineTo(x, -width);
+        ctx.lineTo(tip, 0);
+        ctx.fill();
+        ctx.fillStyle = '#ffa77e';
+        ctx.beginPath();
+        ctx.moveTo(x + 2, -width + 2);
+        ctx.lineTo(tip, 0);
+        ctx.lineTo(x + 2, 1);
+        ctx.fill();
+      }
+      return;
+    }
+  }
+  const bands = active
+    ? [
+        [width * 2, '#8e3542'],
+        [Math.max(5, width), '#ff885e'],
+        [2, '#fff3c6'],
+      ]
+    : [
+        [width * 2, '#7e4a45'],
+        [2, progress > 0.65 ? '#f0ba86' : '#98695f'],
+      ];
+  for (const [size, color] of bands) {
+    ctx.beginPath();
+    ctx.moveTo(-half, 0);
+    ctx.lineTo(half, 0);
+    ctx.lineWidth = size;
+    ctx.strokeStyle = color;
+    ctx.setLineDash(!active && size === 2 ? [9, 8] : []);
+    ctx.stroke();
+  }
+}
 function endlessWheelDrawHazards(ctx) {
   if (!endlessWheelActive()) return;
   const rt = endlessWheelRuntime();
@@ -2999,21 +3057,14 @@ function endlessWheelDrawHazards(ctx) {
     } else if (h.type === 'line') {
       ctx.translate(h.x, h.y);
       ctx.rotate(h.angle || 0);
-      ctx.lineWidth = (h.width || 10) * 2;
-      ctx.beginPath();
-      ctx.moveTo(-(h.length || 600) / 2, 0);
-      ctx.lineTo((h.length || 600) / 2, 0);
-      ctx.stroke();
+      drawBurdenBeam(ctx, h, active, q);
     } else if (h.type === 'rotor') {
       ctx.translate(h.x, h.y);
       ctx.rotate((h.angle || 0) + h.age * (h.turn || 0.6));
-      ctx.lineWidth = (h.width || 8) * 2;
-      for (let i = 0; i < (h.arms || 2); i++) {
-        ctx.rotate(TAU / (h.arms || 2));
-        ctx.beginPath();
-        ctx.moveTo(-(h.length || 600) / 2, 0);
-        ctx.lineTo((h.length || 600) / 2, 0);
-        ctx.stroke();
+      const arms = h.arms || 2;
+      for (let i = 0; i < (arms % 2 ? arms : arms / 2); i++) {
+        drawBurdenBeam(ctx, h, active, q);
+        ctx.rotate(TAU / arms);
       }
     } else if (h.type === 'hound' || h.type === 'dart') {
       ctx.translate(h.x, h.y);

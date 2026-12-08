@@ -1,14 +1,16 @@
 const ENDLESS_DIFFICULTY_VERSION = 3;
+const ENDLESS_GUARDIAN_DIFFICULTY_VERSION = 1;
 const ENDLESS_BOSS_WEIGHT = {
-  bellkeeper: 0.88,
-  colossus: 0.94,
+  bellkeeper: 0.98,
+  colossus: 0.99,
   astronomer: 1,
-  scribe: 1.06,
-  regents: 0.62,
-  seraph: 1.1,
-  tyrant: 1.17,
-  keeper: 1.25,
+  scribe: 1.02,
+  regents: 0.52,
+  seraph: 1.06,
+  tyrant: 1.08,
+  keeper: 1.12,
 };
+const ENDLESS_DIRECT_ATTACKS = new Set(['shot', 'melee', 'meleeWave']);
 const endlessLayoutStyle = document.createElement('style');
 endlessLayoutStyle.textContent = '@media(max-width:700px){#topC{top:174px}}';
 document.head?.appendChild(endlessLayoutStyle);
@@ -17,7 +19,11 @@ function endlessDifficulty(f = G.floor) {
   const depth = endlessDepthAt(f),
     enemyHp = (8 + depth * 0.42) * Math.pow(1.035, depth),
     enemyDmg = (1.2 + depth * 0.035) * Math.pow(1.009, depth),
-    bossBase = 130000 * Math.pow(1.055, depth) * (1 + depth * 0.04),
+    bossBase =
+      130000 *
+      Math.pow(1.055, depth) *
+      (1 + depth * 0.04) *
+      (1 + Math.min(2.15, Math.pow(Math.max(0, depth - 5) / 65, 0.86))),
     mechanism = (1 + depth * 0.055) * Math.pow(1.026, depth);
   return {
     depth,
@@ -27,6 +33,8 @@ function endlessDifficulty(f = G.floor) {
     bossBase: Math.min(bossBase, 7e11),
     mechanism: Math.min(mechanism, 1e8),
     haste: 1 + Math.min(0.62, depth * 0.009),
+    guardianHaste: 1 + Math.min(0.85, depth * 0.012),
+    guardianDamage: 1 + Math.min(0.48, depth * 0.0045),
     projectile: 1 + Math.min(0.58, depth * 0.008),
     speed: 1 + Math.min(0.3, depth * 0.0038),
     reinforcements: Math.min(14, 2 + Math.floor(Math.max(0, depth - 1) / 7)),
@@ -35,10 +43,28 @@ function endlessDifficulty(f = G.floor) {
 function endlessBossTarget(b, f = G.floor) {
   const q = endlessDifficulty(f),
     weight = ENDLESS_BOSS_WEIGHT[b.bossKey] || 1,
-    mutation = endlessMutation(f).key,
-    iron = mutation === 'iron' ? 1.18 : 1,
     crowns = 1 + 0.25 * oathRank('crowns');
-  return Math.max(1, Math.min(8e15, Math.round(q.bossBase * weight * iron * crowns)));
+  return Math.max(1, Math.min(8e15, Math.round(q.bossBase * weight * crowns)));
+}
+function limitEndlessGuardianHit(b, damage, kind) {
+  if (ENDLESS_DIRECT_ATTACKS.has(kind)) return damage;
+  const depth = endlessDepthAt();
+  const perSecond = b.max * Math.max(0.0018, 0.005 - depth * 0.000032);
+  const capacity = perSecond * 1.5;
+  const now = G.run.t || 0;
+  const charge = Math.min(
+    capacity,
+    (b.endlessPassiveCharge ?? capacity) +
+      Math.max(0, now - (b.endlessPassiveAt ?? now)) * perSecond
+  );
+  const hit = Math.floor(Math.min(damage * 0.28, charge, Math.max(0, b.hp - b.max * 0.08)));
+  b.endlessPassiveAt = now;
+  b.endlessPassiveCharge = charge - hit;
+  if (!b.endlessFinisherHint && b.hp - hit <= b.max * 0.08 + 1) {
+    b.endlessFinisherHint = true;
+    fieldNote('Land a Bolt or Flare to finish the Guardian.', 2);
+  }
+  return hit;
 }
 function applyEndlessEntityDifficulty(e, preserveHealth = false) {
   if (!e || e.dead || !G.run?.infinite || G.floor <= 50) return e;
@@ -52,9 +78,13 @@ function applyEndlessEntityDifficulty(e, preserveHealth = false) {
       target = endlessBossTarget(e);
     e.max = target;
     e.hp = Math.max(1, Math.round(target * ratio));
-    e.dmg = Math.max(1, Math.round((ENDGAME_DAMAGE[e.bossKey] || e.dmg) * q.enemyDmg));
+    e.dmg = Math.max(
+      1,
+      Math.round((ENDGAME_DAMAGE[e.bossKey] || e.dmg) * q.enemyDmg * q.guardianDamage)
+    );
     if (cfg) e.spd = cfg.spd * q.speed * motion;
     e.endlessDamageCeiling = 0.035;
+    e.endlessGuardianDifficultyVersion = ENDLESS_GUARDIAN_DIFFICULTY_VERSION;
   } else {
     const c = LATE_ENEMIES[e.type] || ETYPES[e.type],
       mapped = authoredDepth(),
@@ -185,13 +215,8 @@ midGuardianState = function (b) {
   if (G.run?.infinite && G.floor > 50) {
     const target = endlessBossTarget(b);
     if (b.max !== target) {
-      b.max = target;
-      b.hp = Math.max(1, Math.round(target * ratio));
-      b.dmg = Math.max(
-        1,
-        Math.round((ENDGAME_DAMAGE[b.bossKey] || b.dmg) * endlessDifficulty().enemyDmg)
-      );
-      b.endlessDamageCeiling = 0.035;
+      applyEndlessEntityDifficulty(b, true);
+      b.hp = Math.max(1, Math.round(b.max * ratio));
     }
     b.endlessDifficultyVersion = ENDLESS_DIFFICULTY_VERSION;
   }
@@ -217,7 +242,7 @@ const ascensionLateBossAI = lateBossAI;
 lateBossAI = function (b, dt, d, dx, dy) {
   return ascensionLateBossAI(
     b,
-    G.run?.infinite && G.floor > 50 ? dt * endlessDifficulty().haste : dt,
+    G.run?.infinite && G.floor > 50 ? dt * endlessDifficulty().guardianHaste : dt,
     Math.max(1, d),
     dx,
     dy
@@ -245,7 +270,7 @@ function fireEndlessPressure() {
     lead = Math.min(0.55, 0.22 + q.depth * 0.0035),
     tx = clamp(p.x + (p.vigilVX || 0) * lead, a.left + 38, a.right - 38),
     ty = clamp(p.y + (p.vigilVY || 0) * lead, a.top + 38, a.bottom - 38),
-    laws = q.depth < 10 ? 1 : q.depth < 25 ? 2 : 3,
+    laws = q.depth < 10 ? 1 : q.depth < 20 ? 2 : 3,
     law = s.step++ % laws;
   if (law === 0) {
     const n = q.depth >= 50 ? 5 : q.depth >= 20 ? 4 : 3;
@@ -290,7 +315,7 @@ function fireEndlessPressure() {
     G.run.endlessPressureSeen = true;
     fieldNote('The depth has learned your route.', 2.8);
   }
-  s.t = Math.max(4.2, 8.2 - q.depth * 0.035);
+  s.t = Math.max(3.8, 8.2 - q.depth * 0.047);
 }
 function tickEndlessPressure(dt) {
   if (
@@ -416,7 +441,10 @@ resumeRun = function () {
   for (const e of G.enemies) {
     if (e.mechanism) {
       if (e.endlessMechanismVersion !== ENDLESS_DIFFICULTY_VERSION) scaleEndlessMechanism(e);
-    } else if (e.endlessDifficultyVersion !== ENDLESS_DIFFICULTY_VERSION)
+    } else if (
+      e.endlessDifficultyVersion !== ENDLESS_DIFFICULTY_VERSION ||
+      (e.lateBoss && e.endlessGuardianDifficultyVersion !== ENDLESS_GUARDIAN_DIFFICULTY_VERSION)
+    )
       applyEndlessEntityDifficulty(e, true);
   }
   G.world.endlessDifficultyVersion = ENDLESS_DIFFICULTY_VERSION;

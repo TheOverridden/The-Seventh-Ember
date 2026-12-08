@@ -92,6 +92,20 @@
     );
   }
   function canRecall() {
+    const player = G.player;
+    const world = G.world;
+    const portal = G.portal;
+    if (!player || !world || G.bossActive || world.sealed) return false;
+    const touchesArena = (room) =>
+      roomHasPoint(room, player.x, player.y) || (portal && roomHasPoint(room, portal.x, portal.y));
+    if (bossFloorAt(G.floor) && touchesArena(world.exit)) return false;
+    if (
+      world.specialEncounters?.some(
+        (encounter) =>
+          encounter.active && !encounter.complete && touchesArena(specialEncounterRoom(encounter))
+      )
+    )
+      return false;
     return (
       G.state === 'playing' &&
       G.run &&

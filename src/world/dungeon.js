@@ -532,7 +532,7 @@ function fireVolley() {
   burst(p.x + Math.cos(ma) * 20, p.y + Math.sin(ma) * 20, 3, '#ffc46b', 120, 0.22, 2.2, true);
   sfx('shoot');
 }
-function damageEnemy(e, dmg, ang, isCrit, kbMul) {
+function damageEnemy(e, dmg, ang, isCrit, kbMul, kind = 'shot') {
   if (e.dead) return;
   const p = G.player;
   if (p.execB > 0 && e.hp < e.max * 0.3) dmg *= 1 + p.execB;
@@ -579,6 +579,10 @@ function damageEnemy(e, dmg, ang, isCrit, kbMul) {
   }
   if (e.crucible && hearthTrial?.archiveDifficulty) {
     dmg = hearthGuardianDamage(e, dmg);
+    if (dmg <= 0) return;
+  }
+  if (e.lateBoss && G.run?.infinite && G.floor > 50) {
+    dmg = limitEndlessGuardianHit(e, dmg, kind);
     if (dmg <= 0) return;
   }
   e.hp -= dmg;
@@ -687,7 +691,7 @@ function killBoss(b) {
   for (let i = 0; i < 4; i++)
     spawnPick('ess', b.x + rand(-30, 30), b.y + rand(-30, 30), Math.round((10 + 4 * b.tier) / 2));
   spawnPick('heart', b.x, b.y, 30);
-  const bonus = Math.round(18 + b.tier * 7);
+  const bonus = G.run.infinite ? Math.min(3800, 980 + (G.floor - 50) * 18) : 135 + G.floor * 17;
   addEss(bonus);
   addText(b.x, b.y - 40, '+' + Math.round(bonus * META.ess) + ' ESSENCE', '#d8bdff', 14);
   if (G.floor % 10 === 0) {

@@ -1982,7 +1982,7 @@ spawnEnemy = function (type, x, y, elite) {
   }
   return e;
 };
-damageEnemy = function (e, dmg, ang, crit, kb) {
+damageEnemy = function (e, dmg, ang, crit, kb, kind) {
   if (e.warden) {
     if (!e.introduced) return;
     const a = e.wb;
@@ -1998,7 +1998,7 @@ damageEnemy = function (e, dmg, ang, crit, kb) {
     Math.abs(angleDiff(ang + Math.PI, e.face || 0)) < 1.15
   )
     dmg *= 0.4;
-  beforeHollow.damageEnemy(e, dmg, ang, crit, kb);
+  beforeHollow.damageEnemy(e, dmg, ang, crit, kb, kind);
 };
 killBoss = function (b) {
   beforeHollow.killBoss(b);
@@ -2079,8 +2079,7 @@ syncSettings = function () {
 snapshotRun = function () {
   const state = G.state,
     from = dialogue?.from;
-  if (state === 'dialogue' && ['playing', 'paused'].includes(from))
-    G.state = 'paused';
+  if (state === 'dialogue' && ['playing', 'paused'].includes(from)) G.state = 'paused';
   try {
     beforeHollow.snapshotRun();
   } finally {
