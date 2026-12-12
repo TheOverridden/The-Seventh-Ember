@@ -38,6 +38,7 @@ const ARCHIVE_PRACTICE_HEALTH = {
   seraph: 9900,
   tyrant: 11000,
   keeper: 12700,
+  trialGuardian: 6100,
 };
 const ARCHIVE_PRACTICE_DAMAGE = {
   warden: 15,
@@ -50,6 +51,7 @@ const ARCHIVE_PRACTICE_DAMAGE = {
   seraph: 33,
   tyrant: 35,
   keeper: 38,
+  trialGuardian: 25,
 };
 const ARCHIVE_BUILD_PRESETS = [
   {
@@ -500,7 +502,7 @@ function openGuardianPracticeBuild(key, difficulty = 'standard', from = 'guardia
   T('archiveBuildGuardian').textContent = g.name;
   T('archiveBuildPlace').textContent = g.place;
   T('archiveBuildDifficulty').textContent =
-    difficulty === 'ascendant' ? 'ASCENDANT · +35% HEALTH · +15% DAMAGE' : 'TRUE FORM';
+    difficulty === 'ascendant' ? 'ASCENDANT' : 'TRUE FORM';
   T('archiveBuildSearch').value = '';
   archiveBuildStatus('Choose a ready build or customize its blessings.');
   const record = archiveRecord(key, difficulty);

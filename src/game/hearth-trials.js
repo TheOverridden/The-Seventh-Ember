@@ -254,8 +254,14 @@ function startHearthTrial(id, tier = 0, archiveDifficulty = null) {
     trial: { id, tier },
   };
   G.world = createHearthTrialRoom(id);
-  if (archiveDifficulty) G.world.archiveArena = true;
+  G.portal = null;
   G.player = hearthTrialPlayer(id);
+  if (archiveDifficulty) {
+    prepareGuardianArena([], true);
+    const room = G.world.exit;
+    G.player.x = (room.cx + 0.5) * TILE;
+    G.player.y = (room.y + room.h) * TILE - 66;
+  }
   G.floor = 1;
   G.t = 0;
   G.dead = false;
@@ -267,7 +273,6 @@ function startHearthTrial(id, tier = 0, archiveDifficulty = null) {
   G.bossActive = false;
   for (const key of ['enemies', 'bullets', 'ebul', 'picks', 'chests', 'parts', 'texts'])
     G[key] = [];
-  G.portal = null;
   G.cam = { x: G.player.x - G.w / 2, y: G.player.y - G.h * 0.46, shake: 0 };
   META = {
     hp: 0,
@@ -1563,8 +1568,9 @@ killEnemy = function (e) {
     if (e.crucible) {
       const q = hearthTrial;
       q.guardianHazards = [];
+      const room = G.world.exit;
       G.portal = q.archiveDifficulty
-        ? { x: TILE * 22.5, y: TILE * 15.5, active: false }
+        ? { x: (room.x + room.w - 3.5) * TILE, y: (room.y + room.h - 2.2) * TILE, active: false }
         : { x: TILE * 14.5, y: TILE * 6.5, active: false };
       if (q.archiveDifficulty) {
         saveGuardianRecord(ARCHIVE_RESERVES[0], q.archiveDifficulty, q.elapsed, q.hits);

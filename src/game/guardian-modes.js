@@ -177,6 +177,11 @@ const BOSS_RUSH_BALANCE = {
     hitCap: 1.16,
   },
 };
+function archivePracticeBalance(difficulty) {
+  return difficulty === 'ascendant'
+    ? { health: 1.27, damage: 1.17, playerDamage: 1.22 }
+    : { health: 1, damage: 1, playerDamage: 1.32 };
+}
 function bossRushBalance(difficulty = G.run?.guardianMode?.difficulty) {
   return BOSS_RUSH_BALANCE[difficulty] || BOSS_RUSH_BALANCE.standard;
 }
@@ -287,7 +292,7 @@ function installGuardianModes() {
   const rest = document.createElement('div');
   rest.id = 'guardianSanctuary';
   rest.className = 'ov guardian-overlay';
-  rest.innerHTML = `<div class="guardian-shell sanctuary-shell"><div class="sanctuary-flame" aria-hidden="true"><i></i><i></i><i></i><b>✦</b></div><span class="guardian-kicker" id="sanctuaryKicker">ONE BELL FALLS SILENT</span><h2 id="sanctuaryTitle">THE ARCHIVE OPENS A HAND</h2><p id="sanctuaryText"></p><div id="guardianBoonGrid" class="boon-grid"></div><button class="text-button" id="guardianRushAbandon">End the Boss Rush</button></div>`;
+  rest.innerHTML = `<div class="guardian-shell sanctuary-shell"><div class="sanctuary-flame" aria-hidden="true"><i></i><i></i><i></i><b>✦</b></div><span class="guardian-kicker" id="sanctuaryKicker">ONE BELL FALLS SILENT</span><h2 id="sanctuaryTitle">THE ARCHIVE OPENS A HAND</h2><p id="sanctuaryText"></p><div id="guardianBoonGrid" class="boon-grid"></div><div class="guardian-result-actions"><button class="btn" id="guardianRushSave">SAVE RUSH &amp; RETURN</button><button class="btn subtle" id="guardianRushAbandon">END THE BOSS RUSH</button></div></div>`;
   document.body.appendChild(rest);
   const result = document.createElement('div');
   result.id = 'guardianModeResult';
@@ -313,6 +318,7 @@ function installGuardianModes() {
   on(T('continueBossRush'), 'click', resumeBossRush);
   on(T('startBossRushStandard'), 'click', () => startBossRush('standard'));
   on(T('startBossRushNightfall'), 'click', () => startBossRush('nightfall'));
+  on(T('guardianRushSave'), 'click', saveAndLeaveBossRush);
   on(T('guardianRushAbandon'), 'click', () => showGuardianModeFailure('The bells remain awake.'));
   on(T('guardianResultMenu'), 'click', leaveGuardianModes);
   on(T('guardianResultArchive'), 'click', returnToGuardianArchive);
@@ -777,11 +783,14 @@ function createGuardianModeRun(mode, floor, difficulty, comboId) {
   T('conversation').hidden = true;
   document.body.classList.remove('conversing');
   document.body.classList.add('guardian-mode');
-  T('btnSaveExit').textContent = mode === 'rush' ? 'LEAVE BOSS RUSH' : 'RETURN TO ARCHIVE';
+  T('btnSaveExit').textContent = mode === 'rush' ? 'SAVE RUSH & RETURN' : 'RETURN TO ARCHIVE';
   T('btnAbandon').textContent = mode === 'rush' ? 'ABANDON RUSH' : 'END PRACTICE';
   setState('playing');
 }
 function applyGuardianModeBoons() {
+  const practiceDifficulty =
+    G.run?.mode === 'practice' ? G.run.guardianMode.difficulty : hearthTrial?.archiveDifficulty;
+  if (practiceDifficulty) G.player.dmg *= archivePracticeBalance(practiceDifficulty).playerDamage;
   if (!isGuardianMode()) return;
   const q = G.run.guardianMode?.boons || {},
     p = G.player;
@@ -792,8 +801,6 @@ function applyGuardianModeBoons() {
     p.dmg *= bossRushBalance().playerDamage;
     applyBossRushReload();
   }
-  if (G.run.mode === 'practice')
-    p.dmg *= G.run.guardianMode.difficulty === 'ascendant' ? 1.22 : 1.32;
   p.speed *= 1 + 0.09 * (q.step || 0);
   p.dashCd *= Math.pow(0.86, q.step || 0);
   p.pierce += q.wells || 0;
@@ -852,18 +859,16 @@ function startGuardianModeFight(floor, resuming = false) {
   const mode = G.run.mode,
     diff = gm.difficulty,
     idx = gm.index,
-    hpMul = diff === 'ascendant' ? 1.27 : 1,
-    dmgMul = mode === 'practice' ? (diff === 'ascendant' ? 1.17 : 1) : bossRushBalance(diff).damage;
+    practice = mode === 'practice',
+    balance = practice ? archivePracticeBalance(diff) : bossRushBalance(diff);
   for (const b of bosses) {
     b.max =
-      mode === 'rush'
-        ? bossRushGuardianHealth(b)
-        : Math.round((ARCHIVE_PRACTICE_HEALTH[g.key] || b.max) * hpMul);
+      practice
+        ? Math.round((ARCHIVE_PRACTICE_HEALTH[g.key] || b.max) * balance.health)
+        : bossRushGuardianHealth(b);
     b.hp = b.max;
-    b.dmg = Math.max(
-      1,
-      Math.round((mode === 'practice' ? ARCHIVE_PRACTICE_DAMAGE[g.key] || b.dmg : b.dmg) * dmgMul)
-    );
+    const damage = practice ? ARCHIVE_PRACTICE_DAMAGE[g.key] || b.dmg : b.dmg;
+    b.dmg = Math.max(1, Math.round(damage * balance.damage));
     if (diff === 'nightfall') b.spd *= 1.07;
   }
   const a = arenaBounds(),
@@ -1135,6 +1140,9 @@ function resetGuardianPauseLabels() {
   document.body.classList.remove('guardian-mode');
   T('guardianModeHud').hidden = true;
 }
+function saveAndLeaveBossRush() {
+  if (G.run?.mode === 'rush' && saveNow('rush-return') !== false) backToMenu();
+}
 function leaveGuardianModes() {
   guardianModeToken++;
   for (const id of ['guardianModeResult', 'guardianSanctuary', 'guardianArchive', 'bossRushPanel'])
@@ -1284,6 +1292,10 @@ const guardianBackToMenu = backToMenu;
 backToMenu = function () {
   for (const id of ['guardianModeResult', 'guardianSanctuary']) hide(id);
   resetGuardianPauseLabels();
+  if (isGuardianMode()) {
+    G.paused = G.descending = false;
+    finishGuardianWipe();
+  }
   const out = guardianBackToMenu();
   refreshGuardianMenuButtons();
   return out;
@@ -1353,6 +1365,9 @@ onEscKey = function () {
     leaveGuardianModes();
     return;
   }
-  if (T('guardianSanctuary')?.classList.contains('open')) return;
+  if (T('guardianSanctuary')?.classList.contains('open')) {
+    T('guardianRushSave').focus({ preventScroll: true });
+    return;
+  }
   return guardianOnEscKey();
 };

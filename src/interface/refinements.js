@@ -805,6 +805,7 @@ function wireRefinements() {
   on(T('btnContinue'), 'click', resumeRun);
   on(T('btnPause'), 'click', () => pauseGame(true));
   on(T('btnSaveExit'), 'click', () => {
+    if (G.run?.mode === 'rush') return saveAndLeaveBossRush();
     saveNow();
     backToMenu();
   });

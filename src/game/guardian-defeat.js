@@ -138,7 +138,7 @@ function finishGuardianWipe() {
   }, 350);
 }
 
-function passGuardianPortal(leave) {
+function passGuardianPortal(scene) {
   const run = G.run;
   const world = G.world;
   const fade = T('fade');
@@ -149,10 +149,15 @@ function passGuardianPortal(leave) {
   fade.style.opacity = '1';
   sfx('portal');
   setTimeout(() => {
-    if (G.run === run && G.world === world && G.state === 'playing') {
-      G.descending = false;
-      if (leave() === false) return;
-    } else if (G.run === run) G.descending = false;
+    if (G.run !== run || G.world !== world) return;
+    G.descending = false;
+    if (G.state === 'playing' && !G.dead && !saveConflicted) {
+      const action = scene.exit;
+      scene.exit = null;
+      G.portal.active = false;
+      guardianFalls.delete(world);
+      if (action.leave() === false) return;
+    }
     finishGuardianWipe();
   }, save.motion ? 85 : 310);
 }
@@ -359,14 +364,7 @@ descend = function () {
   const scene = guardianFalls.get(G.world);
   if (scene?.last) {
     if (!scene.opened || !G.portal?.active || G.state !== 'playing' || G.dead) return;
-    if (scene.exit) {
-      if (G.descending) return;
-      const action = scene.exit;
-      scene.exit = null;
-      G.portal.active = false;
-      guardianFalls.delete(G.world);
-      return passGuardianPortal(action.leave);
-    }
+    if (scene.exit) return passGuardianPortal(scene);
   }
   if (G.state === 'playing' && claimGuardianPortalBlessings()) return;
   return enterGuardianPortal();

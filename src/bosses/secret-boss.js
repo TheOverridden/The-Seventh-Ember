@@ -312,7 +312,6 @@ guardianModeGuardianDefeated = function (b) {
   const gm = G.run?.guardianMode;
   if (G.run?.mode === 'rush' && b?.bossKey === 'keeper' && gm && !gm.secret && gm.defeated === 9) {
     cleanupGuardianArena();
-    recordNightfallPortrait(GUARDIAN_ROSTER[9]);
     gm.defeated = 10;
     gm.secret = true;
     gm.fightStart = G.run.t;
@@ -323,7 +322,6 @@ guardianModeGuardianDefeated = function (b) {
   }
   if (G.run?.mode === 'rush' && b?.bossKey === 'uncounted' && gm?.secret) {
     cleanupGuardianArena();
-    recordNightfallPortrait(ARCHIVE_RESERVES[1]);
     guardianArchiveData().bossRush.uncountedDefeated = true;
     gm.secretDefeated = true;
     gm.defeated = 11;

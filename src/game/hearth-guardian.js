@@ -12,11 +12,16 @@ const HEARTH_CRUCIBLE_PALETTE = {
 function spawnHearthTrialGuardian() {
   const q = hearthTrial,
     tier = q.tier,
-    point = safePosition(G.world, TILE * 14.5, TILE * 5.5, 38) || {
-      x: TILE * 14.5,
-      y: TILE * 5.5,
-    },
-    hp = q.settings.guardianHp,
+    room = G.world.exit,
+    spawn = { x: (room.cx + 0.5) * TILE, y: (room.y + 3.5) * TILE },
+    point = safePosition(G.world, spawn.x, spawn.y, 38) || spawn,
+    balance = q.archiveDifficulty && archivePracticeBalance(q.archiveDifficulty),
+    hp = balance
+      ? Math.round(ARCHIVE_PRACTICE_HEALTH.trialGuardian * balance.health)
+      : q.settings.guardianHp,
+    dmg = balance
+      ? Math.round(ARCHIVE_PRACTICE_DAMAGE.trialGuardian * balance.damage)
+      : [15, 17, 24][tier],
     e = {
       type: 'trialGuardian',
       ai: 'trialGuardian',
@@ -27,7 +32,7 @@ function spawnHearthTrialGuardian() {
       hp,
       max: hp,
       spd: [90, 98, 111][tier],
-      dmg: [15, 17, 24][tier],
+      dmg,
       xp: 0,
       kb: 0.035,
       kbx: 0,
@@ -253,7 +258,9 @@ function hearthGuardianBeginAttack(e) {
       q.tier === 0
         ? e.phase
           ? ['relay', 'cleave', 'triphammer', 'charge', 'sweep', 'quench']
-          : ['charge', 'relay', 'cleave', 'rivets']
+          : q.archiveDifficulty
+            ? ['charge', 'relay', 'cleave', 'rivets', 'quench', 'sweep']
+            : ['charge', 'relay', 'cleave', 'rivets']
         : q.tier === 1
           ? e.phase
             ? ['relay', 'cleave', 'triphammer', 'sweep', 'charge', 'quench']

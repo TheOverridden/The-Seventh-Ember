@@ -290,7 +290,7 @@ function controllerBack(scope) {
     return;
   }
   if (scope.id === 'guardianSanctuary') {
-    controllerPlaceFocus(scope, T('guardianRushAbandon'));
+    controllerPlaceFocus(scope, T('guardianRushSave'));
     return;
   }
   const buttons = controllerTargets(scope).filter((el) => el.tagName === 'BUTTON'),
@@ -438,7 +438,7 @@ function controllerRefreshPrompts() {
               ? controllerButtonName(0) +
                 '  Choose · ' +
                 controllerButtonName(1) +
-                '  End Rush options · D-pad / stick  Navigate'
+                '  Save & return option · D-pad / stick  Navigate'
               : controllerButtonName(0) +
                 '  Choose · ' +
                 controllerButtonName(1) +

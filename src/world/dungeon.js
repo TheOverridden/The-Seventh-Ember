@@ -578,7 +578,7 @@ function damageEnemy(e, dmg, ang, isCrit, kbMul, kind = 'shot') {
     if (dmg <= 0) return;
   }
   if (e.crucible && hearthTrial?.archiveDifficulty) {
-    dmg = hearthGuardianDamage(e, dmg);
+    dmg = hearthGuardianDamage(e, dmg, kind);
     if (dmg <= 0) return;
   }
   if (e.lateBoss && G.run?.infinite && G.floor > 50) {
